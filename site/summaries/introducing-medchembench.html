@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>MedChemBench：面向药物化学的 AI 基准测试</title>
+<style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --surface-alt: #eef2f8;
+      --surface-deep: #0f172a;
+      --surface-deep-card: #1e293b;
+      --surface-warn: #fff7e8;
+      --surface-teal: #eaf8f5;
+      --surface-violet: #f3effe;
+      --surface-danger: #fef2f2;
+      --ink: #0f172a;
+      --ink-deep: #f8fafc;
+      --muted: #475569;
+      --muted-deep: #cbd5e1;
+      --line: #dbe3ee;
+      --line-deep: #334155;
+      --accent: #2563eb;
+      --accent2: #0d9488;
+      --accent3: #d97706;
+      --accent4: #7c3aed;
+      --danger: #dc2626;
+      --hl: rgba(37, 99, 235, 0.13);
+      --hl2: rgba(217, 119, 6, 0.16);
+      --hl3: rgba(13, 148, 136, 0.14);
+      --hl-deep: rgba(56, 189, 248, 0.22);
+      --badge-bg: #e2e8f0;
+      --badge-deep: rgba(148, 163, 184, 0.18);
+      --table-head: #e8eef7;
+      --table-stripe: #f8fafc;
+      --bar-track: #e2e8f0;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --surface-alt: #eef2f8;
+      --surface-deep: #0f172a;
+      --surface-deep-card: #1e293b;
+      --surface-warn: #fff7e8;
+      --surface-teal: #eaf8f5;
+      --surface-violet: #f3effe;
+      --surface-danger: #fef2f2;
+      --ink: #0f172a;
+      --ink-deep: #f8fafc;
+      --muted: #475569;
+      --muted-deep: #cbd5e1;
+      --line: #dbe3ee;
+      --line-deep: #334155;
+      --accent: #2563eb;
+      --accent2: #0d9488;
+      --accent3: #d97706;
+      --accent4: #7c3aed;
+      --danger: #dc2626;
+      --hl: rgba(37, 99, 235, 0.13);
+      --hl2: rgba(217, 119, 6, 0.16);
+      --hl3: rgba(13, 148, 136, 0.14);
+      --hl-deep: rgba(56, 189, 248, 0.22);
+      --badge-bg: #e2e8f0;
+      --badge-deep: rgba(148, 163, 184, 0.18);
+      --table-head: #e8eef7;
+      --table-stripe: #f8fafc;
+      --bar-track: #e2e8f0;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111a2e;
+        --surface-alt: #162038;
+        --surface-deep: #070c17;
+        --surface-deep-card: #131e36;
+        --surface-warn: #241b0e;
+        --surface-teal: #0d2423;
+        --surface-violet: #1b1630;
+        --surface-danger: #2a1316;
+        --ink: #e2e8f0;
+        --ink-deep: #f8fafc;
+        --muted: #94a3b8;
+        --muted-deep: #cbd5e1;
+        --line: #23314f;
+        --line-deep: #2a3a5c;
+        --accent: #60a5fa;
+        --accent2: #2dd4bf;
+        --accent3: #fbbf24;
+        --accent4: #a78bfa;
+        --danger: #f87171;
+        --hl: rgba(96, 165, 250, 0.22);
+        --hl2: rgba(251, 191, 36, 0.22);
+        --hl3: rgba(45, 212, 191, 0.22);
+        --hl-deep: rgba(96, 165, 250, 0.26);
+        --badge-bg: #1e293b;
+        --badge-deep: rgba(148, 163, 184, 0.16);
+        --table-head: #192540;
+        --table-stripe: #131e34;
+        --bar-track: #23314f;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111a2e;
+      --surface-alt: #162038;
+      --surface-deep: #070c17;
+      --surface-deep-card: #131e36;
+      --surface-warn: #241b0e;
+      --surface-teal: #0d2423;
+      --surface-violet: #1b1630;
+      --surface-danger: #2a1316;
+      --ink: #e2e8f0;
+      --ink-deep: #f8fafc;
+      --muted: #94a3b8;
+      --muted-deep: #cbd5e1;
+      --line: #23314f;
+      --line-deep: #2a3a5c;
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fbbf24;
+      --accent4: #a78bfa;
+      --danger: #f87171;
+      --hl: rgba(96, 165, 250, 0.22);
+      --hl2: rgba(251, 191, 36, 0.22);
+      --hl3: rgba(45, 212, 191, 0.22);
+      --hl-deep: rgba(96, 165, 250, 0.26);
+      --badge-bg: #1e293b;
+      --badge-deep: rgba(148, 163, 184, 0.16);
+      --table-head: #192540;
+      --table-stripe: #131e34;
+      --bar-track: #23314f;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Highlight utilities */
+    .hl {
+      background: var(--hl);
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl3 {
+      background: var(--hl3);
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl-deep {
+      background: var(--hl-deep);
+      color: var(--ink-deep);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* 1. Hero section */
+    .hero {
+      background: var(--surface-deep);
+      color: var(--ink-deep);
+      border: 1px solid var(--line-deep);
+      border-top: 4px solid var(--accent);
+      border-radius: 20px;
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      color: var(--muted-deep);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--badge-deep);
+      color: var(--ink-deep);
+      border: 1px solid var(--line-deep);
+    }
+
+    .pill-accent {
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    .hero-meta a {
+      color: var(--muted-deep);
+      border-bottom: 1px dotted var(--muted-deep);
+    }
+
+    .hero-meta a:hover {
+      color: var(--ink-deep);
+      text-decoration: none;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--ink-deep);
+    }
+
+    .hero-en-title {
+      margin: 0 0 24px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--muted-deep);
+      letter-spacing: 0.01em;
+    }
+
+    .tldr-box {
+      background: var(--surface-deep-card);
+      border: 1px solid var(--line-deep);
+      border-left: 4px solid var(--accent2);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .tldr-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent2);
+      margin-bottom: 6px;
+    }
+
+    .tldr-box p {
+      margin: 0;
+      font-size: 1.03rem;
+      line-height: 1.7;
+      color: var(--ink-deep);
+    }
+
+    /* 2. Key metrics strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .metric-tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--accent);
+    }
+
+    .metric-tile.tone-teal {
+      border-top-color: var(--accent2);
+    }
+
+    .metric-tile.tone-amber {
+      border-top-color: var(--accent3);
+    }
+
+    .metric-tile.tone-violet {
+      border-top-color: var(--accent4);
+    }
+
+    .metric-value {
+      font-size: 1.95rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--accent);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-tile.tone-teal .metric-value {
+      color: var(--accent2);
+    }
+
+    .metric-tile.tone-amber .metric-value {
+      color: var(--accent3);
+    }
+
+    .metric-tile.tone-violet .metric-value {
+      color: var(--accent4);
+    }
+
+    .metric-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .metric-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Shared section heading styles */
+    .sec-kicker {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .kicker-teal { color: var(--accent2); }
+    .kicker-amber { color: var(--accent3); }
+    .kicker-violet { color: var(--accent4); }
+
+    .sec-title {
+      margin: 0 0 12px;
+      font-size: 1.38rem;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .sec-lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .sec-insight {
+      margin: 18px 0 0;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .sec-insight strong {
+      color: var(--accent4);
+    }
+
+    /* 3. Performance table band */
+    .band-table {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background: var(--table-head);
+      color: var(--ink);
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .score-bar-cell {
+      min-width: 150px;
+    }
+
+    .score-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bar-track);
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .score-fill.w-845 { width: 84.5%; background: var(--accent2); }
+    .score-fill.w-833 { width: 83.3%; background: var(--accent); }
+    .score-fill.w-820 { width: 82.0%; background: var(--accent); }
+    .score-fill.w-751 { width: 75.1%; background: var(--accent4); }
+    .score-fill.w-582 { width: 58.2%; background: var(--accent3); }
+
+    .table-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+
+    /* 4. Split two-column band */
+    .band-split {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      margin-top: 16px;
+    }
+
+    .comp-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .comp-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .comp-item.c-teal { border-left-color: var(--accent2); }
+    .comp-item.c-amber { border-left-color: var(--accent3); }
+    .comp-item.c-violet { border-left-color: var(--accent4); }
+
+    .comp-item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 3px;
+      color: var(--ink);
+    }
+
+    .comp-item p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .gap-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .gap-panel h3 {
+      margin: 0 0 6px;
+      font-size: 1.04rem;
+      color: var(--ink);
+    }
+
+    .gap-block {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+    }
+
+    .gap-strong {
+      background: var(--surface-teal);
+      border-color: var(--accent2);
+    }
+
+    .gap-weak {
+      background: var(--surface-warn);
+      border-color: var(--accent3);
+    }
+
+    .gap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .gap-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent2);
+    }
+
+    .gap-weak .gap-tag {
+      color: var(--accent3);
+    }
+
+    .gap-score {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .gap-block p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    /* 5. Case studies (PRMT5 + Compound 17) */
+    .band-cases {
+      margin-bottom: 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .case-row {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .case-prmt5 {
+      border-left: 5px solid var(--accent2);
+    }
+
+    .case-ring {
+      border-left: 5px solid var(--accent4);
+    }
+
+    .tradeoff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 6px;
+    }
+
+    .compound-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .compound-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--ink);
+    }
+
+    .mini-badge.b-blue {
+      background: var(--hl);
+      color: var(--accent);
+    }
+
+    .mini-badge.b-teal {
+      background: var(--hl3);
+      color: var(--accent2);
+    }
+
+    .compound-box p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+
+    .ring-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 6px;
+    }
+
+    .ring-card {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+    }
+
+    .ring-card.ok {
+      background: var(--surface-teal);
+      border-color: var(--accent2);
+    }
+
+    .ring-card.fail {
+      background: var(--surface-danger);
+      border-color: var(--danger);
+    }
+
+    .ring-model {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .ring-stat {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent2);
+    }
+
+    .ring-card.fail .ring-stat {
+      color: var(--danger);
+    }
+
+    .ring-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* 6. Limitations callout */
+    .band-risk {
+      background: var(--surface-warn);
+      border: 1px solid var(--accent3);
+      border-left: 6px solid var(--accent3);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 28px;
+    }
+
+    .risk-list {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.94rem;
+    }
+
+    .risk-list li {
+      color: var(--ink);
+    }
+
+    /* 7. Mosaic takeaways */
+    .band-takeaways {
+      background: var(--surface-violet);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 30px;
+      margin-bottom: 44px;
+    }
+
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .takeaway-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .takeaway-num {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent4);
+      color: var(--ink-deep);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .takeaway-body h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .takeaway-body p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Translation section */
+    #translation {
+      max-width: 780px;
+      margin: 0 auto;
+      padding-top: 34px;
+      border-top: 2px solid var(--line);
+    }
+
+    #translation > h2 {
+      margin: 0 0 22px;
+      font-size: 1.65rem;
+      line-height: 1.3;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #translation > h2::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 1.1em;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    #translation h3 {
+      margin: 34px 0 12px;
+      font-size: 1.28rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    .trans-lede {
+      font-size: 1.1rem;
+      color: var(--muted);
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+      margin-bottom: 24px;
+    }
+
+    .trans-toc {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 20px 0 26px;
+      font-size: 0.92rem;
+    }
+
+    .trans-toc-title {
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .trans-toc ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+      color: var(--ink);
+    }
+
+    .trans-list {
+      margin: 12px 0 20px;
+      padding-left: 22px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .trans-list li {
+      font-size: 1.01rem;
+      line-height: 1.8;
+    }
+
+    .figure-heading {
+      margin: 24px 0 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .figure-note {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 18px 0 22px;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .figure-note strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .source-figure {
+      margin: 24px 0;
+      padding: 0;
+    }
+
+    .source-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      margin: 0 auto;
+    }
+
+    .source-figure figcaption {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--muted);
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .trans-footer {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .trans-meta-row {
+      display: flex;
+      gap: 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .keep-reading-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .keep-reading-grid .source-figure {
+      margin: 0;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        padding: 26px 22px;
+      }
+
+      .metrics-strip,
+      .split-grid,
+      .tradeoff-grid,
+      .ring-strip,
+      .takeaway-grid,
+      .keep-reading-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .band-table,
+      .band-split,
+      .case-row,
+      .band-risk,
+      .band-takeaways {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://openai.com/index/introducing-medchembench" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+<!-- 1. Hero -->
+<header class="hero">
+<div class="hero-meta">
+<span class="pill pill-accent">Research</span>
+<span class="pill">OpenAI</span>
+<span>2026 年 11 月 20 日</span>
+<a href="https://openai.com/index/introducing-medchembench" rel="noopener noreferrer" target="_blank">原文链接 ↗</a>
+</div>
+<h1>MedChemBench：面向药物化学的 AI 基准测试</h1>
+<p class="hero-en-title">MedChemBench: Benchmarking AI for medicinal chemistry</p>
+<div class="tldr-box">
+<span class="tldr-label">一句话总括</span>
+<p>OpenAI 构建了一套取材自真实药物研发文献的基准测试 <span class="hl-deep">MedChemBench</span>，证明前沿模型已能高准确率还原分子结构并解释实验证据，但在多性质权衡下的<span class="hl-deep">化合物筛选与定量性质预测</span>上仍只拿到约一半分数。</p>
+</div>
+</header>
+<!-- 2. Horizontal Key Metrics Strip -->
+<section aria-label="核心基准数据" class="metrics-strip">
+<div class="metric-tile">
+<div class="metric-value">99</div>
+<div class="metric-label">基准题目总数</div>
+<div class="metric-sub">均改编自已发表的药物化学研究项目</div>
+</div>
+<div class="metric-tile tone-teal">
+<div class="metric-value">117</div>
+<div class="metric-label">来源论文与专利</div>
+<div class="metric-sub">还原真实研究节点的背景、目标与实验证据</div>
+</div>
+<div class="metric-tile tone-violet">
+<div class="metric-value">761</div>
+<div class="metric-label">独立分子结构</div>
+<div class="metric-sub">覆盖原子连接、环系与立体化学信息</div>
+</div>
+<div class="metric-tile tone-amber">
+<div class="metric-value">84.5%</div>
+<div class="metric-label">最高 xhigh 得分</div>
+<div class="metric-sub">由 GPT‑6.2 Astra 在统一高推理档位取得</div>
+</div>
+</section>
+<!-- 3. Model Comparison Table -->
+<section class="band-table">
+<span class="sec-kicker">模型表现对比</span>
+<h2 class="sec-title">代际升级拉开差距，提高推理预算可稳步提分</h2>
+<p class="sec-lead">OpenAI 在不同推理强度下测试了 <span class="hl">11 个 GPT 模型</span>。在所有模型共享的最高推理档位（xhigh）下，新一代模型领先上一代超过 <span class="hl2">25 个百分点</span>。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>xhigh 档位得分（% 可得分数）</th>
+<th>max 档位得分（% 可得分数）</th>
+<th>xhigh 得分占比示意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GPT‑6.2 Astra</strong></td>
+<td class="num">84.5%</td>
+<td>原文未报告</td>
+<td class="score-bar-cell"><div class="score-track"><div class="score-fill w-845"></div></div></td>
+</tr>
+<tr>
+<td><strong>GPT‑6 Astra</strong></td>
+<td class="num">83.3%</td>
+<td class="num">83.8%</td>
+<td class="score-bar-cell"><div class="score-track"><div class="score-fill w-833"></div></div></td>
+</tr>
+<tr>
+<td><strong>GPT‑6.1 Sol</strong></td>
+<td class="num">82.0%</td>
+<td>原文未报告</td>
+<td class="score-bar-cell"><div class="score-track"><div class="score-fill w-820"></div></div></td>
+</tr>
+<tr>
+<td><strong>GPT‑6.1 Terra</strong></td>
+<td class="num">75.1%</td>
+<td>原文未报告</td>
+<td class="score-bar-cell"><div class="score-track"><div class="score-fill w-751"></div></div></td>
+</tr>
+<tr>
+<td><strong>GPT‑5.6 Sol</strong></td>
+<td class="num">58.2%</td>
+<td>原文未报告</td>
+<td class="score-bar-cell"><div class="score-track"><div class="score-fill w-582"></div></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">数据范围：99 道题目平均得分，单位为“可得分数百分比”。原文图 2 汇总了从 GPT‑5.6 起 9 个模型的 51 种“模型 × 推理档位”组合（含 95% 不确定性区间），总输出 token 含推理过程与最终答案。</p>
+<p class="sec-insight"><strong>结论与洞见：</strong>增加推理投入（如 GPT‑6 Astra 从 xhigh 升至 max 后由 83.3% 升至 83.8%）确实有效，但无法抹平模型代际差距——底层表征和化学推理能力的跃迁仍是决定性因素。</p>
+</section>
+<!-- 4. Split Two-Column Capability Contrast -->
+<section class="band-split">
+<span class="sec-kicker kicker-teal">四维评分与能力拆解</span>
+<h2 class="sec-title">前沿模型“读图与解释”极强，但“选分子与算数值”仅过半</h2>
+<p class="sec-lead">MedChemBench 将药物化学任务拆解为四个独立计分维度，避免了单一总分掩盖模型短板。</p>
+<div class="split-grid">
+<ul class="comp-list">
+<li class="comp-item">
+<div class="comp-item-title">1. 分子结构（Molecular structures）</div>
+<p>根据图示和给定基团组装分子，要求原子连接关系与指定立体化学准确无误。</p>
+</li>
+<li class="comp-item c-teal">
+<div class="comp-item-title">2. 科学推理（Scientific reasoning）</div>
+<p>基于提供的实验证据给出合理解释，例如说明为何优先选择某一化合物。</p>
+</li>
+<li class="comp-item c-amber">
+<div class="comp-item-title">3. 排序与选择（Ranking and selection）</div>
+<p>按照既定研发要求，对候选化合物排序并做出取舍。</p>
+</li>
+<li class="comp-item c-violet">
+<div class="comp-item-title">4. 性质预测（Property predictions）</div>
+<p>预测分子的定量数值与类别，并与原文实测或计算结果比对。</p>
+</li>
+</ul>
+<div class="gap-panel">
+<div>
+<h3>GPT‑6 Astra 的显著“偏科”现象（xhigh 档位）</h3>
+<p class="sec-lead">虽然不同分项的任务和计分规则各异，但强弱分化非常清晰。</p>
+</div>
+<div class="gap-block gap-strong">
+<div class="gap-head">
+<span class="gap-tag">强项：分子结构还原 + 证据解释</span>
+<span class="gap-score">95.4%</span>
+</div>
+<p>在分子结构维度拿到 <span class="hl3">95.4%</span> 可得分数；预印本精选案例显示，它能识别结构改动，并权衡其对蛋白结合、吸收和代谢的潜在影响。</p>
+</div>
+<div class="gap-block gap-weak">
+<div class="gap-head">
+<span class="gap-tag">短板：化合物筛选 + 数值性质预测</span>
+<span class="gap-score">≈ 50%</span>
+</div>
+<p>在这两类直接关乎“下一步合成什么”的任务上，仅获得<span class="hl2">约一半</span>的可得分数，改进空间巨大。</p>
+</div>
+</div>
+</div>
+<p class="sec-insight"><strong>结论与洞见：</strong>这改变了我们对“AI 懂化学”的理解——能准确解析结构、讲出合理机理，并不自动等于能替化学家做出准确的定量预测和候选决策。</p>
+</section>
+<!-- 5. Two Concrete Cases -->
+<section class="band-cases">
+<article class="case-row case-prmt5">
+<span class="sec-kicker kicker-teal">典型任务一：多性质权衡</span>
+<h2 class="sec-title">PRMT5 抑制剂案例：活性更强，不代表吸收和稳定性更好</h2>
+<p class="sec-lead">药物优化的难点在于“按下葫芦浮起瓢”。该题取材于抗癌靶点 PRMT5 抑制剂研究，要求模型结合早期实验数据，同时预测三个相关化合物的细胞内抑制强度、跨膜渗透性和肝酶降解速度。</p>
+<div class="tradeoff-grid">
+<div class="compound-box">
+<h4>化合物 23 <span class="mini-badge b-blue">靶点活性占优</span></h4>
+<p>未向模型公开的后续实验表明，它在<span class="hl">更低浓度</span>下即可在细胞内阻断 PRMT5。</p>
+</div>
+<div class="compound-box">
+<h4>化合物 24 <span class="mini-badge b-teal">成药性质占优</span></h4>
+<p>更容易<span class="hl3">穿透细胞屏障</span>，且在肝酶实验室测定中<span class="hl3">降解更慢</span>。</p>
+</div>
+</div>
+<p class="sec-insight"><strong>结论与洞见：</strong>评分同时考核结构还原、对已给数据的复述，以及与实测值的接近度（按接近程度给部分分），直击药物化学里“多目标同步优化”的核心痛点。</p>
+</article>
+<article class="case-row case-ring">
+<span class="sec-kicker kicker-violet">典型任务二：空间结构还原</span>
+<h2 class="sec-title">化合物 17 测试：连分子都拼错，后续性质推理就失去前提</h2>
+<p class="sec-lead">该题要求模型把中心骨架和两个连接基团组装成完整分子，同时保持其中的 <span class="hl">18 原子环</span>。在 xhigh 档位下，每个模型各作答 10 次，结果呈现全对与全错的悬殊反差。</p>
+<div class="ring-strip">
+<div class="ring-card ok">
+<div class="ring-model">GPT‑6 Astra</div>
+<div class="ring-stat">10 / 10 正确</div>
+<p class="ring-desc">10 次作答全部准确还原目标分子，完整保留 18 原子环。</p>
+</div>
+<div class="ring-card fail">
+<div class="ring-model">GPT‑5.6 Sol</div>
+<div class="ring-stat">0 / 10 正确</div>
+<p class="ring-desc">10 次全部失败；示例回答误将其缩成了一个 15 原子环。</p>
+</div>
+<div class="ring-card fail">
+<div class="ring-model">GPT‑5.6 Luna</div>
+<div class="ring-stat">0 / 10 正确</div>
+<p class="ring-desc">10 次全部失败；示例回答直接把分子拆成了两个断裂片段。</p>
+</div>
+</div>
+<p class="sec-insight"><strong>结论与洞见：</strong>环大小改变或结构断裂会直接改变分子身份。新一代模型首先跨过了“准确看懂并重建化学结构”的基础门槛，才让上层科学推理成为可能。</p>
+</article>
+</section>
+<!-- 6. Limitations Callout -->
+<section class="band-risk">
+<span class="sec-kicker kicker-amber">评估边界与风险提示</span>
+<h2 class="sec-title">高分不等于能发现新药：必须正视的三项基准局限</h2>
+<p class="sec-lead">OpenAI 在文末明确给出克制声明：MedChemBench 衡量的是基于历史证据的纸面推理，而非真实世界的新药研发能力。</p>
+<ul class="risk-list">
+<li><strong>不代表临床或实验室价值：</strong>当前结果<span class="hl2">不能证明</span>模型能够发现新药，也不能证明它能改进实验室决策。</li>
+<li><strong>无法排除数据污染：</strong>题目均来自已发表论文和专利，<span class="hl2">无法排除</span>模型在训练阶段已经接触过这些原始资料。</li>
+<li><strong>缺少真实科研闭环：</strong>测试中每次作答均为<span class="hl2">单次尝试</span>，没有外部工具、没有迭代反馈，也没有新实验验证。</li>
+</ul>
+<p class="sec-insight"><strong>结论与洞见：</strong>理性看待科学 AI 基准的关键，是把“文献回测得分”与“真实实验增量”严格区分开来。</p>
+</section>
+<!-- 7. Mosaic Takeaways -->
+<section class="band-takeaways">
+<span class="sec-kicker kicker-violet">全文综合</span>
+<h2 class="sec-title">最值得带走的 4 条洞见</h2>
+<div class="takeaway-grid">
+<div class="takeaway-card">
+<div class="takeaway-num">1</div>
+<div class="takeaway-body">
+<h3>化学结构理解已跨过可用门槛</h3>
+<p>从 18 原子环 0/10 到 10/10、再到 95.4% 的结构维度得分，说明新一代模型已能较可靠地处理复杂化学图示与连接关系。</p>
+</div>
+</div>
+<div class="takeaway-card">
+<div class="takeaway-num">2</div>
+<div class="takeaway-body">
+<h3>真正的瓶颈在“定量预测”与“候选决策”</h3>
+<p>在化合物筛选和数值预测上仅拿到约 50% 分数，暴露出纯语言推理模型面对多性质权衡与精确物理化学规律时的核心短板。</p>
+</div>
+</div>
+<div class="takeaway-card">
+<div class="takeaway-num">3</div>
+<div class="takeaway-body">
+<h3>拉高推理算力有效，但替代不了模型升级</h3>
+<p>高推理档位能带来稳定增益，然而 GPT‑6 系列与 GPT‑5.6 之间超过 25 个百分点的差距，主要来自模型本身的能力代差。</p>
+</div>
+</div>
+<div class="takeaway-card">
+<div class="takeaway-num">4</div>
+<div class="takeaway-body">
+<h3>AI 科研工具需要走出“单次闭卷”模式</h3>
+<p>受限于潜在文献暴露和无工具、无实验反馈的设定，要验证 AI 是否真能加速制药，下一步必须进入带工具与湿实验闭环的前瞻性测试。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Full Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="Introducing MedChemBench — Header poster 4K" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/6kbw4PSOhEqlbbiM3ZYhOb/1c770a466f57e0117f970cb124b921ee/introducing-medchembench-header-poster-4k.png?w=3840&amp;q=50&amp;fm=webp"/></figure>
+<p class="trans-lede">推出 MedChemBench——一项用于测试 AI 模型读取分子结构、解读实验结果以及决定下一步测试哪些化合物能力的基准测试。</p>
+<nav aria-label="原文目录" class="trans-toc">
+<div class="trans-toc-title">目录</div>
+<ul>
+<li>MedChemBench 的评分内容</li>
+<li>跨冲突性质的预测</li>
+<li>测试药物化学中的空间推理</li>
+<li>未来方向</li>
+</ul>
+</nav>
+<p>我们推出 MedChemBench，这是一项基于药物化学研究推理任务来评估 AI 模型的基准测试。它检验模型能否将分子结构与实验证据联系起来，从而解释实验结果、比较不同化合物并预测其性质。打造能够可靠支持这项工作的 AI，是帮助科学家研发更优质药物的重要一步。</p>
+<p>药物化学研究最困难的地方之一，在于改善分子的某一项性质往往会损害另一项性质。某个化合物可能对疾病相关蛋白表现出很强的活性，但在体内的吸收效果却很差，或者分解过快。药物化学家通过设计、合成并测试一系列相关化合物来权衡这些取舍，再决定下一步该尝试什么。如果 AI 想要提供帮助，就必须把分子结构的变化与实验证据联系起来，并推断出哪些化合物值得继续推进。</p>
+<p>MedChemBench 通过 99 道取材自已发表研究的题目来衡量这些能力。在 xhigh 推理档位下，GPT‑6.2 Astra 获得了 84.5% 的可得分数，高于 GPT‑6 Astra 的 83.3%、GPT‑6.1 Sol 的 82.0% 以及 GPT‑5.6 Sol 的 58.2%。GPT‑6 Astra 最擅长还原分子结构和解释实验证据。相比之下，筛选化合物和预测化合物的数值性质对该模型来说仍更具挑战性。</p>
+<h3>MedChemBench 的评分内容</h3>
+<p>MedChemBench 取材于 117 篇论文和专利，包含 761 个独立的分子结构。在大多数题目中，模型会获得某项研究计划在特定时间节点上可掌握的背景信息：生物靶点、研究者的目标、迄今研究过的化合物以及精选的实验发现。</p>
+<p>该基准测试从四个维度进行评估：</p>
+<ul class="trans-list">
+<li><strong>分子结构（Molecular structures）。</strong>根据所提供的图示和化学基团组装出分子，保证原子连接关系和指定的立体化学（stereochemistry）准确无误。</li>
+<li><strong>科学推理（Scientific reasoning）。</strong>给出受现有证据支持的解释，例如说明选择某一化合物而非另一化合物的理由。</li>
+<li><strong>排序与选择（Ranking and selection）。</strong>给出符合既定要求的化合物排序与筛选方案。</li>
+<li><strong>性质预测（Property predictions）。</strong>预测结果需与原始文献中报告的数值和类别保持一致，包括实测和计算得到的分子性质。</li>
+</ul>
+<h3>跨冲突性质的预测</h3>
+<p>MedChemBench 中的一道题目取材于针对 PRMT5 抑制剂的研究，PRMT5 是抗癌药物研发中备受关注的一种蛋白。模型会获得分子结构及早期实验结果，并需要预测三个相关化合物的表现：它们在细胞内阻断 PRMT5 的强度如何、穿过细胞屏障的难易程度如何，以及在实验室测定中被肝酶分解的速度有多快。未向模型公开的后续实验揭示了一组权衡关系：化合物 23 在更低浓度下就能在细胞内阻断 PRMT5，而化合物 24 则更容易穿过细胞屏障，并且在肝酶测定中分解得更慢。</p>
+<p>同时预测这些性质，考验的是模型能否将分子结构与化合物的多方面行为关联起来。这折射出药物化学的一项核心挑战：对靶点活性更强，并不必然意味着更好的渗透性或更慢的代谢分解。该基准测试会检查模型是否正确还原了分子结构，并评估其预测值与实验测量值的接近程度。预测结果会根据与实测值的接近程度获得部分分数。此外，提示词中已经提供的测量数据也必须被准确复现。</p>
+<figure class="source-figure" data-source-image="1"><img alt="Introducing MedChemBench — PRMT5 poster 4K" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/6EY1OYOVnL6SZTDp6zttc8/e2c458548218cb5cd764b05f627f573c/introducing-medchembench-prmt5-poster-4k.png?w=3840&amp;q=50&amp;fm=webp"/>
+<figcaption>微小的化学结构变化可能带来截然不同的性质表现。该任务要求模型将分子结构与其行为证据联系起来。</figcaption>
+</figure>
+<h3>测试药物化学中的空间推理</h3>
+<p>在推断化合物性质之前，模型首先需要准确识别分子本身。化学结构图编码了原子连接方式、环状结构以及立体化学信息。</p>
+<p>MedChemBench 检验模型在根据所给图示和化学基团还原分子时，能否完整保留这些信息。</p>
+<p>其中一道题目要求模型由一个中心结构和两个连接基团组装出目标分子，同时保留其中的 18 原子环。在所有 11 个模型共享的最高推理档位（xhigh）下，GPT‑6 Astra 在全部 10 次回答中都正确还原了该化合物。GPT‑5.6 Sol 和 GPT‑5.6 Luna 则在全部 10 次回答中均告失败。</p>
+<p>在展示的示例回答中，GPT‑5.6 Sol 生成了一个 15 原子环，而 GPT‑5.6 Luna 则把分子拆成了两个互不相连的片段。</p>
+<p>这类错误直接改变了正在被分析的分子身份。这个例子检验了药物化学推理的一项根基：在解读化合物行为之前，模型能否准确表征该化合物本身。</p>
+<div class="figure-heading">图 1：相同的输入，不同的分子</div>
+<figure class="source-figure" data-source-image="2"><img alt="Molecular reconstruction comparison: GPT-6 Astra preserves the correct 18-atom ring, GPT-5.6 Sol produces a smaller ring, and GPT-5.6 Luna produces disconnected fragments." decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/1VTqzHLMhkmIYnsS9nSqau/bff555251736290c430519e004502198/introducing-medchembench-structure-comparison.png?w=3840&amp;q=90&amp;fm=webp"/>
+<figcaption>这些针对化合物 17 的精选回答分别展示了正确还原、变小的环以及断裂的片段。</figcaption>
+</figure>
+<p>在基准测试的结构维度评估中，Astra 在 xhigh 档位下获得了 95.4% 的可得分数。这一结果表明，模型在还原任务所给的分子结构方面表现强劲。</p>
+<p>我们在不同的推理强度设置下评估了 11 个 GPT 模型。在整个基准测试中，Astra 在共享的 xhigh 档位下获得了 83.3% 的可得分数，高于 GPT‑6.1 Sol 的 82.0%、GPT‑6.1 Terra 的 75.1% 以及 GPT‑5.6 Sol 的 58.2%。在 max 推理强度下，GPT‑6 Astra 达到了 83.8%。提高推理档位能够提升分数，但不同模型之间的显著差距依然存在。下图展示了模型表现与输出 token 数量之间的关系。</p>
+<div class="figure-note">
+<strong>图 2：模型表现与 token 用量的关系</strong>
+        每个数据点代表一个模型在某一推理档位下的表现，共展示了从 GPT‑5.6 起 9 个模型的 51 种组合。分数为 99 道题目的平均值；误差棒表示 95% 不确定性区间。token 数量包含推理过程与最终答案。
+      </div>
+<p>分项结果将四种能力区分开来：还原分子、解释实验发现、筛选化合物以及预测测量数值。这清晰展示了模型的优势所在，以及错误依然集中的环节。</p>
+<div class="figure-note">
+<strong>图 3：各分项表现与 token 用量的关系</strong>
+        （原文此处为对应分项得分随输出 token 变化的交互图表。）
+      </div>
+<p>Astra 最明显的优势在于还原分子结构和解释科学证据。在我们预印本中精选的推理示例里，Astra 准确识别了结构变化，并权衡了这些变化对蛋白结合、吸收和代谢的潜在影响。</p>
+<p>筛选与预测依然是难点所在：Astra 在 xhigh 档位下拿到了 95.4% 的结构可得分数，但在化合物筛选和数值性质预测上仅获得约一半的可得分数。尽管这些类别采用了不同的任务形式和评分规则，但结果仍表明，模型在性质预测与化合物选择方面存在巨大的提升空间。</p>
+<h3>未来方向</h3>
+<p>这些结果并不能证明模型能够发现新药或改进实验室决策。我们无法排除模型此前已接触过这些已发表来源的可能性，且每次回答都是在没有工具、没有反馈也没有新实验的条件下进行的单次尝试。虽然该基准评估的是基于历史证据的推理而非真实世界的新药研发，但其结果有助于看清模型正在哪些方面取得进步、又在哪些地方仍面临挑战。我们相信 MedChemBench 将推动该领域持续前进，并期待随着模型不断演进以更好地服务药物化学界，与大家分享更多最新进展。</p>
+<div class="trans-footer">
+<div class="trans-meta-row">
+<span>2026</span>
+<span>作者</span>
+</div>
+<h3>延伸阅读</h3>
+<div class="keep-reading-grid">
+<figure class="source-figure" data-source-image="3"><img alt="Perplexity and Intelligence — Cover" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/59nry7GNOkiMyCfrmaFJw6/3dc84144a23b0d65fa06805ae13e6a53/perplexity-and-intelligence-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+<figure class="source-figure" data-source-image="4"><img alt="A softly textured blue and turquoise gradient." decoding="async" loading="lazy" src="https://cdn.openai.com/mdx-assets/ec712845-fc63-4359-a7d8-e2088e063904/research-acceleration-card.41531bc2.png"/></figure>
+<figure class="source-figure" data-source-image="5"><img alt="Advancing chip design with OpenAI models — article card" decoding="async" loading="lazy" src="https://cdn.openai.com/ctf-cdn/chip-design/card-8d0c9198291f1231.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+</div>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

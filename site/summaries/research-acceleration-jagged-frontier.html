@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>研究加速：参差不齐的前沿 — OpenAI</title>
+<style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --surface-alt: #edf2f9;
+      --surface-teal: #eaf7f5;
+      --surface-warm: #fef3eb;
+      --surface-violet: #f3effe;
+      --band-dark: #111827;
+      --band-dark-surface: #1b2538;
+      --band-dark-ink: #f8fafc;
+      --band-dark-muted: #cbd5e1;
+      --band-dark-line: #314059;
+      --ink: #141c2b;
+      --muted: #526075;
+      --line: #dbe2ec;
+      --line-strong: #c3cedf;
+      --accent: #2563eb;
+      --accent2: #0f766e;
+      --accent3: #c2410c;
+      --accent4: #7c3aed;
+      --hl: #fef08a;
+      --hl-ink: #713f12;
+      --hl2: #dbeafe;
+      --hl2-ink: #1e3a8a;
+      --hl3: #ccfbf1;
+      --hl3-ink: #115e59;
+      --hl4: #ffedd5;
+      --hl4-ink: #9a3412;
+      --bar-track: #dde5f0;
+      --badge-dark-bg: #26344d;
+      --badge-dark-ink: #93c5fd;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --surface-alt: #edf2f9;
+      --surface-teal: #eaf7f5;
+      --surface-warm: #fef3eb;
+      --surface-violet: #f3effe;
+      --band-dark: #111827;
+      --band-dark-surface: #1b2538;
+      --band-dark-ink: #f8fafc;
+      --band-dark-muted: #cbd5e1;
+      --band-dark-line: #314059;
+      --ink: #141c2b;
+      --muted: #526075;
+      --line: #dbe2ec;
+      --line-strong: #c3cedf;
+      --accent: #2563eb;
+      --accent2: #0f766e;
+      --accent3: #c2410c;
+      --accent4: #7c3aed;
+      --hl: #fef08a;
+      --hl-ink: #713f12;
+      --hl2: #dbeafe;
+      --hl2-ink: #1e3a8a;
+      --hl3: #ccfbf1;
+      --hl3-ink: #115e59;
+      --hl4: #ffedd5;
+      --hl4-ink: #9a3412;
+      --bar-track: #dde5f0;
+      --badge-dark-bg: #26344d;
+      --badge-dark-ink: #93c5fd;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1018;
+        --card: #121a27;
+        --surface-alt: #151f30;
+        --surface-teal: #102423;
+        --surface-warm: #241914;
+        --surface-violet: #1b162b;
+        --band-dark: #090e17;
+        --band-dark-surface: #131c2c;
+        --band-dark-ink: #f1f5f9;
+        --band-dark-muted: #94a3b8;
+        --band-dark-line: #253349;
+        --ink: #e8eef7;
+        --muted: #9aa8bd;
+        --line: #243044;
+        --line-strong: #33435d;
+        --accent: #60a5fa;
+        --accent2: #2dd4bf;
+        --accent3: #fb923c;
+        --accent4: #c084fc;
+        --hl: #42340b;
+        --hl-ink: #fde047;
+        --hl2: #172d4d;
+        --hl2-ink: #93c5fd;
+        --hl3: #103734;
+        --hl3-ink: #5eead4;
+        --hl4: #432211;
+        --hl4-ink: #fdba74;
+        --bar-track: #222f45;
+        --badge-dark-bg: #1c2940;
+        --badge-dark-ink: #93c5fd;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1018;
+      --card: #121a27;
+      --surface-alt: #151f30;
+      --surface-teal: #102423;
+      --surface-warm: #241914;
+      --surface-violet: #1b162b;
+      --band-dark: #090e17;
+      --band-dark-surface: #131c2c;
+      --band-dark-ink: #f1f5f9;
+      --band-dark-muted: #94a3b8;
+      --band-dark-line: #253349;
+      --ink: #e8eef7;
+      --muted: #9aa8bd;
+      --line: #243044;
+      --line-strong: #33435d;
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fb923c;
+      --accent4: #c084fc;
+      --hl: #42340b;
+      --hl-ink: #fde047;
+      --hl2: #172d4d;
+      --hl2-ink: #93c5fd;
+      --hl3: #103734;
+      --hl3-ink: #5eead4;
+      --hl4: #432211;
+      --hl4-ink: #fdba74;
+      --bar-track: #222f45;
+      --badge-dark-bg: #1c2940;
+      --badge-dark-ink: #93c5fd;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Highlight tokens */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 0.08em 0.35em;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 0.08em 0.35em;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl3 {
+      background: var(--hl3);
+      color: var(--hl3-ink);
+      padding: 0.08em 0.35em;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl4 {
+      background: var(--hl4);
+      color: var(--hl4-ink);
+      padding: 0.08em 0.35em;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: var(--band-dark);
+      color: var(--band-dark-ink);
+      border-radius: 22px;
+      padding: 40px 38px 34px;
+      border: 1px solid var(--band-dark-line);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      color: var(--band-dark-muted);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--badge-dark-bg);
+      color: var(--badge-dark-ink);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-meta a {
+      color: var(--band-dark-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--band-dark-ink);
+    }
+
+    .hero-en {
+      margin: 0 0 24px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--band-dark-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .one-liner {
+      background: var(--band-dark-surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 18px 22px;
+    }
+
+    .one-liner-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .one-liner p {
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.68;
+      color: var(--band-dark-ink);
+    }
+
+    /* KPI Metric Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .kpi-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-item.kpi-teal { border-top-color: var(--accent2); }
+    .kpi-item.kpi-amber { border-top-color: var(--accent3); }
+    .kpi-item.kpi-violet { border-top-color: var(--accent4); }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .kpi-num {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .kpi-item.kpi-teal .kpi-num { color: var(--accent2); }
+    .kpi-item.kpi-amber .kpi-num { color: var(--accent3); }
+    .kpi-item.kpi-violet .kpi-num { color: var(--accent4); }
+
+    .kpi-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    /* Section Headers */
+    .sec-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kicker-blue { color: var(--accent); }
+    .kicker-teal { color: var(--accent2); }
+    .kicker-amber { color: var(--accent3); }
+    .kicker-violet { color: var(--accent4); }
+
+    .sec-title {
+      margin: 0 0 12px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .sec-lead {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .sec-insight {
+      margin: 18px 0 0;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .insight-blue {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      border-left: 4px solid var(--accent);
+    }
+
+    .insight-amber {
+      background: var(--hl4);
+      color: var(--hl4-ink);
+      border-left: 4px solid var(--accent3);
+    }
+
+    .insight-teal {
+      background: var(--hl3);
+      color: var(--hl3-ink);
+      border-left: 4px solid var(--accent2);
+    }
+
+    /* Block 1: Inputs (Table + Side Callout) */
+    .block-inputs {
+      margin-bottom: 34px;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+
+    table.data-table th {
+      text-align: left;
+      padding: 13px 14px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom: 1px solid var(--line-strong);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-note {
+      padding: 10px 14px 12px;
+      font-size: 0.81rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      background: var(--surface-alt);
+    }
+
+    .safety-panel {
+      background: var(--surface-teal);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 22px 22px 20px;
+    }
+
+    .safety-panel h3 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+      color: var(--accent2);
+    }
+
+    .safety-panel p {
+      margin: 0 0 12px;
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+
+    .safety-panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .mini-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--hl3);
+      color: var(--hl3-ink);
+    }
+
+    /* Block 2: Process (Alt Surface + Progress Bars) */
+    .block-process {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 30px 28px;
+      margin-bottom: 34px;
+    }
+
+    .process-split {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 26px;
+      margin-top: 18px;
+    }
+
+    .duration-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dur-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+
+    .dur-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .dur-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .dur-jump {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .dur-sub {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .cat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .cat-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .cat-box strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--accent4);
+      line-height: 1.2;
+    }
+
+    .cat-box span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .bars-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+
+    .bars-box h3 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+    }
+
+    .bars-sub {
+      margin: 0 0 16px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .bar-item {
+      margin-bottom: 14px;
+    }
+
+    .bar-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.89rem;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 11px;
+      background: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .fill-high { background: var(--accent2); }
+    .fill-mid { background: var(--accent); }
+    .fill-low { background: var(--accent3); }
+
+    .w-79 { width: 79%; }
+    .w-72 { width: 72%; }
+    .w-35 { width: 35%; }
+    .w-29 { width: 29%; }
+    .w-25 { width: 25%; }
+
+    /* Block 3: Perspectives (Dark Editorial Contrast Band) */
+    .block-dark {
+      background: var(--band-dark);
+      color: var(--band-dark-ink);
+      border: 1px solid var(--band-dark-line);
+      border-radius: 20px;
+      padding: 32px 30px;
+      margin-bottom: 34px;
+    }
+
+    .block-dark .sec-lead {
+      color: var(--band-dark-muted);
+    }
+
+    .survey-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .survey-stat {
+      background: var(--band-dark-surface);
+      border: 1px solid var(--band-dark-line);
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+    }
+
+    .survey-stat strong {
+      display: block;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      color: var(--accent4);
+      margin-bottom: 4px;
+    }
+
+    .survey-stat span {
+      font-size: 0.83rem;
+      color: var(--band-dark-muted);
+      line-height: 1.45;
+      display: block;
+    }
+
+    .persp-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+
+    .dark-subcard {
+      background: var(--band-dark-surface);
+      border: 1px solid var(--band-dark-line);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+    }
+
+    .dark-subcard h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--band-dark-ink);
+    }
+
+    .dark-subcard p {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--band-dark-muted);
+      line-height: 1.6;
+    }
+
+    .dark-subcard p:last-child {
+      margin-bottom: 0;
+    }
+
+    .workflow-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .workflow-list li {
+      padding-left: 14px;
+      border-left: 3px solid var(--accent4);
+      font-size: 0.89rem;
+      color: var(--band-dark-muted);
+      line-height: 1.55;
+    }
+
+    .workflow-list strong {
+      color: var(--band-dark-ink);
+    }
+
+    /* Block 4: Outputs (3-column + Warm Caution Banner) */
+    .block-outputs {
+      margin-bottom: 36px;
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .out-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .out-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      margin-bottom: 10px;
+    }
+
+    .out-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+    }
+
+    .out-metric {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .out-card p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    .caution-strip {
+      background: var(--surface-warm);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent3);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+    }
+
+    .caution-strip strong {
+      color: var(--accent3);
+    }
+
+    .caution-strip p {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+
+    /* Block 5: Takeaways Mosaic */
+    .block-takeaways {
+      margin-bottom: 52px;
+    }
+
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .takeaway-tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .takeaway-tile.t-teal { border-left-color: var(--accent2); background: var(--surface-teal); }
+    .takeaway-tile.t-amber { border-left-color: var(--accent3); background: var(--surface-warm); }
+    .takeaway-tile.t-violet { border-left-color: var(--accent4); background: var(--surface-violet); }
+    .takeaway-tile.t-span { grid-column: 1 / -1; border-left-color: var(--accent); }
+
+    .tile-num {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .takeaway-tile h3 {
+      margin: 0 0 7px;
+      font-size: 1.03rem;
+      line-height: 1.38;
+    }
+
+    .takeaway-tile p {
+      margin: 0;
+      font-size: 0.91rem;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    /* Full Translation Section */
+    #translation {
+      max-width: 760px;
+      margin: 0 auto;
+      padding-top: 40px;
+      border-top: 2px solid var(--line-strong);
+    }
+
+    #translation > h2 {
+      font-size: 1.85rem;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .trans-intro-note {
+      margin: 0 0 28px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .trans-toc {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin-bottom: 30px;
+      font-size: 0.9rem;
+    }
+
+    .trans-toc-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .trans-toc ul {
+      margin: 0;
+      padding-left: 18px;
+      columns: 2;
+      gap: 24px;
+    }
+
+    .trans-toc li {
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    #translation h3 {
+      font-size: 1.42rem;
+      margin: 38px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    #translation h4 {
+      font-size: 1.15rem;
+      margin: 26px 0 10px;
+      color: var(--ink);
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 1rem;
+      line-height: 1.84;
+      color: var(--ink);
+    }
+
+    #translation ul, #translation ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+
+    #translation li {
+      margin-bottom: 10px;
+      line-height: 1.8;
+    }
+
+    .figure-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border-left: 3px solid var(--line-strong);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 14px 0 20px;
+    }
+
+    .interview-quote {
+      margin: 16px 0;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent4);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .interview-quote p {
+      margin: 0 0 6px !important;
+      font-size: 0.96rem !important;
+      line-height: 1.75 !important;
+    }
+
+    .interview-quote cite {
+      display: block;
+      font-style: normal;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .trans-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 30px 0 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .trans-tag {
+      font-size: 0.82rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .footnotes {
+      margin-top: 24px;
+      padding: 18px 20px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+    }
+
+    .footnotes h4 {
+      margin-top: 0 !important;
+    }
+
+    .footnotes ol {
+      margin-bottom: 0 !important;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .source-figure {
+      margin: 24px 0;
+      text-align: center;
+    }
+
+    .source-figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .source-figure figcaption {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 860px) {
+      .kpi-strip,
+      .survey-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .inputs-grid,
+      .process-split,
+      .persp-split,
+      .output-grid,
+      .mosaic-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 28px 22px;
+      }
+      .block-process,
+      .block-dark {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-strip,
+      .survey-row {
+        grid-template-columns: 1fr;
+      }
+      .trans-toc ul {
+        columns: 1;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://openai.com/index/research-acceleration-jagged-frontier" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page-wrap">
+<!-- HERO -->
+<header class="hero">
+<div class="hero-meta">
+<span class="meta-pill">OpenAI · Research</span>
+<span>2026 年 11 月 18 日</span>
+<a href="https://openai.com/index/research-acceleration-jagged-frontier" rel="noopener" target="_blank">查看英文原文 ↗</a>
+</div>
+<h1>研究加速：参差不齐的前沿</h1>
+<p class="hero-en">Research acceleration: The jagged frontier</p>
+<div class="one-liner">
+<span class="one-liner-label">一句话总括</span>
+<p>OpenAI 通过拆解内部研发的“投入—过程—产出”全链路数据证明：编码智能体已大规模渗透进日常 AI 研发，并把部分常规任务大幅提速，但各环节成功率落差极大，真正决定前沿突破的系统构建与原创研究品味仍由人类主导。</p>
+</div>
+</header>
+<!-- KPI STRIP -->
+<section aria-label="核心指标速览" class="kpi-strip">
+<div class="kpi-item">
+<div class="kpi-label">2–4 小时任务独立成功率</div>
+<div class="kpi-num">23% → 46%</div>
+<p class="kpi-desc">2026 年 3 月至 10 月翻倍；4–8 小时任务同期从 13% 升至 35%。</p>
+</div>
+<div class="kpi-item kpi-amber">
+<div class="kpi-label">研究者日均智能体用量（10 月）</div>
+<div class="kpi-num">$2,400</div>
+<p class="kpi-desc">按 API 标价计环比增 62%；第 90 百分位达 $23,000（环比增 105%）。</p>
+</div>
+<div class="kpi-item kpi-violet">
+<div class="kpi-label">人均日“智能体工作日”</div>
+<div class="kpi-num">5.7 天</div>
+<p class="kpi-desc">较前期 0.5 天增长 11 倍；预训练与后训练团队高达约 8 天。</p>
+</div>
+<div class="kpi-item kpi-teal">
+<div class="kpi-label">安全与对齐投入增幅</div>
+<div class="kpi-num">+77%</div>
+<p class="kpi-desc">1 月至 9 月记录工作周增长居全公司之首，7 月事件后明显提速。</p>
+</div>
+</section>
+<!-- SECTION 1: INPUTS -->
+<section class="block-inputs">
+<span class="sec-kicker kicker-blue">第一部分 · 研发投入（Inputs）</span>
+<h2 class="sec-title">智能体用量呈指数级扩张，成本已超非股权人工薪酬，但算力占比极低</h2>
+<p class="sec-lead">研究者正在把越来越多的日常开发交给高并发智能体。这组数据打破了“内部运行智能体将挤占训练算力”的直觉，同时揭示了重度用户与普通用户之间正在拉开的鸿沟。</p>
+<div class="inputs-grid">
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>投入指标</th>
+<th>最新观测值（范围与口径）</th>
+<th>变化趋势与团队差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>日均智能体 API 标价用量</strong></td>
+<td>中位数 <span class="hl2">$2,400/天</span><br/>第 90 百分位 <span class="hl">$23,000/天</span></td>
+<td>2026 年 10 月数据；较 9 月（$1,500 与 $11,000）分别增长 <strong>62%</strong> 与 <strong>105%</strong>，头部用户加速领先。</td>
+</tr>
+<tr>
+<td><strong>人均日“智能体工作日”</strong></td>
+<td>整体平均 <span class="hl2">5.7 天</span><br/>（每 8 小时计 1 个工作日）</td>
+<td>从 0.5 天增至 5.7 天（<strong>11 倍</strong>）；预训练与后训练约 <strong>8 天</strong>，规模化与基建约 <strong>4 天</strong>。</td>
+</tr>
+<tr>
+<td><strong>并发智能体日峰值</strong></td>
+<td>超 2/3 研究者 <span class="hl2">≥ 4 个</span><br/>超 10% 研究者 <span class="hl">≥ 16 个</span></td>
+<td>截至 10 月中旬，涵盖子智能体（subagents）与多会话并行。</td>
+</tr>
+<tr>
+<td><strong>智能体支出 vs. 人工薪酬</strong></td>
+<td>约为非股权薪酬的 <span class="hl2">2 倍</span></td>
+<td>截至 9 月；预训练与后训练比例更高。口径不含占目标薪酬 70%–80% 的股权。</td>
+</tr>
+<tr>
+<td><strong>内部部署总算力占比</strong></td>
+<td>仅占研究总算力的 <span class="hl3">2%</span></td>
+<td>合并统计内部 Codex、ChatGPT 与 API 使用量。</td>
+</tr>
+</tbody>
+</table>
+<div class="table-note">注：智能体工作日仅统计交互式使用，可能低估后台自动化任务；OpenAI 研究者目前没有编码智能体额度上限。</div>
+</div>
+<aside class="safety-panel">
+<h3>人力流向：安全与对齐投入增幅第一</h3>
+<p>OpenAI 没有按行政汇报线统计，而是用分类器分析 2026 年 1 至 9 月公开 Slack 帖子、PR 和内部文档，还原研究者真实的时间分配。</p>
+<p>结果显示，所有研究方向投入都在增长，但<span class="hl3">安全与对齐（Safety &amp; Alignment）的绝对增幅最大</span>，记录工作周同比增长 <span class="hl3">77%</span>（接近翻倍）。</p>
+<div class="tag-row">
+<span class="mini-tag">对齐评估</span>
+<span class="mini-tag">可监控性</span>
+<span class="mini-tag">奖励破解研究</span>
+<span class="mini-tag">前沿训练安全论证</span>
+</div>
+<p>增长源于新招人才与现有研究者转向。2026 年 7 月应对 Hugging Face 事件后，这一方向的投入出现明显拐点。</p>
+</aside>
+</div>
+<p class="sec-insight insight-blue"><strong>结论与洞见：</strong>用仅占总研究算力 2% 的内部推理成本，换取了等效于人类非股权薪酬两倍的“数字劳动力”，说明智能体在研发投入端的杠杆极高，且远未触及算力天花板。</p>
+</section>
+<!-- SECTION 2: PROCESS -->
+<section class="block-process">
+<span class="sec-kicker kicker-amber">第二部分 · 研发过程（Process）</span>
+<h2 class="sec-title">提效边界高度参差：监控问答很强，底层构建仍是硬瓶颈</h2>
+<p class="sec-lead">智能体正在接管耗时更长的任务，但不同工种之间的表现悬殊。只要 AI 研发中关键环节的成功率依然偏低，这些短板就会卡住整体加速的上限。</p>
+<div class="process-split">
+<div class="duration-cards">
+<div class="dur-card">
+<div class="dur-card-head">
+<span class="dur-title">2–4 小时人工估时任务</span>
+<span class="dur-jump">23% → 46%</span>
+</div>
+<p class="dur-sub">2026 年 3 月至 10 月无人工干预估算成功率翻倍，接近完成半数委托任务。</p>
+</div>
+<div class="dur-card">
+<div class="dur-card-head">
+<span class="dur-title">4–8 小时人工估时任务</span>
+<span class="dur-jump">13% → 35%</span>
+</div>
+<p class="dur-sub">更长周期的自主执行能力同步跃升，但仍需注意研究者委托任务的筛选偏好变化。</p>
+</div>
+<div>
+<p style="margin: 6px 0 8px; font-size: 0.85rem; font-weight: 700; color: var(--muted);">按 O*NET AI 研发大类拆分（2026.8.1–10.18 无干预成功率）</p>
+<div class="cat-row">
+<div class="cat-box">
+<strong>69%</strong>
+<span>沟通（Communicate）</span>
+</div>
+<div class="cat-box">
+<strong>58%</strong>
+<span>分析（Analyze）</span>
+</div>
+<div class="cat-box">
+<strong>43%</strong>
+<span>构建（Build）</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bars-box">
+<h3>具体任务自主成功率（参差不齐的前沿）</h3>
+<p class="bars-sub">统计区间：2026 年 8 月 1 日至 10 月 18 日（基于 Epoch AI 的 O*NET 分类体系）</p>
+<div class="bar-item">
+<div class="bar-head"><span>监控训练运行、排查异常</span><span>79%</span></div>
+<div class="bar-track"><div class="bar-fill fill-high w-79"></div></div>
+</div>
+<div class="bar-item">
+<div class="bar-head"><span>回答技术问题</span><span>72%</span></div>
+<div class="bar-track"><div class="bar-fill fill-high w-72"></div></div>
+</div>
+<div class="bar-item">
+<div class="bar-head"><span>启动训练运行</span><span>35%</span></div>
+<div class="bar-track"><div class="bar-fill fill-mid w-35"></div></div>
+</div>
+<div class="bar-item">
+<div class="bar-head"><span>构建评估、强化学习与智能体环境</span><span>29%</span></div>
+<div class="bar-track"><div class="bar-fill fill-low w-29"></div></div>
+</div>
+<div class="bar-item">
+<div class="bar-head"><span>编写推理与服务技术栈代码</span><span>25%</span></div>
+<div class="bar-track"><div class="bar-fill fill-low w-25"></div></div>
+</div>
+</div>
+</div>
+<p class="sec-insight insight-amber"><strong>结论与洞见：</strong>“能独立完成近半数 2–4 小时任务”容易让人高估 AI 的全面自主性。拆到具体任务就会发现，模型擅长信息沟通与状态盯盘，但一碰到高性能推理栈和 RL 环境搭建这类核心基建，成功率立刻跌破三成。</p>
+</section>
+<!-- SECTION 3: PERSPECTIVES -->
+<section class="block-dark">
+<span class="sec-kicker kicker-violet">研究者视角 · 调研与深度访谈</span>
+<h2 class="sec-title">一线研究者极度依赖智能体，但核心“研究品味”仍握在人类手中</h2>
+<p class="sec-lead">定量日志之外，OpenAI 对 101 名研究者进行了价值置换调研、对 28 人进行了“人机替代”对比调研，并深度访谈了 10 位一线核心成员。</p>
+<div class="survey-row">
+<div class="survey-stat">
+<strong>40% 人力</strong>
+<span>为保住前沿编码智能体 3 个月，中位数研究者愿放弃的团队人头比例（n=101）。</span>
+</div>
+<div class="survey-stat">
+<strong>30% → 50%</strong>
+<span>愿意置换的团队算力比例：当前为 30%，若放到 2027 年 1 月则升至 50%。</span>
+</div>
+<div class="survey-stat">
+<strong>3 倍工期</strong>
+<span>若退回只用 GitHub Copilot + ChatGPT，完成上月同等价值工作预计需 3 个月。</span>
+</div>
+<div class="survey-stat">
+<strong>27 / 28 人</strong>
+<span>宁选最新内部模型，也不选“中级研究工程师 + 2024 年模型”；余下 1 人选了 GPT-6 Astra。</span>
+</div>
+</div>
+<div class="persp-split">
+<div class="dark-subcard">
+<h3>重大研究构想从哪来？（GPT-6 Astra vs. GPT-6.2 Astra）</h3>
+<p><strong>后训练与安全监控：</strong>在两个版本的发布中，受访研究者均表示关键构想<strong>全部由人类提出</strong>，模型主要负责落地实现。</p>
+<p><strong>预训练的微妙变化：</strong>在 GPT-6 Astra 中，关键构想也完全归功于人类；但在 <strong>GPT-6.2 Astra</strong> 中，预训练研究者开始在与 Codex 的对话中共同打磨构想——有人认为 Codex 发现了关键洞见，另一人表示主思路出自自己，但经 Codex 建议改动后才真正奏效。</p>
+</div>
+<div class="dark-subcard">
+<h3>十人访谈提炼出的五大工作流演变</h3>
+<ul class="workflow-list">
+<li><strong>评估落地大幅压缩：</strong>移植开源评估并完成消融验证，从一两周缩短到一至几天。</li>
+<li><strong>数据生成存在同质化天花板：</strong>模型难以一次性构思出“自己解不出但定义良好的难题”，重复采样易雷同。</li>
+<li><strong>从“一键批量”转向“先做一例再评审”：</strong>直接让智能体照猫画虎频频翻车，改为先产出单一样本、人工校准后再批量扩展。</li>
+<li><strong>人类品味优势正在面临倒计时：</strong>有预训练研究者坦言自己目前仍有更强的研究品味，但“毫无把握这一优势还能维持多久”。</li>
+<li><strong>海量数据审查从痛苦变轻松：</strong>经过几轮人工校准后，智能体可把全量数据梳理成清晰的大表，大幅减轻枯燥劳动。</li>
+</ul>
+</div>
+</div>
+</section>
+<!-- SECTION 4: OUTPUTS -->
+<section class="block-outputs">
+<span class="sec-kicker kicker-teal">第三部分 · 研发产出（Outputs）</span>
+<h2 class="sec-title">代码与实验量双双飙升，OECI 能力前沿保持年均 16.4 分增速</h2>
+<p class="sec-lead">活动指标变多并不自动等同于更快的科学突破。因此 OpenAI 在代码量与实验数之外，引入了直接衡量模型能力的内部指数 OpenAI ECI（OECI）。</p>
+<div class="output-grid">
+<div class="out-card">
+<span class="out-tag">活跃度指标 1</span>
+<h3>人均代码改动行数</h3>
+<div class="out-metric">2026 年急剧攀升</div>
+<p>相对 2025 年前均值持续陡增；口径已升级为 28 天滚动均值，并剔除了测试代码改动以减少水分。</p>
+</div>
+<div class="out-card">
+<span class="out-tag">活跃度指标 2</span>
+<h3>人均实验运行次数</h3>
+<div class="out-metric">1.68 倍基线</div>
+<p>截至 2026 年 10 月 18 日的四周内，每位活跃实验者记录的实验数平均达到 2025 年基线的 1.68 倍。</p>
+</div>
+<div class="out-card">
+<span class="out-tag">直接能力指标</span>
+<h3>OpenAI ECI（OECI）</h3>
+<div class="out-metric">+16.4 分 / 年</div>
+<p>混合公开与内部基准，覆盖 20 个 OpenAI 公开模型与 28 个其他模型。2025 年 8 月以来前沿年增 16.4 分（对比 Epoch ECI 2024 年底起年增 14 分）。</p>
+</div>
+</div>
+<div class="caution-strip">
+<p><strong>为什么历史线性趋势不能让人掉以轻心？</strong> OpenAI 明确警示：当前数据刻画的是“深度人机协作”阶段，未必能预测未来的突变。前沿模型近期已在<span class="hl4">数学领域出现突发性快速突破</span>，团队正密切监测深度学习研究本身是否会迎来类似的拐点。此外，OpenAI 模型在 OECI 上相对竞品得分更高，部分源于基准组合差异。</p>
+</div>
+</section>
+<!-- SECTION 5: TAKEAWAYS -->
+<section class="block-takeaways">
+<span class="sec-kicker kicker-violet">全篇综合</span>
+<h2 class="sec-title">最值得带走的 5 条洞见</h2>
+<div class="mosaic-grid">
+<div class="takeaway-tile">
+<span class="tile-num">洞见 01 · 加速的真相</span>
+<h3>“AI 加速 AI 研发”已成现实，但形态是锯齿状而非全面接管</h3>
+<p>编码智能体在监控、答疑、数据处理与评估移植上提供了数倍杠杆，但在底层推理栈和强化学习环境构建上成功率不足 30%。这意味着研发加速呈现典型的“木桶效应”，短板任务决定整体速度。</p>
+</div>
+<div class="takeaway-tile t-teal">
+<span class="tile-num">洞见 02 · 经济与算力账本</span>
+<h3>高额智能体消费只花掉 2% 研究算力，普及的最大障碍是工作流而非成本</h3>
+<p>人均 $2,400/天、头部 $23,000/天的用量听起来惊人，但相对于大规模训练算力几乎微不足道。随着研究者学会多智能体并发与“先单测后批处理”的协作范式，用量还将继续分化拉大。</p>
+</div>
+<div class="takeaway-tile t-violet">
+<span class="tile-num">洞见 03 · 人的最后防线</span>
+<h3>人类的比较优势正在向“提出好问题与审定品味”收缩</h3>
+<p>在一线日常产出上，28 位研究者里几乎所有人都认为最新内部模型胜过“中级工程师 + 旧模型”。人类不可替代的价值集中在原创研究品味上，但 GPT-6.2 Astra 的案例显示，AI 已开始在对话中参与关键洞见的激发。</p>
+</div>
+<div class="takeaway-tile t-amber">
+<span class="tile-num">洞见 04 · 治理与透明规范</span>
+<h3>递归自我改进（RSI）的监测指标正走向行业公开化</h3>
+<p>安全与对齐工作周激增 77%，说明前沿实验室在安全事件压力下正被迫补课。OpenAI、Anthropic、Google DeepMind 与 METR 陆续发布内部研发加速报告，正在建立一套可供外部监督 RSI 节奏的公共度量语言。</p>
+</div>
+<div class="takeaway-tile t-span">
+<span class="tile-num">洞见 05 · 下一步该盯什么</span>
+<h3>未来真正危险的信号是“能力研发加速”与“安全研发加速”的剪刀差</h3>
+<p>OpenAI 在结尾明确把“能力研究与安全研究的差异化加速”以及“无需走完完整训练周期即可捕捉的领先指标”列为后续追踪重点。相比静态的代码行数，这两项才是判断人类能否守住监督权的关键风向标。</p>
+</div>
+</div>
+</section>
+<!-- FULL TRANSLATION -->
+<section id="translation">
+<h2>完整译文</h2>
+<p class="trans-intro-note">以下为 OpenAI 2026 年 11 月 18 日发表的 <em>Research acceleration: The jagged frontier</em> 完整中文译文，保留原文结构、数据、访谈引语与脚注。</p>
+<nav aria-label="原文目录" class="trans-toc">
+<div class="trans-toc-title">目录</div>
+<ul>
+<li>引言（Introduction）</li>
+<li>内部智能体使用情况</li>
+<li>内部智能体用量与人工成本对比</li>
+<li>研究者的时间分配</li>
+<li>研究活动指标</li>
+<li>研究者对 AI 使用的看法</li>
+<li>代码改动行数</li>
+<li>研究实验数量</li>
+<li>OpenAI ECI</li>
+<li>结语（Conclusion）</li>
+</ul>
+</nav>
+<h3>引言</h3>
+<p>今年以来，AI 系统的能力持续增强。这也可能让它们越来越有能力亲自参与 AI 自身的研究与开发。今天，我们基于内部测量数据，更新 OpenAI 研究加速的最新进展，呈现编码智能体（coding agents）如何加速并改变 AI 开发周期。</p>
+<p>我们的核心发现如下：</p>
+<ul>
+<li><strong>智能体如今能独立完成近半数 2 至 4 小时的研究任务，但人类仍是 AI 开发的核心。</strong>从 3 月到 10 月，对于预计需要 2 至 4 小时人工完成的任务，智能体的估算成功率从 23% 升至 46%；对于预计需要 4 至 8 小时的任务，成功率从 13% 升至 35%。但任务类型至关重要。例如，在任务级拆解中，智能体自主监控训练运行的成功率为 79%，启动训练运行为 35%，而为推理和服务技术栈（inference and serving stacks）编写代码仅为 25%。总体来看，提效分布参差不齐，人类依然是 AI 研究闭环的核心一环。</li>
+<li><strong>智能体用量正在激增，重度用户进一步拉开差距。</strong>按 API 标价计算，10 月研究者日均智能体用量的中位数达到 2,400 美元，较 9 月增长 62%。第 90 百分位达到 23,000 美元，较 9 月增长 105%。一项调研从另一个侧面印证了研究者对这些工具的重视程度：当被问及愿意付出什么代价来保留前沿编码智能体三个月时，中位数回答是放弃 30% 的团队算力；在另一道独立问题中，中位数回答是放弃 40% 的团队人数。</li>
+<li><strong>研究者正把越来越多的人力投入“安全与对齐（Safety and Alignment）”。</strong>在 OpenAI 所有主要研究领域中，该方向记录的研究工作量绝对增幅最大。从 1 月到 9 月，安全与对齐方向记录的工作周数增长了 77%，原因既包括新招人员，也包括现有研究者转向相关工作流。2026 年 7 月我们应对 Hugging Face 事件后，这一增长显著加快。</li>
+</ul>
+<p>本报告延续了我们 9 月发布的 OpenAI 研究加速博客文章，并补充了新的定量与定性测量数据，聚焦两方面问题：（1）AI 在不同研究领域的提效幅度；（2）人类在研究流程中如何保持参与。总体而言，我们认为本次更新勾勒出了一幅更完整（尽管仍属局部）的图景，展现了 OpenAI 内部研究方式正在发生的转变。</p>
+<p>我们公开这些工作，是因为正如我们在前沿政策蓝图（frontier policy blueprint）中所写、并在首份研究加速报告中重申的那样：AI 实验室应当被要求追踪并公开报告递归自我改进（recursive self-improvement，RSI）的各项指标——即 AI 加速开发下一代 AI 系统的过程。</p>
+<p>随着模型能力不断提升，由 AI 驱动的剧烈研究加速越来越可能成为现实。我们需要解决全新的技术与治理难题，以维持人类监督并安全地扩展 AI 系统。因此，围绕 RSI 指标保持透明至关重要，这有助于推动公众围绕更强大 AI 的能力、风险与必要护栏展开讨论。不过，我们的报告不应被解读为有意追求完全的 RSI。令我们倍感鼓舞的是，近期还有其他多家机构也在不断丰富 AI 研发加速的实证测量工作<sup>1</sup>。我们希望这份扩展报告能够维系并推进全行业共享的测量规范。</p>
+<p>本报告分为三个部分，每部分聚焦 AI 研究的一个不同维度：</p>
+<ul>
+<li>AI 研究的<strong>投入（inputs）</strong>（我们重点关注编码智能体；其他投入包括数据、人力与算力）</li>
+<li>研究者将这些投入转化为模型能力的<strong>过程（process）</strong>（即 AI 研究本身）</li>
+<li>我们从 AI 研究过程中观察到的<strong>产出（outputs）</strong>（即模型能力的提升）。</li>
+</ul>
+<p>我们认为，按这一框架组织数据有助于理清 AI 在研究中的应用方式，以及这些应用可能如何转化为模型能力的进步。</p>
+<h3>投入</h3>
+<p>AI 研究依赖多种投入，包括数据、AI 工具（如编码智能体）、人力与算力。在本报告中，我们聚焦于作为研究投入的 AI 工具。具体而言，我们记录了编码智能体的使用强度如何在不同团队间存在差异，以及如何随时间演变。此外，尽管我们没有直接披露人工成本的变化，但我们考察了研究人力支出相对于其他要素支出的占比变化。</p>
+<h4>内部智能体使用情况</h4>
+<p>自首份报告发布以来，研究部门内部的智能体 AI（agentic AI）用量持续呈指数级增长。按 API 标价计算，如今研究者日均使用智能体 AI 工具的中位数约为 2,400 美元，第 90 百分位研究者约为 23,000 美元，较 9 月的 1,500 美元与 11,000 美元分别增长 62% 和 105%<sup>2</sup>。这一用量上升趋势背后包含多种变化，包括研发活动增加、转向更昂贵的模型，以及模型行为与智能体运行框架（agentic harnesses）的调整。</p>
+<h4>智能体工作日</h4>
+<p>接下来，我们考察每位研究者每天平均使用的“智能体工作日（agent workdays）”数量，这里将每 8 小时的智能体使用时长定义为 1 个智能体工作日。与智能体支出金额相比，智能体工作日能更准确地反映智能体工作的“实际耗时（wall clock time）”，但不会计入模型能力或定价的变化。</p>
+<p>总体来看，每位研究者每天的智能体工作日已从 0.5 个增至 5.7 个，增长了 11 倍。其中，专注于预训练（pretraining）和后训练（posttraining）的团队增幅最大。在这些团队中，每位研究者每个自然日的智能体运行时间平均约为 8 个工作日；在规模化与基础设施（scaling and infrastructure）团队中，这一均值约为 4 个工作日。需要指出的是，该指标通常仅涵盖交互式使用，因此可能低估了自动化任务的使用量。</p>
+<h4>并发智能体使用</h4>
+<p>我们 9 月的分析曾指出，研究者越来越多地并发使用多个智能体，包括子智能体（subagents）和多会话运行。这次我们将分析时间线进一步拉长，并采用了更细粒度的分组。到 10 月中旬，超过三分之二的纳入统计研究者平均每日峰值至少有 4 个智能体并发工作，超过 10% 的研究者平均峰值至少达到 16 个并发智能体。</p>
+<h4>内部智能体用量与人工成本对比</h4>
+<p>接下来，我们将智能体 AI 使用的月度 API 等效支出，与人类研究者的月度非股权薪酬进行对比。我们追踪这一比率，是为了观察随着模型能力增强，智能体与人类劳动之间的资源配置如何演变。尽管我们报告的比率不含股权——而股权通常占 OpenAI 研究者目标薪酬的 70% 至 80%——但我们认为它仍为支出结构提供了局部却富有参考价值的视角。</p>
+<p>截至 2026 年 9 月，OpenAI 研究部门智能体 AI 使用的 API 等效价值，大约是其非股权薪酬的两倍。其中，预训练与后训练部门的这一比例高于研究部门的其他团队。尽管如此，将内部 Codex、ChatGPT 和 API 使用量合并计算在内，内部部署也仅占总研究算力的 2%。</p>
+<p class="figure-note">注：人工成本包括基本工资、加班费、奖金、福利和雇主税费；不含通常占研究者目标薪酬 70% 至 80% 的股权。</p>
+<h4>研究者的时间分配</h4>
+<p>最后，我们考察研究者如何将时间分配到各个研究领域。我们首先收集了 2026 年 1 月至 9 月期间研究者的个人贡献记录，形式包括公司公开的 Slack 帖子、代码拉取请求（pull requests）和内部文档。随后，我们利用分类器将这些贡献归入不同研究领域，并将每位研究者每周的工作时间平均分配给其当周经核实的各个项目。这一方法可以作为衡量研究者注意力投向的代理指标。</p>
+<p>需要强调的是，与我们的其他分析不同，这里划分的“研究领域”并不对应正式的行政汇报线。例如，一名隶属后训练团队的研究者若把一半时间花在基础设施改进上，其当周工作量就会被估算为半个工作周计入“规模化/基础设施贡献”，半个工作周计入“后训练贡献”。这样一来，即便研究者没有正式转岗，我们也能稳健地测算他们实际把时间花在了哪里。</p>
+<p>我们发现，2026 年以来，投入到各个识别领域的研究者时间均有所增长。值得注意的是，按这一方法测算，“安全与对齐（Safety &amp; Alignment）”在所有研究领域中实现了最大的绝对增幅。自年初以来，该方向记录的工作周贡献几乎翻倍，推动因素既包括新聘人员，也包括现有研究者将工作重心转向安全项目。这一研究领域涵盖对齐评估（alignment evals）、可监控性（monitorability）和奖励破解（reward hacking）研究等工作流。我们测得安全与对齐增长的一个显著拐点，恰逢 7 月 Hugging Face 事件之后，以及 OpenAI 随后围绕前沿 AI 训练开展安全论证（safety cases）建设与完善的时期。</p>
+<p>我们指出，各个研究领域之间的边界划分并非易事，尤其是后训练与安全及对齐之间的区分；未来我们可能会对定义进行迭代。下文的方法部分列举了高层工作流的示例。</p>
+<h3>过程</h3>
+<p>为了更好地理解智能体使用可能如何影响研究生产力，我们接下来考察 OpenAI 开展 AI 研究的过程正在发生怎样的变化。新技术带来的生产力收益，部分取决于人们如何围绕它重组工作。随着智能体不断变强，研究者可能会改变交给 AI 的任务类型、监督与协调智能体工作的方式，以及决定攻关的研究课题。下面，我们通过定量和定性两类指标，报告 AI 如何改变 OpenAI 的研究流程。这些不同维度的数据共同拼凑出一幅（局部的）画面，展示了研究者如何围绕智能体重新组织工作，以及人类如今如何继续留在研发循环之中。</p>
+<h4>研究活动指标</h4>
+<h4>委托给模型的任务与成功率</h4>
+<p>我们 9 月的分析显示，智能体在无人工干预情况下成功完成任务的概率越来越高，其中包括预计需要数小时人工投入的任务。采用更新后的方法论（见下文方法部分），我们发现这一趋势总体仍在延续。重要的一点在于，随着智能体能力增强，研究者在各个耗时区间内选择委托的任务类型也可能随之改变。因此，各区间内“零干预成功率”的变化，可能同时反映了模型能力的提升，以及研究者在“何时用、怎么用”智能体上的选择变化。</p>
+<p>除了按预估耗时观察趋势，我们还考察了研究者可能委托的不同任务类型之间，成功率如何分化。我们采用由 Epoch AI 开发的 O*NET AI 研发分类体系（O*NET AI R&amp;D taxonomy），按大类和具体任务报告估算成功率。不出所料，结果显示模型并非在所有任务类别上都同样出色：例如，从 2026 年 8 月 1 日至 2026 年 10 月 18 日，“沟通（Communicate）”类任务（69%）和“分析（Analyze）”类任务（58%）的无人工干预估算成功率高于“构建（Build）”类任务（43%）。在具体任务层面同样如此：监控训练运行以排查问题（79%）和回答技术问题（72%）的估算成功率较高，而为推理和服务技术栈编写代码（25%）以及构建评估、强化学习和智能体环境（29%）的成功率则较低。只要模型在 AI 研发相关任务上的表现存在显著差异，表现较弱的类别与任务就可能成为拉高整体提效的瓶颈。</p>
+<h4>研究者用智能体做什么任务</h4>
+<p>我们 9 月的分析使用同一套 O*NET AI 研发分类体系，按输出 token 占比报告了研究人员使用 AI 的分布情况。下文我们则按使用频次报告研究者将编码智能体用于各项具体任务的频率。与启动并监控训练运行或实现复杂功能等消耗大量 token 的任务相比，按频次统计会给回答技术问题等短时任务赋予相对更高的权重。</p>
+<h4>研究者对 AI 使用的看法</h4>
+<p>接下来，我们转向研究者自身对 AI 改变其工作的评估。通过问卷调研和访谈，我们考察了研究者如何评估编码智能体的价值、如何构思研究想法，以及如何调整自己的工作流。</p>
+<h4>编码智能体的自评价值</h4>
+<p>2026 年 8 月底至 9 月初，我们对 101 名研究人员开展了一项调研，以了解 AI 带来的提效。调研围绕以下假设展开：“假设未来 3 个月内，你们团队对所有强于 GPT-5.2 的编码智能体的访问权限被撤销。你愿意拿多少资源来换取恢复前沿编码智能体的使用？”研究者给出的中位数回答是愿意放弃：</p>
+<ul>
+<li>40% 的团队人数</li>
+<li>30% 的当前团队算力</li>
+<li>50% 的团队算力（如果该问题放到 2027 年 1 月提出，基于他们对 2027 年模型能力提升的预期）</li>
+</ul>
+<p>研究者还表示，如果不允许使用编码智能体（即仅允许使用 GitHub Copilot 搭配 ChatGPT），其团队平均需要中位数 3 个月的时间，才能完成与过去 1 个月同等价值的工作。尽管必须注意自评数据可能存在准确性偏差，以及我们本次调研抽样策略的临时性，但这些结果一致表明，研究者认为 AI 为他们的工作带来了巨大的提效价值。</p>
+<p class="figure-note">注：柱状图展示各区间回答的加权占比，虚线标示加权中位数。</p>
+<p>在 10 月底开展的另一项独立调研中，我们还询问受访者：在日常工作中，他们预计借助我们最新的内部模型会更高效，还是借助“一名中级人类研究工程师加一款 2024 年模型（如 o1-preview）”的组合更高效？28 名受访者中有 27 人选择了或倾向于最新内部模型。剩下的 1 名受访者没有按原选项作答，而是表示在面对“人类辅助方案”时，自己会选择 GPT-6 Astra。</p>
+<h4>重大构想从何而来</h4>
+<p>我们同样关注 AI 驱动构想生成（idea generation）的进展，因为构思并甄别概念性研究想法的能力——即“研究品味（research taste）”——可能是递归自我改进的一大瓶颈。为了衡量这一点，我们在预训练、后训练和安全监控三个领域中，分别请 1 至 4 名核心贡献研究者列举他们认为对 GPT-6 Astra 和 GPT-6.2 Astra 发布最重要的 1 至 3 个构想。随后，我们询问这些构想如何萌生，以及 AI 在其形成过程中扮演了什么角色（如有）。</p>
+<p>对于这两个版本的发布，后训练和安全监控领域的研究者均表示，据他们所知，所列举的所有构想都是由人类提出的，模型只是协助实现了这些想法。预训练研究者同样将他们为 GPT-6 Astra 列举的构想完全归功于人类。</p>
+<p>而到了 GPT-6.2 Astra，预训练研究者描述称，他们是在与 Codex 的对话中逐步发展出构想的。一位研究者认为，在双方共同推演一个想法时，是 Codex 识别出了关键洞见。另一位研究者表示，核心主意是自己想出来的，但直到 Codex 提出一项修改建议后，这个方案才真正开始奏效。</p>
+<h4>研究工作流的变化</h4>
+<p>最后，为了收集关于工作流变化的定性证据，我们还访谈了来自预训练、后训练和安全团队的 10 名研究者，了解他们如何使用智能体。这些访谈浮现出五个主要主题，总结如下：</p>
+<blockquote class="interview-quote">
+<p>“我以前移植过一个开源评估，当时要做各种验证和消融实验来判断‘这到底是不是个好评估’，过程要复杂得多。真正走到‘到底能不能用’这一步，可能得花上一周半甚至两周。而现在，视具体评估而定，从零到跑起来只需要一天，最多也就几天。”</p>
+<cite>——研究者 7，安全团队，负责评估工作</cite>
+</blockquote>
+<blockquote class="interview-quote">
+<p>“模型通常无法一次性想出自己解不出来、但又定义良好的难题。而且如果你让模型把某类数据点生成一百次，它每次生成的都会大同小异。”</p>
+<cite>——研究者 2，安全团队，负责强化学习环境</cite>
+</blockquote>
+<blockquote class="interview-quote">
+<p>“我以前试过直接说：‘把这个任务照着另一个任务那样做出来。’结果踩坑太多次了，成品总差那么一点意思，我还得返工修改。现在我会说：‘先做一个出来。我审一遍并修改好，你再去把剩下的全做完。’”</p>
+<cite>——研究者 1，后训练团队，负责评估工作</cite>
+</blockquote>
+<blockquote class="interview-quote">
+<p>“我确实认为自己在构想方面还有更好的研究品味。但我毫无把握这种优势还能维持任何一段较长的时间。”</p>
+<cite>——研究者 8，预训练团队，负责架构与数据</cite>
+</blockquote>
+<blockquote class="interview-quote">
+<p>“我最近做的一件事是把我们所有的数据全过一遍……我让它跑了几轮，并对它给我的结果做了校准……它最后给了我一张非常漂亮、把一切都整理得井井有条的超大表格……要是没有 AI，这活儿简直痛不欲生。”</p>
+<cite>——研究者 3，后训练团队，负责数据质量</cite>
+</blockquote>
+<h3>产出</h3>
+<p>在考察研究投入与工作流的变化之外，我们还想知道 AI 的使用是否真正加速了研究进展。为了回答这一问题，我们呈现三项指标。其中两项——代码改动行数与研究实验数量——已包含在我们 9 月的分析中。这两项指标易于追踪，但研究活动量的增加并不必然意味着研究进展更快。因此，我们还引入了 OpenAI ECI，这是 Epoch 能力指数（Epoch Capabilities Index）的 OpenAI 内部专属版本，可作为一种更直接的方法来追踪模型能力的变化，从而衡量研究产出。</p>
+<h4>代码改动行数</h4>
+<p>我们首先报告每位活跃贡献者随时间推移改动的代码行数。相较于 2025 年前的平均值，这一指标在 2026 年持续急剧攀升。需要说明的是，自 9 月分析以来，我们做了一些方法学更新。我们现在展示的是 28 天滚动均值，而非季度均值，以便更精细地观察随时间发生的变化。同时，我们也修订了纳入统计的代码改动标准（特别是排除了测试代码），具体细节见方法部分。</p>
+<h4>研究实验数量</h4>
+<p>与 9 月报告一样，我们也追踪了每位活跃实验者随时间推移运行的实验数量。在截至 10 月 18 日的四周内，每位活跃实验者记录在案的实验数量平均达到了 2025 年基线的 1.68 倍。</p>
+<h4>OpenAI ECI</h4>
+<p>最后，我们报告一项旨在刻画模型能力进步的指标。Epoch 能力指数（Epoch Capabilities Index）被广泛用于衡量通用 AI 能力的演进趋势。OpenAI ECI（OECI）背后的方法论与 Epoch 的方法非常相似，但 OECI 结合使用了公开基准与 OpenAI 内部基准。在这里，我们绘制了 20 个公开发布的 OpenAI 模型和 28 个其他模型的 OECI 走势。</p>
+<p>我们发现，自 2025 年 8 月以来，OpenAI 模型的 OECI 前沿每年提升 16.4 分；相比之下，Epoch 观察到的 2024 年底以来的行业趋势为每年提升 14 分。需要注意的是，OpenAI 模型在 OECI 上相对于竞争对手的得分高于在 Epoch ECI 上的相对表现，这很可能源于所选基准组合的差异。</p>
+<p>我们计划继续监测 OpenAI ECI 及其他顶层能力指标，以判断能力进步是否正因 RSI 而加速。</p>
+<p class="figure-note">注：竖线表示 90% 自助法置信区间（bootstrap intervals）；趋势线基于 9 个刷新纪录的 OpenAI 发布版本拟合而成。</p>
+<h3>结语</h3>
+<p>总体来看，我们的发现延展了 9 月报告所呈现的图景：研究者正以更高强度使用智能体、委托更多工作，并围绕模型的能力与局限调整自身工作流。然而，这种提效在各类研究流程中并不均匀，今天的智能体仍存在显著缺陷。</p>
+<p>我们要提醒的是，我们在此报告的历史趋势与指标（其中包含大量人机协作）未必能预测未来由 AI 主导的进步。例如，我们近期目睹了前沿模型在数学领域取得的突发性快速突破。随着模型在科研上变得越来越自主和强大，我们正在密切监测深度学习领域是否会出现类似的快速突破。</p>
+<p>同样重要的是，随着 AI 越来越擅长自我改进，竞争压力和治理挑战都将随之加剧，而一项核心任务将是确保人类始终留在这一进程之中。我们希望公开这些数据，能够为关于掌控模型能力节奏和治理递归自我改进的讨论提供事实依据。</p>
+<p>展望未来，我们将继续完善本报告各项指标背后的测量方法。我们也希望在多个领域进一步拓展报告内容，包括但不限于：</p>
+<ul>
+<li>能力研究与安全研究之间的差异化加速（Differential acceleration of capabilities vs. safety research）</li>
+<li>研究加速的领先指标（即无需走完完整的模型开发与评估周期，就能捕捉到提效增强的信号）</li>
+<li>整体能力随时间的演进趋势，以及 AI 加速研究对这些趋势产生的影响</li>
+</ul>
+<div class="trans-tags">
+<span class="trans-tag">2026</span>
+<span class="trans-tag">经济研究（Economic Research）</span>
+<span class="trans-tag">伦理与安全（Ethics &amp; Safety）</span>
+<span class="trans-tag">作者（Authors）</span>
+</div>
+<div class="footnotes">
+<h4>脚注</h4>
+<ol>
+<li>尽管实证测量 AI 研发加速还是一门相对年轻的科学，但它在研究前沿正迅速壮大。迄今为止，Anthropic 已独立发布了三份报告，记录内部模型部署如何加速 AI 研究进程。《Gemini 4 Argon 安全与安保报告》（<em>Gemini 4 Argon Safety and Security Report</em>）第 3.4.2 节以实证方式概述了 Google DeepMind 内部由 AI 编写的代码占比不断攀升的情况。METR 与 Anthropic 合作发布了一份加速报告，估算了内部 Claude 模型对能力前沿的加速幅度。</li>
+<li>需要指出，OpenAI 研究者目前没有编码智能体的使用配额限制。</li>
+<li>8 月 21 日，OpenAI 在内部部署了一项临时的运行框架（harness）效率改进。我们发现这次内部部署与输入 token 消耗量的骤降同时出现，这似乎严重压低了记录在案的内部 token 支出金额。自 9 月 10 日起，出于与支出无关的原因，这项框架改动在内部部署中逐步回滚，随后我们观察到 token 支出迅速攀升。</li>
+</ol>
+</div>
+<h4>引用（Citation）</h4>
+<h4>延伸阅读（Keep reading）</h4>
+<figure class="source-figure" data-source-image="0"><img alt="Perplexity and Intelligence — Cover" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/59nry7GNOkiMyCfrmaFJw6/3dc84144a23b0d65fa06805ae13e6a53/perplexity-and-intelligence-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+<figure class="source-figure" data-source-image="1"><img alt="MedChemBench: Benchmarking AI for medicinal chemistry — Cover" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/4GWchdof3kw2l5OtMIvGt4/56144e08b813d6af76ae93adc2cefc1b/introducing-medchembench-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+<figure class="source-figure" data-source-image="2"><img alt="Managing frontier AI risk: From training to deployment — Cover" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/2wgLGyEPUNlB5pI0rK8Pld/a33fa3e03c8833d03b3876d6cf91d0ac/managing-frontier-ai-risk-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

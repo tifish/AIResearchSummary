@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>用 OpenAI 模型推进芯片设计 — 摘要与完整译文</title>
+<style>
+  :root,
+  :root[data-theme="light"] {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --surface-alt: #f1f5f9;
+    --surface-deep: #0f172a;
+    --surface-deep-card: #1e293b;
+    --deep-ink: #f8fafc;
+    --deep-muted: #94a3b8;
+    --deep-line: #334155;
+
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+
+    /* 4 semantic accents: data(blue), gain(emerald), caveat(amber), frontier(violet) */
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+
+    --accent2: #059669;
+    --accent2-soft: #ecfdf5;
+    --accent2-border: #a7f3d0;
+
+    --accent3: #d97706;
+    --accent3-soft: #fffbeb;
+    --accent3-border: #fde68a;
+
+    --accent4: #7c3aed;
+    --accent4-soft: #f5f3ff;
+    --accent4-border: #ddd6fe;
+
+    --hl: #fef08a;
+    --hl-ink: #713f12;
+    --hl2: #cffafe;
+    --hl2-ink: #155e75;
+
+    --th-bg: #f1f5f9;
+    --tr-hover: #f8fafc;
+    --tag-bg: #e2e8f0;
+    --tag-ink: #334155;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1120;
+      --card: #111827;
+      --surface-alt: #131c31;
+      --surface-deep: #070b14;
+      --surface-deep-card: #151f36;
+      --deep-ink: #f1f5f9;
+      --deep-muted: #94a3b8;
+      --deep-line: #24324d;
+
+      --ink: #f1f5f9;
+      --ink-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #1f2a40;
+      --line-strong: #334155;
+
+      --accent: #60a5fa;
+      --accent-soft: #13213c;
+      --accent-border: #1e3a6e;
+
+      --accent2: #34d399;
+      --accent2-soft: #0f2922;
+      --accent2-border: #164e3e;
+
+      --accent3: #fbbf24;
+      --accent3-soft: #2a2011;
+      --accent3-border: #5c4014;
+
+      --accent4: #a78bfa;
+      --accent4-soft: #1f1738;
+      --accent4-border: #433075;
+
+      --hl: #3d3110;
+      --hl-ink: #fde047;
+      --hl2: #123340;
+      --hl2-ink: #67e8f9;
+
+      --th-bg: #172033;
+      --tr-hover: #162034;
+      --tag-bg: #1e293b;
+      --tag-ink: #cbd5e1;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #111827;
+    --surface-alt: #131c31;
+    --surface-deep: #070b14;
+    --surface-deep-card: #151f36;
+    --deep-ink: #f1f5f9;
+    --deep-muted: #94a3b8;
+    --deep-line: #24324d;
+
+    --ink: #f1f5f9;
+    --ink-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1f2a40;
+    --line-strong: #334155;
+
+    --accent: #60a5fa;
+    --accent-soft: #13213c;
+    --accent-border: #1e3a6e;
+
+    --accent2: #34d399;
+    --accent2-soft: #0f2922;
+    --accent2-border: #164e3e;
+
+    --accent3: #fbbf24;
+    --accent3-soft: #2a2011;
+    --accent3-border: #5c4014;
+
+    --accent4: #a78bfa;
+    --accent4-soft: #1f1738;
+    --accent4-border: #433075;
+
+    --hl: #3d3110;
+    --hl-ink: #fde047;
+    --hl2: #123340;
+    --hl2-ink: #67e8f9;
+
+    --th-bg: #172033;
+    --tr-hover: #162034;
+    --tag-bg: #1e293b;
+    --tag-ink: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4.5rem;
+  }
+
+  /* Hero */
+  .hero {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2rem;
+  }
+
+  .hero-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.9rem;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .hero h1 {
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    line-height: 1.2;
+    margin: 0 0 0.45rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .hero-en {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 500;
+    color: var(--muted);
+    margin: 0 0 1.35rem;
+    line-height: 1.4;
+  }
+
+  .hero-source a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .hero-source a:hover {
+    text-decoration: underline;
+  }
+
+  .tldr-box {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 1.1rem 1.3rem;
+  }
+
+  .tldr-label {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+
+  .tldr-box p {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  /* Highlights */
+  .hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 0.08em 0.34em;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 0.08em 0.34em;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .em-blue { color: var(--accent); font-weight: 700; }
+  .em-green { color: var(--accent2); font-weight: 700; }
+  .em-amber { color: var(--accent3); font-weight: 700; }
+  .em-violet { color: var(--accent4); font-weight: 700; }
+
+  /* Dark Metric Strip */
+  .metric-band {
+    background: var(--surface-deep);
+    color: var(--deep-ink);
+    border: 1px solid var(--deep-line);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .metric-band-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--deep-muted);
+    margin: 0 0 1rem;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .metric-item {
+    background: var(--surface-deep-card);
+    border: 1px solid var(--deep-line);
+    border-radius: 10px;
+    padding: 1rem 1.05rem;
+  }
+
+  .metric-val {
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 0.35rem;
+  }
+
+  .metric-val.c-blue { color: var(--accent); }
+  .metric-val.c-green { color: var(--accent2); }
+  .metric-val.c-violet { color: var(--accent4); }
+  .metric-val.c-amber { color: var(--accent3); }
+
+  .metric-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--deep-ink);
+    margin-bottom: 0.25rem;
+  }
+
+  .metric-sub {
+    font-size: 0.78rem;
+    color: var(--deep-muted);
+    line-height: 1.45;
+  }
+
+  /* Summary Section Headings */
+  .summary-sec {
+    margin-bottom: 2.6rem;
+  }
+
+  .sec-head {
+    margin-bottom: 1.1rem;
+  }
+
+  .sec-tag {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 5px;
+    margin-bottom: 0.45rem;
+  }
+
+  .sec-tag.blue { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .sec-tag.green { background: var(--accent2-soft); color: var(--accent2); border: 1px solid var(--accent2-border); }
+  .sec-tag.amber { background: var(--accent3-soft); color: var(--accent3); border: 1px solid var(--accent3-border); }
+  .sec-tag.violet { background: var(--accent4-soft); color: var(--accent4); border: 1px solid var(--accent4-border); }
+
+  .sec-head h2 {
+    font-size: 1.42rem;
+    line-height: 1.35;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .sec-lead {
+    margin: 0.6rem 0 1.1rem;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+
+  /* Data Table Section */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    margin-bottom: 1rem;
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+
+  table.data-table th {
+    background: var(--th-bg);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 0.8rem 0.95rem;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  table.data-table td {
+    padding: 0.85rem 0.95rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  table.data-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  table.data-table tbody tr:hover {
+    background: var(--tr-hover);
+  }
+
+  .table-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0.5rem 0 1.1rem;
+  }
+
+  .insight-strip {
+    background: var(--accent2-soft);
+    border-left: 4px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    padding: 0.9rem 1.15rem;
+    color: var(--ink);
+    font-size: 0.96rem;
+  }
+
+  /* Timeline Band */
+  .timeline-band {
+    background: var(--surface-alt);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.6rem 1.5rem;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 1rem 0 1.2rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .timeline li {
+    position: relative;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent4);
+    border-radius: 10px;
+  }
+
+  .tl-step {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent4);
+    margin-bottom: 0.3rem;
+  }
+
+  .tl-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 0.4rem;
+  }
+
+  .tl-desc {
+    font-size: 0.87rem;
+    color: var(--ink-soft);
+    margin: 0;
+    line-height: 1.58;
+  }
+
+  .timeline-conclusion {
+    margin: 0;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  /* Split Comparison */
+  .split-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .split-col {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.25rem 1.3rem;
+  }
+
+  .split-col.col-rtl {
+    border-top: 4px solid var(--accent);
+  }
+
+  .split-col.col-spec {
+    border-top: 4px solid var(--accent2);
+  }
+
+  .split-col h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1.08rem;
+    color: var(--ink);
+  }
+
+  .split-col ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+  }
+
+  .split-col li {
+    margin-bottom: 0.5rem;
+  }
+
+  .split-col li:last-child {
+    margin-bottom: 0;
+  }
+
+  .eval-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .eval-chip {
+    font-size: 0.83rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    background: var(--tag-bg);
+    color: var(--tag-ink);
+  }
+
+  /* Caveat Banner */
+  .caveat-box {
+    background: var(--accent3-soft);
+    border: 1px solid var(--accent3-border);
+    border-left: 4px solid var(--accent3);
+    border-radius: 10px;
+    padding: 1.05rem 1.25rem;
+  }
+
+  .caveat-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--accent3);
+    margin: 0 0 0.35rem;
+  }
+
+  .caveat-box p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+
+  /* Mosaic Takeaways */
+  .mosaic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .mosaic-card {
+    border-radius: 12px;
+    padding: 1.2rem 1.25rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .mosaic-card.m-blue { background: var(--accent-soft); border-color: var(--accent-border); }
+  .mosaic-card.m-green { background: var(--accent2-soft); border-color: var(--accent2-border); }
+  .mosaic-card.m-amber { background: var(--accent3-soft); border-color: var(--accent3-border); }
+  .mosaic-card.m-violet { background: var(--accent4-soft); border-color: var(--accent4-border); }
+
+  .mosaic-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 0.55rem;
+    background: var(--card);
+  }
+
+  .m-blue .mosaic-num { color: var(--accent); border: 1px solid var(--accent-border); }
+  .m-green .mosaic-num { color: var(--accent2); border: 1px solid var(--accent2-border); }
+  .m-amber .mosaic-num { color: var(--accent3); border: 1px solid var(--accent3-border); }
+  .m-violet .mosaic-num { color: var(--accent4); border: 1px solid var(--accent4-border); }
+
+  .mosaic-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+
+  .mosaic-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+
+  /* Translation Section */
+  .divider {
+    border: 0;
+    border-top: 2px solid var(--line);
+    margin: 3.2rem 0 2.4rem;
+  }
+
+  #translation {
+    max-width: 72ch;
+    margin: 0 auto;
+  }
+
+  #translation > h2 {
+    font-size: 1.75rem;
+    margin: 0 0 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--ink);
+  }
+
+  .toc-inline {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 1.8rem;
+    font-size: 0.9rem;
+  }
+
+  .toc-inline-title {
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    font-size: 0.82rem;
+  }
+
+  .toc-inline ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--ink-soft);
+  }
+
+  .toc-inline li {
+    margin: 0.2rem 0;
+  }
+
+  #translation h3 {
+    font-size: 1.3rem;
+    line-height: 1.35;
+    margin: 2.2rem 0 0.85rem;
+    color: var(--ink);
+  }
+
+  #translation p {
+    margin: 0 0 1.15rem;
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  #translation ul.trans-list {
+    margin: 0 0 1.25rem;
+    padding-left: 1.3rem;
+  }
+
+  #translation ul.trans-list li {
+    margin-bottom: 0.85rem;
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .article-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .meta-badge {
+    font-size: 0.82rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--tag-bg);
+    color: var(--tag-ink);
+  }
+
+  .keep-reading-head {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 1.5rem 0 1rem;
+  }
+
+  .source-figure {
+    margin: 1.5rem 0;
+    padding: 0;
+  }
+
+  .source-figure img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+
+  .source-figure figcaption {
+    margin-top: 0.55rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 780px) {
+    .metric-grid,
+    .timeline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .split-grid,
+    .mosaic-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .metric-grid,
+    .timeline {
+      grid-template-columns: 1fr;
+    }
+    .wrap {
+      padding: 1.5rem 1rem 3rem;
+    }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://openai.com/index/advancing-chip-design-with-our-models" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<main class="wrap">
+<header class="hero">
+<div class="hero-kicker">
+<span class="pill">Research · 芯片设计</span>
+<span>OpenAI</span>
+<span>·</span>
+<span>2026 年 11 月 18 日</span>
+<span>·</span>
+<span class="hero-source"><a href="https://openai.com/index/advancing-chip-design-with-our-models" rel="noopener noreferrer" target="_blank">查看原文</a></span>
+</div>
+<h1>用 OpenAI 模型推进芯片设计</h1>
+<p class="hero-en">Advancing chip design with OpenAI models</p>
+<div class="tldr-box">
+<span class="tldr-label">一句话总括</span>
+<p>OpenAI 披露了前沿模型在自研芯片 Jalapeño 和 AMD 旗舰芯片上经流片或生产验证的 PPA 优化成果，并借助 9,881 次 RISC-V 评测证明模型代际演进正迅速拉高芯片设计上限，同时宣布与 Synopsys 联合训练专用 EDA 模型 GPT‑Synopsys。</p>
+</div>
+</header>
+<section aria-label="核心关键数据" class="metric-band">
+<p class="metric-band-title">核心实测数据一览</p>
+<div class="metric-grid">
+<div class="metric-item">
+<div class="metric-val c-blue">-13% / -10%</div>
+<div class="metric-label">Jalapeño 标准单元面积</div>
+<div class="metric-sub">向量单元约降 13%、矩阵单元约降 10%，已通过流片点亮验证</div>
+</div>
+<div class="metric-item">
+<div class="metric-val c-green">最高 +14%</div>
+<div class="metric-label">AMD 旗舰 GPU IP PPA</div>
+<div class="metric-sub">在高度优化基线上不到 5 个月实现约 1 年进展，部分已送厂制造</div>
+</div>
+<div class="metric-item">
+<div class="metric-val c-violet">9,881 次</div>
+<div class="metric-label">RISC-V 计分评测运行</div>
+<div class="metric-sub">覆盖 PicoRV32 与 Ibex 两款 32 位核、两类任务及多档 token 预算</div>
+</div>
+<div class="metric-item">
+<div class="metric-val c-amber">约 2 倍</div>
+<div class="metric-label">GPT‑6.2 Astra 代际优势</div>
+<div class="metric-sub">约 112,000 token 下优化 PicoRV32 均分达 GPT‑6 Astra 的约 2 倍</div>
+</div>
+</div>
+</section>
+<section class="summary-sec">
+<div class="sec-head">
+<span class="sec-tag green">生产级实证</span>
+<h2>从自研芯片到 AMD 旗舰产品：AI 已能啃下最硬的底层电路优化</h2>
+</div>
+<p class="sec-lead">过去外界常认为 AI 只能辅助生成外围脚本或简单模块。OpenAI 此次公布的实测显示，模型已经能以专家级微架构师的方式重写 SystemVerilog RTL，并在高度打磨的量产基线上继续挤出可观的功耗、性能与面积（PPA）红利。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>芯片 / 模块对象</th>
+<th>介入方式与电路改动</th>
+<th>关键 PPA 收益（原文实测/估算）</th>
+<th>验证与落地状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Jalapeño 向量单元</strong><br/>（OpenAI 首款自研推理芯片）</td>
+<td>2025 年初起用 GPT‑o3 mini 优化浮点加/乘法器、转换函数、归约逻辑与特殊功能单元；重组流水线并共享硬件</td>
+<td>整体标准单元面积估算减少约 <span class="hl">13%</span></td>
+<td>已在 Jalapeño 流片点亮（silicon bring-up）中完成<span class="em-green">硅片验证</span></td>
+</tr>
+<tr>
+<td><strong>Jalapeño 矩阵单元</strong><br/>（算术计算部件）</td>
+<td>改进浮点加/乘法器、低精度点积电路与流水线组织</td>
+<td>整体面积估算减少约 <span class="hl">10%</span>；其中一版乘法器面积降约 <span class="hl2">15%</span> 且延迟从 <span class="hl2">2 周期降至 1 周期</span>；一版加法器面积降约 <span class="hl2">15%</span>（保持 2 周期延迟）</td>
+<td>已在 Jalapeño 流片点亮中完成<span class="em-green">硅片验证</span></td>
+</tr>
+<tr>
+<td><strong>AMD 旗舰 GPU IP</strong><br/>（第三方高度优化基线）</td>
+<td>模型重写 SystemVerilog RTL（计算、控制、数据搬运电路），借助 Synopsys 工具验证等价性与 PPA 权衡</td>
+<td>相对高度优化基线实现最高 <span class="hl">14%</span> PPA 提升；<span class="hl2">不到 5 个月</span>达成约 <span class="hl2">1 年</span>常规进展</td>
+<td>部分改动已纳入近期<span class="em-green">送厂制造</span>的设计；其余进入后续版本生产设计文件</td>
+</tr>
+<tr>
+<td><strong>AMD 下代旗舰 CPU</strong><br/>（关键模块）</td>
+<td>直接采用模型编写的 RTL 设计方案</td>
+<td>关键模块实现<span class="hl">个位数百分比</span> PPA 提升</td>
+<td>已由 AMD 完成验证</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">数据范围说明：以上均为原文明确披露的模块级或基线对比数据；Jalapeño 面积降幅为团队基于整体设计工作的估算值，乘法器与加法器面积降幅为综合（synthesis）阶段数据。</p>
+<div class="insight-strip">
+<strong>结论与洞见：</strong>芯片产业最耗人力的 RTL 级微架构调优，不再是人类资深工程师的专属领地。AI 不仅能加速 OpenAI 自家芯片研发，也已在第三方顶级商用 GPU 与 CPU 上证明了可迁移的工程价值。
+    </div>
+</section>
+<section class="summary-sec timeline-band">
+<div class="sec-head">
+<span class="sec-tag violet">能力演进与生态布局</span>
+<h2>从早期小模型试水到联合 Synopsys 训练专用 EDA 模型</h2>
+</div>
+<ol class="timeline">
+<li>
+<div class="tl-step">阶段 01 · 2025 年初</div>
+<h3 class="tl-title">GPT‑o3 mini 切入 Jalapeño</h3>
+<p class="tl-desc">早期模型即在向量与矩阵计算模块找到非平凡的逻辑替代和流水线切分方案。</p>
+</li>
+<li>
+<div class="tl-step">阶段 02 · 2026 年 8 月至今</div>
+<h3 class="tl-title">硅片验证与 AMD 提速</h3>
+<p class="tl-desc">Jalapeño 改动通过流片验证；与 AMD 合作在不到 5 个月内压缩约 1 年研发周期。</p>
+</li>
+<li>
+<div class="tl-step">阶段 03 · 代际基准评测</div>
+<h3 class="tl-title">GPT‑5.6 到 GPT‑6.2 跃升</h3>
+<p class="tl-desc">在两款开源 RISC-V 核上系统追踪多代模型，验证算力预算与代际升级的持续收益。</p>
+</li>
+<li>
+<div class="tl-step">阶段 04 · 下一步</div>
+<h3 class="tl-title">共训 GPT‑Synopsys</h3>
+<p class="tl-desc">与 EDA 巨头 Synopsys 合作训练新模型，让 AI 像资深设计师一样原生调用专业验证与综合工具。</p>
+</li>
+</ol>
+<p class="timeline-conclusion">
+<strong>结论与洞见：</strong>这一路径揭示了 AI 改造硬件行业的关键闭环——<span class="em-violet">前沿推理模型 + 可信工业级 EDA 评估器</span>。谁先打通模型与 EDA 工具链的深度结合，谁就能更快把算力优势转化为下一代芯片的物理性能优势。
+    </p>
+</section>
+<section class="summary-sec">
+<div class="sec-head">
+<span class="sec-tag blue">代际能力评测</span>
+<h2>9,881 次 RISC-V 评测：新一代模型优势显著，从零设计得分高于改写旧核</h2>
+</div>
+<p class="sec-lead">为了量化不同代际模型的端到端芯片设计能力，OpenAI 选取了面向 FPGA 的紧凑核 <strong>PicoRV32</strong> 和 OpenTitan 安全芯片内置核 <strong>Ibex</strong> 两款开源 32 位 RISC-V 处理器，以吞吐量（每秒执行指令数）为统一目标开展评测。</p>
+<div class="eval-meta">
+<span class="eval-chip">核心指标：隐藏负载 IPC 几何均值 × Yosys 估算最高主频</span>
+<span class="eval-chip">红线约束：仿真出错或面积超原核 16 倍即记 0 分</span>
+<span class="eval-chip">归一化：同约束下观测最高吞吐量 = 1.0（均分计入 0 分运行）</span>
+<span class="eval-chip">对比基准预算：单次约 112,000 tokens</span>
+</div>
+<div class="split-grid">
+<div class="split-col col-rtl">
+<h3>任务一：优化现有 RTL 代码</h3>
+<ul>
+<li><strong>输入：</strong>两款处理器核的原始硬件描述代码。</li>
+<li><strong>代际排序清晰：</strong>在约 <span class="hl2">112,000 tokens</span> 预算下，<span class="em-blue">GPT‑6.2 Astra</span> 在两款核上均分均居首位；GPT‑6.1 Sol 也双双超越 GPT‑5.6 Sol。</li>
+<li><strong>PicoRV32 表现：</strong>在较大可比预算下 GPT‑6.2 Astra 保持最高均分；在 112,000 tokens 附近，其得分约为 <span class="hl">GPT‑6 Astra 的 2 倍</span>。</li>
+<li><strong>Ibex 表现：</strong>随着预算提高，GPT‑6.2 Astra 均分持续攀升；GPT‑6 Astra 与 GPT‑6.1 Sol 表现较为接近。</li>
+</ul>
+</div>
+<div class="split-col col-spec">
+<h3>任务二：按规格说明从零设计</h3>
+<ul>
+<li><strong>输入：</strong>文字需求说明 + 系统接口模板，由模型自主决定数据通路与流水线级数。</li>
+<li><strong>全面反超旧核改写：</strong>在约 <span class="hl2">112,000 tokens</span> 下，<span class="em-green">全部 5 个模型</span>在两款核上的得分都高于优化现有 RTL。</li>
+<li><strong>PicoRV32 表现：</strong>GPT‑6.2 Astra 在 112,000 tokens 附近均分突破 <span class="hl">0.7</span>，并在后续两档更高预算继续走高。</li>
+<li><strong>Ibex 表现：</strong>GPT‑6.2 Astra 增益大于 PicoRV32，在 112,000 tokens 附近均分约 <span class="hl">0.75</span>，在大预算区间持续领跑。</li>
+</ul>
+</div>
+</div>
+<div class="caveat-box">
+<p class="caveat-title">关键审慎说明：为什么“从零设计”得分更高？</p>
+<p>从书面规格出发时，模型可以省去原核中对当前测试负载吞吐量帮助不大的功能（如性能计数器和额外指令），这很可能贡献了一部分高分优势。原文明确指出，若想让评测更贴近量产芯片设计，未来还需要<span class="em-amber">强制保留这些功能、收紧电路面积上限，并在物理综合后检查时序</span>。这一坦诚说明提醒读者：基准测试的亮眼分数不能直接等同于无约束的全自动量产设计。</p>
+</div>
+</section>
+<section class="summary-sec">
+<div class="sec-head">
+<span class="sec-tag amber">全局综合</span>
+<h2>最值得带走的 4 条洞见</h2>
+</div>
+<div class="mosaic-grid">
+<div class="mosaic-card m-blue">
+<div class="mosaic-num">01</div>
+<h3>AI 芯片优化已跨过“概念验证”</h3>
+<p>Jalapeño 的面积缩减经过流片点亮验证，AMD 旗舰 GPU 的改动已送厂制造。这意味着 AI 生成的 RTL 已经满足工业级正确性与可靠性的严苛门槛。</p>
+</div>
+<div class="mosaic-card m-green">
+<div class="mosaic-num">02</div>
+<h3>“AI 设计 AI 芯片”的飞轮正在加速</h3>
+<p>在高度打磨的旗舰 GPU IP 上，不到 5 个月拿下相当于 1 年的进展。算力硬件的迭代周期缩短，会反向加速下一代前沿模型的训练与推理能力。</p>
+</div>
+<div class="mosaic-card m-amber">
+<div class="mosaic-num">03</div>
+<h3>评测红利与工程现实之间仍有缝隙</h3>
+<p>从零设计的高分部分来自对非关键特性的精简，且评测允许最高 16 倍面积上限并采用 Yosys 估算主频。真实量产仍需面对严格面积、完整功能集与物理综合后时序的硬约束。</p>
+</div>
+<div class="mosaic-card m-violet">
+<div class="mosaic-num">04</div>
+<h3>未来胜负手在于模型与 EDA 的原生融合</h3>
+<p>OpenAI 与 Synopsys 共训 GPT‑Synopsys 表明，单靠纯文本代码生成不够，只有把前沿模型深度嵌入权威验证与仿真闭环，AI 才能成为芯片工程师的常态化战力。</p>
+</div>
+</div>
+</section>
+<hr class="divider"/>
+<section id="translation">
+<h2>完整译文</h2>
+<nav aria-label="原文目录" class="toc-inline">
+<div class="toc-inline-title">本文目录</div>
+<ul>
+<li>改进 Jalapeño 的计算模块</li>
+<li>我们与 AMD 的合作</li>
+<li>优化 RISC-V 处理器核</li>
+<li>根据规格说明设计 RISC-V 处理器核</li>
+<li>下一步计划</li>
+</ul>
+</nav>
+<p>OpenAI 的模型正在快速改进为 AI 提供算力的芯片。今年 8 月，我们分享了 OpenAI 工程师如何借助我们的前沿模型，加速首款自研推理芯片 Jalapeño 的开发。在这篇文章中，我们将进一步拆解 Jalapeño 性能收益背后的专家级设计改进，并介绍我们如何将同样的方法应用于与 AMD 合作的第三方硬件，从而取得显著突破。</p>
+<p>为了衡量模型在端到端芯片设计任务上的能力，我们在两款开源处理器设计上对连续几代模型进行了评测，并得出了颇具价值的发现。同时，为了让模型能力的发展扎根于可信的评估工具，我们正与 Synopsys 合作，将前沿智能融入工程师日常用于设计和验证芯片的电子设计自动化（EDA）工具之中。</p>
+<h3>改进 Jalapeño 的计算模块</h3>
+<p>我们早在 2025 年初就开始使用 GPT‑o3 mini 协助设计 Jalapeño。即便是那样一款早期模型，也已经能够找到实现可观功耗、性能与面积（PPA）改进的方法，例如：</p>
+<ul class="trans-list">
+<li>在负责管理和执行并行计算任务的<strong>向量单元</strong>中，收益来自浮点加法器和乘法器、转换函数、归约逻辑以及特殊功能单元。模型不仅探索了不同的逻辑实现方式，还研究了如何在流水线各级之间切分计算任务，从中发掘出共享硬件和减少中间存储的机会。</li>
+<li>在作为算术部件的<strong>矩阵单元</strong>中，改进逐步累积于浮点加法器、乘法器以及低精度点积电路。其中一项乘法器重设计在综合阶段减少了约 15% 的单元面积，同时将延迟从两个时钟周期缩短至一个时钟周期。另一项独立的加法器重设计在保持两周期延迟不变的前提下，将单元面积减少了约 15%。此外，对点积逻辑和流水线组织的进一步优化，也为整个模块带来了额外的面积与性能节省。</li>
+</ul>
+<p>从 Jalapeño 的整体设计工作来看，团队估算模型提出的改动使向量单元的标准单元面积减少了约 13%，使矩阵单元减少了约 10%。这些优化均已在 Jalapeño 的硅片点亮（silicon bring-up）阶段通过了流片验证。</p>
+<h3>我们与 AMD 的合作</h3>
+<p>我们与 AMD 就 PPA 改进展开了合作，并在其高度优化的旗舰 GPU IP 基线上实现了最高达 14% 的提升。我们的模型通过重写描述芯片电路的代码（SystemVerilog RTL），发掘出了进一步的优化空间。这一成果相当于在不到 5 个月内完成了约一年的研发进展，在芯片设计前沿领域前所未有。AMD 已将其中部分改动纳入近期送厂制造的一款芯片设计，并将其他改动加入生产设计文件，用于后续版本。</p>
+<p>我们观察到，模型能够以资深微架构师的水准对 RTL 进行推理。它可以重写负责计算、控制操作或数据搬运的电路。在此过程中，模型调用 Synopsys 工具来验证每一次重写都保留了模块原有的行为逻辑，并评估其在功耗、性能和面积之间的权衡。</p>
+<p>AMD 还利用我们模型编写的设计方案，在其即将推出的下一代旗舰 CPU 的关键模块上验证了个位数百分比的 PPA 收益。展望未来，我们预计在高度优化的 GPU 和 CPU 基线之上，还将继续实现进一步的 PPA 提升。</p>
+<h3>优化 RISC-V 处理器核</h3>
+<p>我们在 Jalapeño 和 AMD 芯片上取得的成果表明，模型已经能够在量产设计中做出实质性改进。为了衡量芯片设计能力在不同代际模型之间的演进，我们在两款开源 32 位 RISC-V 处理器核上对各代模型进行了测试。PicoRV32 是一款面向可重构芯片（即 FPGA）设计的紧凑型处理器核。Ibex 则是 OpenTitan 在其安全芯片中使用的嵌入式处理器。这两者都是面向嵌入式微控制器级工作负载的完整处理器核。</p>
+<p>我们向每个模型提供两款处理器核的原始硬件描述代码，要求其提高吞吐量（即处理器核每秒可执行的指令数）。例如，某项改动或许能让处理器核用更少的时钟周期完成一条指令，但也可能拉长单个时钟周期的耗时。衡量吞吐量能够同时捕捉这两方面的影响。</p>
+<p>我们通过仿真检查每份设计的输出结果。如果设计未通过正确性检查，或电路面积超过原处理器核的 16 倍，则记为零分。对于通过检查的设计，我们在对模型隐藏的工作负载上测量其每时钟周期执行指令数（IPC）。我们对这些工作负载上的 IPC 取几何平均值，再乘以使用 Yosys 估算出的最高时钟频率，由此得到每秒指令数的估算值。针对每款处理器核，我们将相同约束下观测到的最高吞吐量设定为 1.0 分。图表展示的是多次运行的平均分，且零分运行也计入在内。</p>
+<p>在单次运行约 112,000 tokens 的可比预算下，GPT‑6.2 Astra 在两款处理器核上都取得了最高平均分。同时，GPT‑6.1 Sol 在两款核上的得分也都高于 GPT‑5.6 Sol。</p>
+<p>在现有的 PicoRV32 处理器核上，GPT‑6.2 Astra 在较大的可比预算下拥有最高的平均分。在 112,000 tokens 附近，它的得分大约是 GPT‑6 Astra 的两倍。</p>
+<p>在现有的 Ibex 处理器核上，随着可达预算的提高，GPT‑6.2 Astra 的平均分持续攀升。GPT‑6 Astra 与 GPT‑6.1 Sol 的表现则较为接近。</p>
+<h3>根据规格说明设计 RISC-V 处理器核</h3>
+<p>在第二项任务中，我们向每个模型提供文字形式的需求说明，以及来自开源代码的模板，用于展示处理器核如何与系统其余部分相连。模型需要自主决定数据在核内的流动方式，以及如何将执行过程划分为不同流水线级。对于每款处理器核，我们保持正确性检查、内存与缓存配置以及吞吐量目标与 RTL 优化任务完全一致。</p>
+<p>在单次运行约 112,000 tokens 的预算下，全部五个模型在根据书面需求从零设计处理器核时的得分，都高于它们尝试优化现有设计时的得分。这一现象在 PicoRV32 和 Ibex 上均成立。GPT‑6.2 Astra 在 Ibex 上的提升幅度大于 PicoRV32。整项评测横跨两项任务、两款处理器核以及所有 token 预算，共包含 9,881 次计分运行。</p>
+<p>从 PicoRV32 规格说明出发，GPT‑6.2 Astra 在 112,000 tokens 附近的平均分突破了 0.7，并在接下来的两个观测预算点上取得了更高分数。</p>
+<p>在 Ibex 上，根据规格说明从零设计时，GPT‑6.2 Astra 在 112,000 tokens 附近的平均分约为 0.75。在更大的共享预算区间内，它的得分曲线始终位于其他模型之上。</p>
+<p>从书面需求出发，模型获得了省略原处理器核部分特性的空间，例如性能计数器和额外指令。这些特性对提升测试工作负载的吞吐量可能帮助有限，这或许解释了部分分数优势。如果要求保留这些特性、对电路面积施加更严格的限制，并在物理综合之后检查时序，这项测试将会更贴近真实量产芯片的设计要求。</p>
+<h3>下一步计划</h3>
+<p>我们已经证明，我们的模型既能在 RISC-V 评测中探索全新的处理器架构，也能在 Jalapeño 以及 AMD 下一代旗舰 GPU 和 CPU 等高度复杂的量产设计之上贡献实打实的新增收益。为了让模型研发扎根于可信评估工具，并拓展所应对的芯片设计挑战，我们正与 Synopsys 合作训练一款新模型 GPT‑Synopsys，使其能够像资深芯片设计师一样熟练使用 Synopsys 的电子设计自动化（EDA）工具。</p>
+<div class="article-footer-meta">
+<span class="meta-badge">2026</span>
+<span class="meta-badge">软件与工程（Software &amp; Engineering）</span>
+<span class="meta-badge">作者</span>
+</div>
+<div class="keep-reading-head">延伸阅读</div>
+<figure class="source-figure" data-source-image="0"><img alt="Perplexity and Intelligence — Cover" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/59nry7GNOkiMyCfrmaFJw6/3dc84144a23b0d65fa06805ae13e6a53/perplexity-and-intelligence-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+<figure class="source-figure" data-source-image="1"><img alt="MedChemBench: Benchmarking AI for medicinal chemistry — Cover" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/4GWchdof3kw2l5OtMIvGt4/56144e08b813d6af76ae93adc2cefc1b/introducing-medchembench-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+<figure class="source-figure" data-source-image="2"><img alt="A softly textured blue and turquoise gradient." decoding="async" loading="lazy" src="https://cdn.openai.com/mdx-assets/ec712845-fc63-4359-a7d8-e2088e063904/research-acceleration-card.41531bc2.png"/></figure>
+</section>
+</main>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
