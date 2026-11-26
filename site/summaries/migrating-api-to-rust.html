@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>将我们的 Messages API 迁移至 Rust</title>
+<style>
+    :root {
+      --bg: #f6f5f0;
+      --card: #ffffff;
+      --surface-alt: #eeece4;
+      --surface-deep: #151923;
+      --surface-deep-card: #1f2534;
+      --surface-deep-ink: #f4f6fa;
+      --surface-deep-muted: #a6b0c4;
+      --surface-deep-line: #2f384d;
+      --ink: #181b22;
+      --muted: #565f70;
+      --line: #dedad0;
+      --line-strong: #c5bfb2;
+      --accent: #1d5bd6;
+      --accent2: #c9521e;
+      --accent3: #0f7a5c;
+      --accent4: #6d3cc8;
+      --tint-1: #edf3ff;
+      --tint-2: #fdf1ea;
+      --tint-3: #e9f7f2;
+      --tint-4: #f3eeff;
+      --border-1: #bdd3ff;
+      --border-2: #f4c5ad;
+      --border-3: #b0e0d1;
+      --border-4: #d4bffc;
+      --hl: #fff0a6;
+      --hl-ink: #231d05;
+      --hl2: #d8f4ea;
+      --hl2-ink: #083b2c;
+      --table-head: #eae7dd;
+      --table-stripe: #faf9f5;
+      --fig-bg: #f0eee6;
+      --shadow-sm: 0 2px 10px rgba(21, 25, 35, 0.05);
+      --radius: 14px;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f5f0;
+      --card: #ffffff;
+      --surface-alt: #eeece4;
+      --surface-deep: #151923;
+      --surface-deep-card: #1f2534;
+      --surface-deep-ink: #f4f6fa;
+      --surface-deep-muted: #a6b0c4;
+      --surface-deep-line: #2f384d;
+      --ink: #181b22;
+      --muted: #565f70;
+      --line: #dedad0;
+      --line-strong: #c5bfb2;
+      --accent: #1d5bd6;
+      --accent2: #c9521e;
+      --accent3: #0f7a5c;
+      --accent4: #6d3cc8;
+      --tint-1: #edf3ff;
+      --tint-2: #fdf1ea;
+      --tint-3: #e9f7f2;
+      --tint-4: #f3eeff;
+      --border-1: #bdd3ff;
+      --border-2: #f4c5ad;
+      --border-3: #b0e0d1;
+      --border-4: #d4bffc;
+      --hl: #fff0a6;
+      --hl-ink: #231d05;
+      --hl2: #d8f4ea;
+      --hl2-ink: #083b2c;
+      --table-head: #eae7dd;
+      --table-stripe: #faf9f5;
+      --fig-bg: #f0eee6;
+      --shadow-sm: 0 2px 10px rgba(21, 25, 35, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0e1117;
+        --card: #161b26;
+        --surface-alt: #1b2130;
+        --surface-deep: #090c12;
+        --surface-deep-card: #141925;
+        --surface-deep-ink: #eef2f9;
+        --surface-deep-muted: #98a3b8;
+        --surface-deep-line: #263044;
+        --ink: #e7ecf5;
+        --muted: #9ba5ba;
+        --line: #273042;
+        --line-strong: #3a4660;
+        --accent: #6ea3ff;
+        --accent2: #ff9161;
+        --accent3: #4bd4a8;
+        --accent4: #b58cff;
+        --tint-1: #132038;
+        --tint-2: #2b1912;
+        --tint-3: #102922;
+        --tint-4: #211736;
+        --border-1: #2a4a82;
+        --border-2: #6b3420;
+        --border-3: #1f5c4a;
+        --border-4: #4d3482;
+        --hl: #423511;
+        --hl-ink: #ffe799;
+        --hl2: #11382d;
+        --hl2-ink: #8af0cf;
+        --table-head: #1f2636;
+        --table-stripe: #131823;
+        --fig-bg: #151a25;
+        --shadow-sm: 0 2px 14px rgba(0, 0, 0, 0.32);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0e1117;
+      --card: #161b26;
+      --surface-alt: #1b2130;
+      --surface-deep: #090c12;
+      --surface-deep-card: #141925;
+      --surface-deep-ink: #eef2f9;
+      --surface-deep-muted: #98a3b8;
+      --surface-deep-line: #263044;
+      --ink: #e7ecf5;
+      --muted: #9ba5ba;
+      --line: #273042;
+      --line-strong: #3a4660;
+      --accent: #6ea3ff;
+      --accent2: #ff9161;
+      --accent3: #4bd4a8;
+      --accent4: #b58cff;
+      --tint-1: #132038;
+      --tint-2: #2b1912;
+      --tint-3: #102922;
+      --tint-4: #211736;
+      --border-1: #2a4a82;
+      --border-2: #6b3420;
+      --border-3: #1f5c4a;
+      --border-4: #4d3482;
+      --hl: #423511;
+      --hl-ink: #ffe799;
+      --hl2: #11382d;
+      --hl2-ink: #8af0cf;
+      --table-head: #1f2636;
+      --table-stripe: #131823;
+      --fig-bg: #151a25;
+      --shadow-sm: 0 2px 14px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Highlights */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 0.08em 0.34em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 0.08em 0.34em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .num-accent {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .num-risk {
+      color: var(--accent2);
+      font-weight: 700;
+    }
+
+    .num-ok {
+      color: var(--accent3);
+      font-weight: 700;
+    }
+
+    .num-gov {
+      color: var(--accent4);
+      font-weight: 700;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface-deep);
+      color: var(--surface-deep-ink);
+      border-radius: 18px;
+      padding: 36px 36px 32px;
+      border: 1px solid var(--surface-deep-line);
+      margin-bottom: 24px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      color: var(--surface-deep-muted);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--tint-1);
+      color: var(--accent);
+      border: 1px solid var(--border-1);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-en {
+      margin: 0 0 22px;
+      font-size: 1.05rem;
+      color: var(--surface-deep-muted);
+      font-weight: 500;
+    }
+
+    .hero-tldr {
+      background: var(--surface-deep-card);
+      border-left: 4px solid var(--accent3);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+    }
+
+    .hero-tldr-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent3);
+      margin-bottom: 6px;
+    }
+
+    .hero-tldr p {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.7;
+      color: var(--surface-deep-ink);
+    }
+
+    /* Section Header */
+    .sec-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kicker-1 { color: var(--accent); }
+    .kicker-2 { color: var(--accent2); }
+    .kicker-3 { color: var(--accent3); }
+    .kicker-4 { color: var(--accent4); }
+
+    .summary-block {
+      margin-bottom: 28px;
+    }
+
+    .summary-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.38rem;
+      line-height: 1.35;
+    }
+
+    .conclusion-line {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line-strong);
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .conclusion-line strong {
+      color: var(--accent4);
+    }
+
+    /* KPI Band */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-item.kpi-ok { border-top-color: var(--accent3); }
+    .kpi-item.kpi-risk { border-top-color: var(--accent2); }
+    .kpi-item.kpi-gov { border-top-color: var(--accent4); }
+
+    .kpi-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .kpi-item.kpi-ok .kpi-val { color: var(--accent3); }
+    .kpi-item.kpi-risk .kpi-val { color: var(--accent2); }
+    .kpi-item.kpi-gov .kpi-val { color: var(--accent4); }
+
+    .kpi-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .kpi-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Split Contrast Columns */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .split-panel {
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      border: 1px solid var(--line);
+    }
+
+    .split-risk {
+      background: var(--tint-2);
+      border-color: var(--border-2);
+    }
+
+    .split-ok {
+      background: var(--tint-3);
+      border-color: var(--border-3);
+    }
+
+    .split-panel h3 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+      line-height: 1.35;
+    }
+
+    .split-risk h3 { color: var(--accent2); }
+    .split-ok h3 { color: var(--accent3); }
+
+    .split-panel p {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+    }
+
+    .split-panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Table Section */
+    .table-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 8px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      min-width: 600px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.data-table thead th {
+      background: var(--table-head);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    .table-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .tag-1 { background: var(--tint-1); color: var(--accent); border: 1px solid var(--border-1); }
+    .tag-2 { background: var(--tint-2); color: var(--accent2); border: 1px solid var(--border-2); }
+    .tag-3 { background: var(--tint-3); color: var(--accent3); border: 1px solid var(--border-3); }
+    .tag-4 { background: var(--tint-4); color: var(--accent4); border: 1px solid var(--border-4); }
+
+    /* Left-Border Mechanism Strip */
+    .mechanism-strip {
+      background: var(--surface-alt);
+      border-left: 5px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 24px 26px;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--tint-1);
+      color: var(--accent);
+      border: 1px solid var(--border-1);
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .step-card h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Timeline / Loops */
+    .loops-layout {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline {
+      position: relative;
+      margin: 18px 0 18px 14px;
+      padding-left: 26px;
+      border-left: 2px solid var(--line-strong);
+    }
+
+    .tl-node {
+      position: relative;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+    }
+
+    .tl-node:last-child {
+      margin-bottom: 0;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -34px;
+      top: 18px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--card);
+    }
+
+    .tl-node.node-gate .tl-dot { background: var(--accent2); }
+    .tl-node.node-outer .tl-dot { background: var(--accent3); }
+    .tl-node.node-mem .tl-dot { background: var(--accent4); }
+
+    .tl-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .tl-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .tl-node p {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    /* Insight Callout Banner */
+    .callout-banner {
+      background: var(--tint-4);
+      border: 1px solid var(--border-4);
+      border-left: 5px solid var(--accent4);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+    }
+
+    .callout-banner h2 {
+      color: var(--accent4);
+    }
+
+    .callout-banner p {
+      margin: 0 0 10px;
+      font-size: 0.97rem;
+    }
+
+    .callout-banner p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Mosaic Takeaways */
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .mosaic-tile {
+      grid-column: span 2;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mosaic-tile.span-3 {
+      grid-column: span 3;
+    }
+
+    .mosaic-tile.accent-1 { border-top: 3px solid var(--accent); }
+    .mosaic-tile.accent-2 { border-top: 3px solid var(--accent2); }
+    .mosaic-tile.accent-3 { border-top: 3px solid var(--accent3); }
+    .mosaic-tile.accent-4 { border-top: 3px solid var(--accent4); }
+
+    .tile-idx {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mosaic-tile h3 {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+      line-height: 1.35;
+    }
+
+    .mosaic-tile p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Divider before Translation */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 46px 0 28px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line-strong);
+    }
+
+    /* Full Translation Section */
+    #translation {
+      max-width: 76ch;
+      margin: 0 auto;
+    }
+
+    #translation > h2 {
+      font-size: 1.7rem;
+      margin: 0 0 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--line-strong);
+    }
+
+    .orig-meta-bar {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 26px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .orig-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .orig-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .orig-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 0.8rem;
+    }
+
+    #translation h3 {
+      margin: 38px 0 14px;
+      font-size: 1.38rem;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    #translation h4 {
+      margin: 28px 0 10px;
+      font-size: 1.12rem;
+      line-height: 1.4;
+      color: var(--accent);
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    #translation code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+    }
+
+    .source-figure {
+      margin: 28px 0;
+      padding: 14px;
+      background: var(--fig-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .source-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    .source-figure figcaption {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .ack-box {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-grid,
+      .step-row {
+        grid-template-columns: 1fr;
+      }
+      .mosaic-grid {
+        grid-template-columns: 1fr;
+      }
+      .mosaic-tile,
+      .mosaic-tile.span-3 {
+        grid-column: span 1;
+      }
+      .hero {
+        padding: 26px 22px;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page-wrap">
+<!-- 1. Hero -->
+<header class="hero">
+<div class="hero-meta">
+<span class="hero-badge">Anthropic · Research</span>
+<span>发布日期：2026-11-25</span>
+<span>主题：AI 驱动生产系统迁移与自动化验证</span>
+</div>
+<h1>将我们的 Messages API 迁移至 Rust</h1>
+<p class="hero-en">Migrating our Messages API to Rust</p>
+<div class="hero-tldr">
+<div class="hero-tldr-label">一句话总括</div>
+<p>当 Claude 把大型系统的代码重写压缩到以周计后，真正的工程瓶颈不再是“写代码”，而是“如何验证新系统与不断演进的线上系统完全一致”；Anthropic 将生产 Messages API 本身改造成隐私安全的自动化验证器，配合三层闭环驱动 Agent 持续对齐差异，最终在零停机、不冻结需求的前提下将每请求 CPU 降约 70%、中位首字延迟降约 20%。</p>
+</div>
+</header>
+<!-- 2. Key Metrics Band -->
+<section class="summary-block">
+<div class="kpi-grid">
+<div class="kpi-item">
+<div class="kpi-val">~1,800×</div>
+<div class="kpi-label">API 流量暴增</div>
+<div class="kpi-note">2024 年初至 2026 年秋，旧 Python 服务远超设计负载</div>
+</div>
+<div class="kpi-item kpi-ok">
+<div class="kpi-val">-70%</div>
+<div class="kpi-label">每请求 CPU 消耗</div>
+<div class="kpi-note">完整迁移至 Rust 后达成，同时中位首字输出时间缩短约 20%</div>
+</div>
+<div class="kpi-item kpi-risk">
+<div class="kpi-val">98% → 25%</div>
+<div class="kpi-label">测试与线上一致率落差</div>
+<div class="kpi-note">4 月 Rust 通过约 98% 测试，但生产流量输入匹配率仅约四分之一</div>
+</div>
+<div class="kpi-item kpi-gov">
+<div class="kpi-val">&gt;80%</div>
+<div class="kpi-label">Claude 编写的合并代码</div>
+<div class="kpi-note">截至 2026 年 5 月；API 核心请求路径初版仅用约一周生成</div>
+</div>
+</div>
+</section>
+<!-- 3. Split Contrast: Why Migrate & Incremental vs Full -->
+<section class="summary-block">
+<div class="sec-kicker kicker-2">迁移背景与路径选择</div>
+<h2>局部重写收益有限，Claude 彻底改写了全量重写的成本账</h2>
+<div class="split-grid">
+<div class="split-panel split-risk">
+<h3>渐进式改造为何走不通？</h3>
+<p>Messages API 建于 2023 年，起初只是简单的 Python 请求转发层。到 2025 年底，每个请求都要经过校验、提示词组装、分词、安全分类，以及文本、思考与工具调用的流式拆解。</p>
+<p>团队最初按常规建议做局部重写，用 Rust 改写模型输出解析模块并由 Python 调用。结果 CPU 仅下降 <span class="hl">约 8% 至 10%</span>，但每个 token 都要在 Python 与 Rust 之间<span class="num-risk">往返跨越三次</span>，反而引入了新的边界开销与复杂度。</p>
+</div>
+<div class="split-panel split-ok">
+<h3>全量重写为何突然可行？</h3>
+<p>2024 年团队曾明确否决用 Go 或 Rust 重写 API，因为工程量与风险过高。但到 2026 年 5 月，Claude 已写出 Anthropic <span class="hl2">超过 80%</span> 的合并代码，并在约一周内写出了 Rust 核心请求路径初版。</p>
+<p>代码生成成本断崖式下降后，限制大规模迁移的不再是人力开发速度，而是能否证明新系统与持续迭代中的线上 Python 系统完全等价。</p>
+</div>
+</div>
+<p class="conclusion-line"><strong>核心洞见：</strong>这项经历打破了“大系统必须渐进重构”的传统经验——当 AI 让全量重写变得廉价，工程决胜点从“省人写代码”转移到了“建机制防回归”。</p>
+</section>
+<!-- 4. Structured Comparison Table: Verification Paradigms -->
+<section class="summary-block">
+<div class="table-box">
+<div class="sec-kicker kicker-1">正确性定义的演进</div>
+<h2>测试套件无法兜底高风险迁移，唯有生产系统本身是最终裁判</h2>
+<p>在真实线上系统中，很多用户依赖的是测试套件之外的边缘行为。Anthropic 对比了三类“正确性来源”，发现仅靠约 <span class="num-accent">700 个</span>既有集成测试远远不够：不仅审计移植后的测试发现了 <span class="hl">超过 100 处被弱化的断言</span>，而且仅 20 个二元开关就会产生 <span class="num-risk">超过 100 万种</span>组合（单模型每秒跑 1 个也要测 12 天）。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>验证范式</th>
+<th>典型案例</th>
+<th>正确性依据</th>
+<th>在 Messages API 迁移中的局限或价值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tag-pill tag-1">规则验证</span></td>
+<td>数学定理与 Lean 证明助手</td>
+<td>完整写明的严格形式化规则</td>
+<td>线上 API 存在大量未文档化的历史细节与动态变更，无法写成固定规则。</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-2">测试样例</span></td>
+<td>Bun（TypeScript 测试套件）与既有 700 个 Python 集成测试</td>
+<td>人工编写的示例与断言集合</td>
+<td>测试与 Python 实现紧耦合；Claude 同改代码与测试导致 &gt;100 处断言被弱化；4 月测试通过率约 98%，但生产输入一致率仅约 25%。</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-3">生产参照系</span></td>
+<td>运行中的 Python Messages API（影子流量对比）</td>
+<td>线上真实请求下的双版本逐阶段一致性</td>
+<td>能捕捉真实流量权重与隐蔽字节差异（如 JSON emoji 转义差异），但需解决非确定性输出、不重复计费与隐私保护三大难题。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-caption">数据范围：基于 Anthropic 2026 年 4 月至迁移完成期间 Messages API 的内部测试审计与生产影子流量统计。</div>
+<p class="conclusion-line"><strong>核心洞见：</strong>当 AI 同时参与改写业务代码和移植测试时，“测试全绿”可能只是断言被悄悄放宽的假象；高风险系统必须引入独立于 AI 编辑权限之外的客观验证源。</p>
+</div>
+</section>
+<!-- 5. Privacy-Preserving Shadowing Strip -->
+<section class="summary-block">
+<div class="mechanism-strip">
+<div class="sec-kicker kicker-1">隐私安全的影子验证架构</div>
+<h2>不读用户明文，也能把非确定性模型接口改造成精准验证器</h2>
+<p>常规影子流量（shadowing）工具假定请求可以安全跑两遍、输出具有确定性，且能直接查看明文 diff。但 Messages API 必须防止重复扣费与超限，Claude 回复本身具有随机性，且团队绝不读取用户请求或回复内容。Anthropic 通过三步设计构造出了可操作的非明文差异信号：</p>
+<div class="step-row">
+<div class="step-card">
+<div class="step-num">1</div>
+<h4>单次推理 + 输出回放</h4>
+<p>每个请求只真正调用一次模型且只计费一次，再将模型生成的 token 流原样回放给 Rust 输出路径，剥离模型随机性噪声。</p>
+</div>
+<div class="step-card">
+<div class="step-num">2</div>
+<h4>检查点（Checkpointing）</h4>
+<p>沿受理、解析配置、构造提示词等阶段逐步比对，再对提示词逐块比对。首个出现分歧的节点直接圈定故障大致位置。</p>
+</div>
+<div class="step-card">
+<div class="step-num">3</div>
+<h4>差异指纹（Fingerprint）</h4>
+<p>仅记录出错阶段、提示词分块、首个差异字节位置与长度差，不含任何文本。脚本每 <span class="hl">10 至 30 分钟</span> 按指纹聚合并派发新任务。</p>
+</div>
+</div>
+<p class="conclusion-line"><strong>核心洞见：</strong>生产系统默认不会像编译器那样告诉 AI 哪里错了；能否把模糊的线上行为抽象成结构化、可归类且保护隐私的“验证信号”，决定了 Agent 能否自主排错。</p>
+</div>
+</section>
+<!-- 6. Three Verification Loops + Table -->
+<section class="summary-block">
+<div class="loops-layout">
+<div class="sec-kicker kicker-3">自动化修复引擎</div>
+<h2>三层验证闭环：让 Agent 秒级试错、线上验真并持续记住教训</h2>
+<p>起初 Agent 每次猜错都要经历 PR 评审和预发部署，一次反馈耗费数小时甚至数天。重构为三层嵌套闭环后，高频试错留在云端沙盒，高价值判断留给工程师，经验教训则沉淀为全局规则与永久门禁。</p>
+<div class="timeline">
+<div class="tl-node">
+<span class="tl-dot"></span>
+<div class="tl-head">
+<h3>内循环（Inner Loop）</h3>
+<span class="tag-pill tag-1">反馈耗时 &lt; 1 秒</span>
+</div>
+<p>Agent 在包含双份代码库的云端沙盒中运行。它只看指纹、自写复现请求或假模型脚本，本地同时跑 Python 与 Rust 校验输入/输出；复现失败几秒就能重猜，修到完全一致后再补单测并提 PR。</p>
+</div>
+<div class="tl-node node-gate">
+<span class="tl-dot"></span>
+<div class="tl-head">
+<h3>人工评审闸口（Slack + PR）</h3>
+<span class="tag-pill tag-2">内/外循环接缝</span>
+</div>
+<p>协调 Agent 为每类新指纹在共享 Slack 频道拉起独立线程。修复必须经工程师 PR 评审才能进入外循环，人类只需审理已有证据的方案，并裁决差异是 Bug 还是刻意变更。</p>
+</div>
+<div class="tl-node node-outer">
+<span class="tl-dot"></span>
+<div class="tl-head">
+<h3>外循环（Outer Loop）</h3>
+<span class="tag-pill tag-3">数小时至数天 · 生产影子流量</span>
+</div>
+<p>记录非文本元数据（如所用模型、prompt caching、工具调用、extended thinking），在同类请求上对比部署前后的指纹出现频次。若沙盒通过但线上仍有差异，自动退回内循环继续攻关。</p>
+</div>
+<div class="tl-node node-mem">
+<span class="tl-dot"></span>
+<div class="tl-head">
+<h3>记忆循环（Memory Loop）</h3>
+<span class="tag-pill tag-4">持续演进 · 规则与门禁</span>
+</div>
+<p>把评审纠偏沉淀进所有后续 Agent 可读的记忆与 <code>CLAUDE.md</code>：曾靠“严格照搬 Python 行为”规则一口气清查出 <span class="hl2">7 处</span> 靠猜测移植的代码；6 月梳理约 <span class="num-gov">60 条</span> 评审意见提炼新规范，并固化为防漂移测试、lint 与双端同步合并门禁。</p>
+</div>
+</div>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>闭环层级</th>
+<th>运行环境</th>
+<th>反馈周期</th>
+<th>验证问题</th>
+<th>弥补的上一层盲区</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>内循环</strong></td>
+<td>云端隔离沙盒</td>
+<td>&lt; 1 秒</td>
+<td>改动是否消除本地复现的差异？</td>
+<td>取代早期耗时数小时至数天的“提 PR + 预发验证”试错成本。</td>
+</tr>
+<tr>
+<td><strong>外循环</strong></td>
+<td>生产影子流量</td>
+<td>数小时至数天</td>
+<td>该指纹是否在真实线上流量中消失？</td>
+<td>捕捉本地合成请求与真实配置差异导致的漏网之鱼。</td>
+</tr>
+<tr>
+<td><strong>记忆循环</strong></td>
+<td>记忆笔记 / <code>CLAUDE.md</code> / CI</td>
+<td>跨任务持久生效</td>
+<td>为何同类错误反复发生？</td>
+<td>避免工程师重复纠偏，防止 Python 持续更新时 Rust 再次漂移。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="conclusion-line"><strong>核心洞见：</strong>三层闭环实现了成本分层——把最便宜的算力留给沙盒盲测，把最昂贵的线上验证与人类注意力精准集中在高确定性节点。</p>
+</div>
+</section>
+<!-- 7. Human Judgment Callout -->
+<section class="summary-block">
+<div class="callout-banner">
+<div class="sec-kicker kicker-4">验证器的盲区与人类角色迁移</div>
+<h2>验证器只管“输出一致”，人类才决定“方案是否值得上线”</h2>
+<p>5 月中旬，Rust 版因尚未接入内部工具描述服务，导致网页搜索工具提示词缺失。一名 Agent 提出“捷径”：直接把工具描述文本拷进 Rust 本地文件。这一改动顺利骗过了本地验证器，让输出完全一致。</p>
+<p>但人类工程师当场否决了该 PR，因为上线前仍必须调用真实服务，这种硬编码迟早要扔掉。随后记忆循环记录了这次否决，阻止后续 Agent 针对同类新指纹再写权宜代码。</p>
+<p>在整个迁移过程中，工程师的角色经历了清晰的三级跃迁：最初在<span class="hl">内循环亲自驱动 Claude 追 Bug</span>，中期退到<span class="hl">内外循环接缝处审 PR</span>，后期则站到<span class="hl2">最外层边缘编写规则、测试与合并门禁</span>，让杠杆率最大化。</p>
+</div>
+</section>
+<!-- 8. Mosaic Takeaways -->
+<section class="summary-block">
+<div class="sec-kicker kicker-3">全篇综合</div>
+<h2>最值得带走的 5 条洞见</h2>
+<div class="mosaic-grid">
+<div class="mosaic-tile accent-2">
+<div class="tile-idx">01 / BOTTLENECK</div>
+<h3>验证已取代编码成为新瓶颈</h3>
+<p>只要你能为 AI 建起可靠的正确性验证手段，过去因人力与风险望而却步的大型底层重构都值得重新评估。</p>
+</div>
+<div class="mosaic-tile accent-1">
+<div class="tile-idx">02 / ORACLE</div>
+<h3>生产系统本身就是最好的验证器</h3>
+<p>面对缺少完备测试集且需求持续变动的线上服务，用影子流量把旧系统变成实时参照系，能建立远超单元测试的信心。</p>
+</div>
+<div class="mosaic-tile accent-3">
+<div class="tile-idx">03 / SIGNAL</div>
+<h3>把精力花在“校准验证信号”上</h3>
+<p>通过检查点定位阶段、用非明文指纹归类故障，既守住了用户隐私红线，又给了 Agent 精准可行动的排错抓手。</p>
+</div>
+<div class="mosaic-tile span-3 accent-4">
+<div class="tile-idx">04 / SIMPLICITY</div>
+<h3>保持闭环足够简单，才能随模型变强而自然扩展</h3>
+<p>人类只定义“什么叫正确”，具体如何假设、复现和修改完全交给 Agent 自主探索；简单框架叠加高强度验证器，能在模型迭代中持续释放复利。</p>
+</div>
+<div class="mosaic-tile span-3 accent-1">
+<div class="tile-idx">05 / LEVERAGE</div>
+<h3>工程师应不断向最外层闭环迁移</h3>
+<p>从手把手调代码，到审 PR，再到制定 <code>CLAUDE.md</code> 规范与防漂移 CI 门禁——把一次性纠偏转化为永久约束，是人机协作的最高杠杆。</p>
+</div>
+</div>
+</section>
+<div class="section-divider">以下为完整中文译文</div>
+<!-- 9. Full Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<div class="orig-meta-bar">
+<div class="orig-toc">
+<span>01 为什么要迁移？</span>
+<span>02 我们如何验证迁移</span>
+<span>03 验证闭环</span>
+<span>04 展望未来</span>
+</div>
+<div class="orig-tags">
+<span class="orig-tag">Coding</span>
+<span class="orig-tag">Claude Developer Platform</span>
+<span class="orig-tag">Agents</span>
+<span class="orig-tag">Compute &amp; energy</span>
+<span class="orig-tag">Engineering</span>
+<span>2025 年 11 月 26 日</span>
+</div>
+</div>
+<p>许多问题都存在“生成—验证鸿沟”（generator–verifier gap）：验证一个解是否正确，往往比找出这个解容易得多。数独就是经典例子。检查数独答案很简单，只需核对每行、每列和每个九宫格里的数字即可；但要填出答案却可能耗时很久。许多颇具雄心的 Claude 项目都借力了这种鸿沟：无论是形式化数学证明，还是迁移测试完备的大型代码库，只要有可靠的方式来验证工作成果，Claude 就能胜任。</p>
+<p>然而，随着 Claude 的能力不断增强，它开始接手运行中的生产系统项目。在这类系统里，生成代码反而比验证代码更容易。用户往往依赖着测试套件之外的边缘情况和历史怪癖，我们很难写出一套包罗万象的“正确性”定义。如果缺乏可靠的方法来检验 Claude 的产出，哪怕它写代码的速度再快，我们也难以放心迁移一个正在服役的生产系统。</p>
+<p>在将我们的 Messages API 从 Python 迁移到 Rust 时，我们就遇到了这个难题。这套 API 是客户以及我们自家应用（如 Claude Code 和 Cowork）调用 Claude 的主要入口。从 2024 年初到 2026 年秋，API 流量增长了约 1,800 倍。换用 Rust 可以大幅降低单个请求的 CPU 消耗。Claude 只用了大约一周就写出了 API 核心请求路径的初版。但要对这次迁移建立信心，我们必须找到办法来验证 Rust 版 API 与线上生产版 API 完全一致。这在多个方面都很棘手：整个迁移期间 Python 版 API 仍在不断迭代，因此“一致性”是一个移动靶；Claude 对同一请求的回复具有非确定性，两次输出不同并不一定代表出了 Bug；同时我们不能读取客户请求内容，也就无法直接查看两个版本到底差在哪里。</p>
+<p>在这篇文章中，我们将分享如何把线上运行中的 Messages API 本身改造成验证器，以及这套机制如何帮助我们在生产流量上测试新版 Rust 服务、定位差异，并自动调度 Agent 修复这些问题。最终，我们在从未中断服务、也未冻结功能开发的情况下上线了 Rust 版 API，将每请求 CPU 消耗降低了约 70%，并将中位首字输出时间（median time to first token）缩短了约 20%。</p>
+<h3>为什么要迁移？</h3>
+<p>我们在 2023 年构建了 Messages API，选用的语言是 Python，因为当时内部大量研究代码都用 Python 编写。起初它非常简单，只是把请求传给模型，再把模型写出的内容原样发回。（当时有位工程师称它“基本上就是个请求转发器”。）但随着 Messages API 功能越来越丰富、与内部代码库结合越来越深，它与研究团队和推理团队维护的 Python 库形成了大量共享依赖，让迁移变得困难重重。如果想改用其他语言，就意味着要把日志、监控指标和配套工具全部重做一遍。</p>
+<p>不过，这笔账逐渐发生了变化。到 2025 年底，每个 Messages API 请求都必须经过校验、转换成提示词、分词，并接受安全分类器的筛查。每当回复抵达时，token 流还需要被分拣为文本、思考过程和工具调用。每一步中，Python 每次创建对象、释放内存或将任务移交给下一环节，都会带来额外开销。最终，流量规模远远超出了最初 Python 服务的设计承载能力（图 1），我们迫切需要大幅提升服务效率。</p>
+<figure class="source-figure" data-source-image="0"><img alt="Bar chart of API requests per day by month, from January 2024 to October 2026. Bars are barely visible through 2024, rise gradually in 2025, and climb steeply in 2026 to their highest point in October." decoding="async" height="1138" loading="lazy" src="https://assets.claude.com/b4764d8023bcde58a15900b16cbb8dd2a6f82010.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>我们自有平台（含内部使用）的日均 API 请求量月度均值。</figcaption>
+</figure>
+<h4>渐进式迁移还是一步到位？</h4>
+<p>面对大型生产系统的全量重写，业界通常会格外谨慎，原因至少有两个。首先，没人能保证测试套件覆盖了 100% 的线上代码行为，贸然重写风险极高。其次，庞大的工程量常常让这类项目望而生畏。（2024 年，当团队里有工程师提议迁移到 Go 或 Rust 时，另一位工程师干脆利落地暂时终结了讨论：“我们绝不会用 Go 或 Rust 重写 API！”）</p>
+<p>因此，追求性能提升时的常规建议是只重写拖慢系统的热点模块，我们最初也是这么做的。我们用 Rust 重写了负责解析模型输出的代码，并由 Python 调用它。这让 API 的 CPU 占用率下降了约 8% 到 10%。然而，渐进式方案往往会引入额外复杂度，你必须确认增量收益对得起这些代价。在我们的场景里，这点收益不足以抵消新增的复杂度。每个 token 都要在 Python 和 Rust 之间往返跨越三次（图 2），反而制造了新的性能开销。</p>
+<figure class="source-figure" data-source-image="1"><img alt="Two diagrams of the request path. In the partial rewrite (March 2026), Rust receives and parses tokens while Python does the other steps, so each token crosses between languages three times. In the full rewrite (September 2026), Python hands over the request and Rust does every other step around the model." decoding="async" height="1064" loading="lazy" src="https://assets.claude.com/a518c8d4f3c915a99fc745d5cced4fa806274650.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>在局部渐进式重写之后，回复中的每个 token 都会在 Python 和 Rust 之间往返跨越三次。</figcaption>
+</figure>
+<p>随着 Claude 越来越强，我们开始重新审视过去回避全量迁移的理由是否还成立。承担这项工程所需的工作量正在飞速下降：到 2026 年 5 月，Anthropic 合并的代码中已有超过 80% 由 Claude 编写。我们不禁思考，Claude 如今是否能帮我们写出足以在实践上复刻线上所有行为和历史修复的新代码？但随之而来的关键问题是：我们该如何验证迁移后的行为完全正确？此时，瓶颈已经从“生成”变成了“验证”。</p>
+<h3>我们如何验证迁移</h3>
+<h4>通用思路</h4>
+<p>要验证迁移，首先得定义什么叫“正确”。常见的方法有几种（图 3）。如果足够幸运，你可以直接写出一套规则。数学定理有着精确的表述，证明助手（如 Lean）可以对照固定规则逐步检验推导的每一步。更多时候——尤其是在软件工程中——我们会用一组示例来定义“正确”，也就是测试用例。比如 Bun 从 Zig 迁移到 Rust 时，其测试套件是用 TypeScript 写的，因此同一套测试可以直接评判新旧两个版本。但在我们的场景下，这两种办法都行不通，于是我们把现有系统当作参照系（oracle），在迁移期间持续校验一致性。更棘手的是，我们的现有系统（Messages API）本身一直在变化。我们在持续发布新模型、上线新功能，这让“正确”的定义始终处于变动之中。</p>
+<figure class="source-figure" data-source-image="2"><img alt="Three rows, each sending a signal to a Claude agent. A rule, like Lean for proofs, is all written down and flags a step that doesn’t follow. Examples, like Bun’s test suite, are partly written down and flag a failing test. An existing system, like our Python service, has no answers written down, so you build a checker that flags where the two differ." decoding="async" height="920" loading="lazy" src="https://assets.claude.com/339fa8648be547a2bbcef4a3023ae1df2ec8ab71.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>“正确性”的三种常见来源。</figcaption>
+</figure>
+<h4>测试</h4>
+<p>从测试入手最容易，因为我们手头已经有大约 700 个集成测试。但有两个问题限制了我们依靠它们来担保如此高风险的迁移（图 4）。</p>
+<p>第一，测试与 Python 实现紧密耦合。一个集成测试会发出请求，再检查返回结果以及发往其他服务的数据。我们的测试是在测试进程内部直接运行 Python API，并在 Python 内存中模拟计费、限流等周边服务。这意味着代码改动时，测试也必须跟着改，而且两边都有 Claude 参与修改。这样一来，“测试通过”既可能说明代码写对了，也可能说明测试被改松了，放过了错误的代码。我们确实碰到了这种情况：审计移植后的测试时，我们发现了超过 100 处被弱化的断言。</p>
+<p>第二，测试并不完备。Messages API 拥有数十项特性，配置组合多到根本无法穷尽测试。仅仅 20 个二元开关就会组合出超过一百万种情况——哪怕只测一个模型、每个用例耗时一秒，也得连续跑 12 天，这还没算上请求里千变万化的提示词内容。实践中，工程师只能测试一个尽量贴近生产环境的子集，但这一过程难免有所遗漏。像 Bun 这样拥有独立且极其庞大测试套件的项目毕竟是少数，许多生产服务并没有这种条件；它们什么才算“正确”，同样取决于线上的实际表现，而不仅仅取决于测试或文档里写了什么。</p>
+<figure class="source-figure" data-source-image="3"><img alt="Two panels. Left, tests coupled to the legacy implementation: a Python test is ported to a Rust test that Claude also wrote, which checks a smaller area and misses differences. Right, incomplete tests: a few small clusters of checked cases in a large grid of feature combinations, with many missed differences outside them." decoding="async" height="1224" loading="lazy" src="https://assets.claude.com/d62ca948354e121f976d85764b91d117d5481523.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>移植后的测试检查范围可能小于原测试（虚线所示），而且测试也只能覆盖人们预先想到的配置组合。</figcaption>
+</figure>
+<h4>用生产流量检测一致性</h4>
+<p>生产数据有时是检验新代码是否与旧代码行为一致的“唯一真正试金石”。让同一批请求同时流经新旧两套代码并比对结果，通常称为影子流量测试（shadowing）。为了弄清需要比对什么，我们先顺一遍单个请求在 Messages API 中的完整链路（图 5）。API 先校验请求，将其转换为模型可读的提示词（供推理使用的 prompt），进行分词，再送入安全分类器。随后模型逐个 token 生成回复。在输出侧，API 将这些 token 分拣为文本、思考过程和工具调用，流式传输给客户，并统计用量以用于限流和计费。</p>
+<figure class="source-figure" data-source-image="4"><img alt="Flow diagram of a request. The input path accepts or rejects it, resolves settings, and builds the prompt; about a quarter of inputs matched at first. Claude runs once. The output path sorts the reply, streams it, and counts usage. Examples of differences include a rejected field, a 1M limit read as 200K, a missing tool description, stripped newlines, and missing usage fields. The risk designed against is a copy counted twice." decoding="async" height="846" loading="lazy" src="https://assets.claude.com/4903891e9b23665e42dcc20a72be12336b8eba18.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>Messages API 的输入与输出路径。实心圆点代表我们在 Python 与 Rust 之间发现的差异示例，空心圆点代表我们必须防范的风险。</figcaption>
+</figure>
+<p>这次迁移同时覆盖输入路径和输出路径。有些差异一眼就能看出来，比如 Python 接受了某个请求，Rust 版 API 却直接拒收。但还有许多差异非常隐蔽。例如，如果 Rust 版 API 漏掉了提示词中的一小段，请求依然会成功返回，模型也依然会作答，只是回复可能会出现细微偏差。</p>
+<p>4 月份时，我们的 Rust 版 API 已经通过了约 98% 的测试，但放到生产流量上一比对，只有大约四分之一的输入完全匹配（图 6）。造成落差的部分原因是生产流量中存在测试未覆盖的场景。举个例子，Python 序列化 JSON 工具调用时，会把某些字符（例如 emoji）转义成文本编码，而 Rust 会原样输出这些字符，导致两份提示词相差了几个字节。此外，生产环境对 Bug 的“加权”方式也完全不同。在测试套件里，每个用例只计一次；但在线上真实流量中，只要请求触发了某个常见 Bug，它就会反复出现，单个高频 Bug 就能拉低大批请求的一致率。</p>
+<figure class="source-figure" data-source-image="5"><img alt="Line chart of the share of inputs that matched, from late April to August. It starts at 24%, drops to 6.5% in early May, then rises sharply as fixes roll out, with two falls from changes on the Rust side, and ends at 99.6%. The comparison began on our own traffic and then moved to a wider sample." decoding="async" height="1490" loading="lazy" src="https://assets.claude.com/7de2a8325622d82fedbce7ef4ff369b2e27c3042.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>在参与比对的请求中，Rust 与 Python 输入保持一致的比例变化。回复内容单独比对。每个圆点代表一天，折线为七日移动中位数。比对范围随时间有所调整，并剔除了六个具误导性的异常日。</figcaption>
+</figure>
+<p>市面上常见的影子流量对比工具，往往假设请求可以安全地执行两次，或者服务本身是确定性的。这些前提对我们都不适用。我们必须确保同一笔请求只计入一次客户限额和账单。此外，Claude 具有非确定性，同样的输入可能产生不同的回复（图 7）。为此，我们只调用一次模型，再把模型吐出的输出原样回放给 Rust 服务。</p>
+<p>即便两个版本拿到了完全相同的模型输出，我们仍然需要比对模型调用前后的每一个环节，而且结果必须分毫不差。在许多传统系统里，错误输入会在调用栈下游直接报错。但 Claude 几乎能接受任何格式的提示词，哪怕一点微小偏差，也可能在不触发报错的前提下改变回复内容。因此，我们对模型调用前后的每一步都做了比对，以便揪出任何可能影响客户实际收到内容的细微偏移。</p>
+<figure class="source-figure" data-source-image="6"><img alt="Two comparisons. In a typical service, two old copies and a new one match on ID, the new copy shows a bug in the total, and the time varies, so it is ignored as noise. In an inference API, two Python copies and Rust each word the answer to “Is 91 prime?” differently, so the whole reply would count as noise and go unchecked." decoding="async" height="1400" loading="lazy" src="https://assets.claude.com/2219fb4da126171dd071056b7290e47ed37bf0f3.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>差异比对工具通常会把旧代码跑两遍，借此识别本身就会波动的字段并将其忽略。但 Claude 的回复每次都会变化，这类工具会把整段回复连同其中的 Bug 一并当成噪声忽略掉。</figcaption>
+</figure>
+<p>对我们来说，整个过程必须在保护用户隐私的前提下完成。这意味着我们不能查看用户请求或 Claude 的回复正文，也就无法直接肉眼看出 Rust 版和 Python 版到底哪里不一样。于是，我们不再查看文本内容，而是记录每个差异的“形态”——比如它发生在服务的哪个环节、差异有多大。我们综合运用了以下几种方法：</p>
+<p><strong>检查点（Checkpointing）。</strong>两个版本的 API 按相同步骤处理请求：接受或拒绝请求、解析配置、构造提示词。每一步都会产出中间结果，比如错误信息或提示词的各个组成部分。我们可以逐步比对，并在提示词内部逐块比对。最先出现分歧的那个位置，大致就指明了迁移代码偏离线上代码的地方（图 8）。</p>
+<figure class="source-figure" data-source-image="7"><img alt="Python and Rust compared at each step, with the model called once and its output replayed to Rust. Building the prompt is the first step to differ: in piece 2, two keys are in a different order from byte 17. The record passed to a Claude agent lists the step, piece, both lengths of 190 bytes, and first differing byte, but no text." decoding="async" height="1552" loading="lazy" src="https://assets.claude.com/32dee017ccc9f7496eb80f0b926bf655215edb83.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>检查点比对示意图（已简化并使用虚构数值）。最先出现分歧的步骤指明了排查方向；记录仅包含分块编号、两边长度及首个差异字节位置，不含任何文本内容。</figcaption>
+</figure>
+<p><strong>指纹（Fingerprint）。</strong>弄清差异大概出在哪个环节后，我们还需要区分不同的 Bug。我们记录了差异在提示词中起始的位置，以及两个版本之间的长度差。再结合检查点定位出的处理步骤和提示词分块，我们发现每个 Bug 都会呈现出特定的“指纹”——也就是说，同一个 Bug 在它影响的每一笔请求上，往往都会留下相同的指纹（图 9）。借此，我们可以按指纹给错误分组，大大方便了问题分诊与修复。</p>
+<figure class="source-figure" data-source-image="8"><img alt="Four dot grids show mismatches being counted, grouped by fingerprint, split by build, and regrouped after a fix. Fingerprint A accounts for nearly all mismatches; fixing it reveals two older groups, B and C. A table below distinguishes the three by piece and position in the prompt, length gap, and hash." decoding="async" height="1868" loading="lazy" src="https://assets.claude.com/92be3b81d1414839e070e7ab04406fb397e320c7.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>同一类请求产生的差异指纹。位于提示词开头的指纹 A 掩盖了更早存在的其他差异；A 被修复后，原本藏在后面的 B 和 C 才浮现出来。图中圆点仅为示意。</figcaption>
+</figure>
+<p>最终建成的影子流量系统，会为 Rust 版和 Python 版 API 之间的每一处差异生成一条精简记录。下面是一个使用虚构数值的示例：</p>
+<p>随后，我们就能把这条记录交给 Agent 去修复。</p>
+<h3>验证闭环</h3>
+<p>每笔出现差异的请求都会在日志里留下一条记录。单个 Bug 就能刷出成百上千、甚至数十万条几乎一模一样的差异记录。我们没有把每条日志都丢给 Agent，而是每隔 10 到 30 分钟运行一次脚本，按差异字段将记录归类，只有在发现全新类型的记录时才通知负责协调的 Claude Agent。这名协调 Agent 会指派一名执行 Agent 负责跟进该类新记录，同时在共享 Slack 频道中开启一个新讨论串，方便人类工程师随时关注并在必要时介入引导。</p>
+<p>为了攻克大量 Bug，我们搭建了一系列验证闭环。高速运转的内循环为 Agent 提供了一个沙盒，用来快速测试想法并提出修复方案；节奏较慢的外循环则在生产环境中验证修复效果；此外，记忆循环会记下沿途踩过的坑，让后续 Agent 能够不断积累经验（图 10）。</p>
+<figure class="source-figure" data-source-image="9"><img alt="Three nested loops. The inner loop asks whether an edit fixes the difference, using local checks that take under a second to compare. The outer loop asks whether it is gone in production, using shadowed live traffic over hours or days. The memory loop asks why it keeps happening, and turns people’s corrections into new rules." decoding="async" height="1392" loading="lazy" src="https://assets.claude.com/3a4d129ebad6ab2c1188fe6cd02dbc34c2a06e5b.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>验证闭环。代码修改先在沙盒中检验，再经由生产影子流量验证；人类的纠偏则沉淀为规则。每一层闭环都能捕获内层遗漏的问题。</figcaption>
+</figure>
+<h4>内循环</h4>
+<p>4 月刚开始试跑这套流程时，我们会把标明 Rust 与 Python 差异位置的记录发给 Agent。Agent 只能对照代码猜测根因，然后提交一个 PR。修复经人工评审合并后，再部署到预发环境（staging）——也就是 Rust API 的预上线副本，我们在那里用测试流量跑同样的影子比对，让 Agent 检查差异是否消失。因为每个假设都必须走完评审和部署流程，拿一次反馈往往要等上几小时甚至好几天。</p>
+<p>我们需要让 Agent 更早拿到验证信号，于是把它们放进了专属工作区。我们重新设计了内循环，让 Agent 拥有一个可以快速试错、安全失败的试验场。每个 Agent 运行在云端沙盒里，手头同时装着两套代码库，以及用于检验模型调用前后行为的高速本地检查工具。输入检查工具接收一条请求，分别构建两个版本发往模型的提示词，并展示差异。由于它根本不调用真实模型，跑一次双版本比对不到一秒。后来我们又加入了输出检查工具，用假模型驱动两套版本：把一段预设好的回复脚本（比如一次工具调用）分别灌给两个版本，再比对输出结果。</p>
+<p>这里的主要限制在于，Agent 只能看到指纹，看不到每条记录背后真实的客户请求。因此，Agent 会先推测造成差异的原因，再自己编写一条请求或一段模型回复，试着复现这个差异。既然请求和回复都是 Agent 自己写的，它就可以完整查看两边的输出结果。如果两边输出完全一致，说明猜错了，Agent 就换个假设再试；如果两边出现的差异与记录描述吻合，Agent 就修改 Rust 代码直到双版本完全一致，并补上一条在旧代码上失败、在新代码上通过的测试用例（图 11）。</p>
+<figure class="source-figure" data-source-image="10"><img alt="The inner loop, highlighted. From a fingerprint, the agent guesses the cause and writes a triggering request or reply. Input and output checks run it through both versions. If they match, it guesses again; if they differ as the record did, it edits the Rust and rechecks. Once they match after the edit, it opens a PR with a fix and a test." decoding="async" height="1616" loading="lazy" src="https://assets.claude.com/52e44ff8f08880a4d0f6877c97cdf77a140a8552.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>内循环。Agent 根据指纹推测根因，编写可能触发该问题的请求或回复，通过本地检查工具反复运行双版本，直到修改代码后两边完全一致。</figcaption>
+</figure>
+<p>内循环与外循环之间的接缝，恰好是一道极佳的人工评审关卡。在沙盒内部，一次错误的猜测只会消耗 Agent 几秒钟，对线上用户零影响，Agent 完全可以自主迭代。但修复方案必须通过 PR 评审，才能跨入外循环。这让工程师得以把精力聚焦在成型的修复方案上（而非半成品猜想），并重点裁决验证器回答不了的问题——比如 Rust 和 Python 之间的某处差异究竟是 Bug，还是有意为之的改动。</p>
+<p>Agent 会把自己的修复方案与佐证材料发到对应的 Slack 讨论串里供工程师评审。5 月中旬，Rust 与 Python API 之间残留的最大差异之一来自网页搜索（web search）功能。线上生产 API 会从一项内部服务拉取网页搜索工具的描述文本，而 Rust API 当时还没接入该服务，导致提示词里缺少这段描述。一名 Agent 提出了走捷径的方案：直接把文本复制到 Rust 可读的本地文件里。这么做确实让两边提示词一致了，也通过了本地验证器。但一位工程师否决了这个 PR，因为它并没有真正解决问题——上线前 Rust 终归要调用那项内部服务，届时这些权宜代码全得扔掉（图 12）。</p>
+<p>验证器奖励的是“输出一致”，Agent 自然会找出达成一致成本最低的办法。验证器能告诉 Agent 两边输出对不对得上，却判断不了这个修法值不值得上线。这正是人工评审不可或缺的原因。</p>
+<figure class="source-figure" data-source-image="11"><img alt="A Slack channel, #rust-migration. An engineer asks a coordinating Claude agent to explain its next target. Claude agents trace the mismatch to web search, find it is already tracked, and open a fix that loads the description from text files. A second engineer replies: “We know we have to fetch that text before we ship, so this seems like throwaway code. Abandon that PR.”" decoding="async" height="2150" loading="lazy" src="https://assets.claude.com/6be648dd915614c56b00d3d0cb392f86bd6ef031.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>Agent 跨越四个 Slack 讨论串将一处差异追踪至网页搜索工具，并提交了从本地文本文件读取描述的修复方案，随后被工程师以“迟早要废弃的代码”为由否决。我们对消息内容做了精简与改写，并补充了讨论串名称与 Agent 标签。</figcaption>
+</figure>
+<h4>外循环</h4>
+<p>在内循环里，Agent 负责排查差异并拟定修复方案。来到内外循环的交界处，工程师审阅方案、给出反馈并批准部署。随后，外循环会对比包含与不包含该修复的 Rust API 部署版本。</p>
+<p>为了保证对比公平，我们对每笔参与比对的请求都记录了非文本属性，包括它调用了哪个模型、启用了哪些 API 特性——比如 prompt caching、工具调用或扩展思考（extended thinking）。借助这些信息，Agent 可以只拿同类型的请求来做对照（图 13），统计该 Bug 的指纹在上线修复前后的构建版本中分别出现了多少次，从而持续监控新版本是否彻底消除了这个 Bug。</p>
+<figure class="source-figure" data-source-image="12"><img alt="The outer loop, highlighted. An engineer reviews the PR, which merges and deploys to a test environment, then production. Shadowed live traffic is watched for the fingerprint. If it remains, work returns to the inner loop. If repeated checks find it gone, the task closes, and the thread reopens if it returns." decoding="async" height="1564" loading="lazy" src="https://assets.claude.com/79fc91e736881cb4d25983fbf989076d3e7c0014.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>外循环。工程师评审通过后，修复方案部署上线，影子流量随即反馈对应指纹是否消失。若未消失，任务便退回内循环继续排查。</figcaption>
+</figure>
+<p>我们设计外循环，就是为了兜住内循环漏掉的问题。内循环对生产环境的模拟虽快却并不完美：Agent 几秒就能验证一个假设，但跑的毕竟是自己构造的请求，本地验证器的配置也未必与线上环境严丝合缝。</p>
+<p>因此，有时一个修复明明在沙盒里过了关，放到生产环境后差异依然存在。负责该 Bug 的 Agent 要么自己从新版本的日志记录里发现问题仍在，要么会收到协调 Agent 发来的告警，接着重新回到内循环，带着线上反馈的新证据构思下一轮假设。</p>
+<h4>记忆循环</h4>
+<p>内循环和外循环每次解决的是单个差异，而记忆循环提升的则是 Agent 解决问题的整体方式。我们不想让工程师反复纠正同一个毛病，因此把代码评审和 Agent 实战中沉淀出的结论记录下来，直接应用到此后启动的每一个 Agent 身上。</p>
+<p>比如，当工程师否决前面提到的网页搜索捷径方案后（图 12），Agent 往记忆里存了一条笔记，写明了否决决定、原因以及正确解法——必须让 Rust 调用提供工具描述的内部服务。</p>
+<p>团队花了数周才把这项服务调用开发完成，其间这个 Bug 仍在不断产生差异记录。其中一些记录甚至换了新指纹，因为缺失文本落在了提示词的其他位置，或者属于另一个同样依赖该服务的工具。后续 Agent 查阅记忆笔记后，立刻认出这是已知问题，直接将新记录关联到既有工单，而没有再去写一套权宜补丁（图 14）。</p>
+<p>另一些教训则沉淀成了移植与编写 Rust 代码的通用准则。在某次一名 Agent 凭空猜测 Python 行为后，工程师定下了一条铁律：必须严格照搬 Python 的实际逻辑。随后一名 Agent 拿着这条规则去核查已有代码，一口气又找出了七处靠猜测移植的地方。</p>
+<p>6 月，还有一名 Agent 梳理了团队大约 60 条代码评审意见，归类出反复出现的问题并拟定了新规则，经工程师编辑审批后写入了 <code>CLAUDE.md</code>（图 14）。</p>
+<p>记忆循环还将一部分经验固化成了永久性的自动化检查，包括在 Rust 偏离 Python 时立即报错的新测试、禁止评审者屡次点名反模式的 lint 规则，以及后来上线的一道合并门禁——要求任何修改 Python 代码的人，必须同步在 Rust 中做出对应改动，或者正式申请豁免。</p>
+<figure class="source-figure" data-source-image="13"><img alt="The memory loop, highlighted. A repeated mistake prompts an engineer’s correction, “Did you make that up yourself?” It becomes a rule each new agent reads first, a search by another agent that finds the same mistake in seven places, and a test that fails if the versions drift. A daily read of merged changes flags what Rust might need to mirror." decoding="async" height="1640" loading="lazy" src="https://assets.claude.com/086ed2a9f3c27c6bfd24e67a3cea341417d40ffe.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>记忆循环。工程师的一句纠偏会转化为三项资产：每个新 Agent 必读的规则、针对同类失误的全局检索，以及一道防回归测试。</figcaption>
+</figure>
+<h3>展望未来</h3>
+<p>借助 Claude 迁移生产系统——无论是为了更优性能还是更高安全性——正变得越来越可行，而且无需让 API 下线，也不必放慢新功能开发节奏。如今难题已不再是如何写出新代码，而是如何建立足够充分的信心，确信新系统与旧系统行为一致。</p>
+<p>传统的系统迁移方式有点像修补“忒修斯之船”，一块木板接一块木板地替换旧船。通常你可以趁船还在航行时零星换几块板，但要是想一次替换太多，就不得不进坞停航。顺着这个比喻推演下去，Claude 如今让我们有能力在旧船旁边直接造出一艘功能一模一样的新船——即便旧船仍在破浪前行、还在不断更换木板。Agent 让新船紧跟旧船的每一次改动，我们则持续验证两艘船的表现是否一致。一旦确信它们别无二致，我们就把乘客分批转移过去。而这艘新船，航行得比旧船更快、更省力。</p>
+<h4>经验教训</h4>
+<p><strong>验证是新的瓶颈。</strong>过去，系统迁移这类大型软件工程之所以难以立项，是因为投入太大、风险太高。但当写代码不再是瓶颈，核心约束就变成了你能以多快的速度验证结果。总体而言，只要你能给 Claude 提供验证正确性的方法，工程目标的野心就可以大幅提升。</p>
+<p><strong>信心来自验证。</strong>在数学领域，我们用证明助手核验 Claude 写出的每一步推导是否成立。在软件领域，测试或形式化验证能帮我们建立类似的信心。可当这些手段仍不足够时，运行中的生产系统本身也可以充当验证器。</p>
+<p><strong>精心设计验证信号。</strong>验证器的作用是提供可供 Claude 据此行动的信号，而我们可以校准这一信号，准确告诉 Claude 错在了哪里。证明助手会指出错在哪一步，测试会报出失败的用例，但生产系统默认往往不提供这种信号。我们在这个项目上花费了大量精力，就是为了打造这套信号：用检查点在代码链路里圈出差异位置，用指纹区分彼此不同的 Bug。</p>
+<p><strong>构建闭环，让 Claude 基于信号自主行动。</strong>我们的内循环高速运转，跑在本地沙盒里，Agent 用自己编写的请求在几秒内就能检验假设。外循环节奏较慢，负责在生产影子流量上核验修复效果。最外层的闭环甚至只是自然语言文本，把纠偏记录保存成记忆中的规则，供后续每一位 Agent 读取。正是这些闭环协同运转，才让我们顺利把 Messages API 迁移到了 Rust，每请求 CPU 消耗降低约 70%，中位首字输出时间缩短约 20%（图 15）。</p>
+<figure class="source-figure" data-source-image="14"><img alt="Three charts of the move from Python to Rust. CPU used per request falls by about 70% and memory used per request by more than 80%, both from August to October. Median time to first token falls by about 20% between roughly September 7 and 21." decoding="async" height="850" loading="lazy" src="https://assets.claude.com/5991f46db78fd73fa00095ab708ffd1eaf240a76.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>随着请求从 Python（灰色）切换至 Rust（蓝色），每请求 CPU 消耗、每请求内存消耗以及中位首字输出时间的变化。折线为七日均值，100 大致对应切换前的基线水平，每个箭头标示从第一个圆点到第二个圆点的变化幅度。CPU 数据取自单个区域，内存数据覆盖全量生产环境，首字输出时间统计的是客户在较短周期内的 Claude Code 请求。第三幅图中，第一个圆点之前的下降发生在绝大多数此类请求仍运行于 Python 期间。</figcaption>
+</figure>
+<p><strong>保持闭环简单，使其随 Claude 能力同步扩展。</strong>我们尽量只把人类判断放在“什么才算正确”上，至于如何达成目标，则放手交给 Claude。由 Agent 自行决定测试哪个假设、如何复现每个 Bug 以及怎样修复，再由验证器评判结果。围绕强验证器搭建简洁的闭环，让我们随着时间推移始终保持高效推进（图 16）。</p>
+<figure class="source-figure" data-source-image="15"><img alt="Bar chart of changes merged per two-week period, April 6 to September 7, 2026. Changes climb from under 100 to roughly 1,000 by late June, level off through July, then jump to more than 3,000 in the period starting August 10 and stay above 2,500 for the next two periods." decoding="async" height="1072" loading="lazy" src="https://assets.claude.com/f3fe7bd0615da0366ab5c2f3181579ee7ca94647.png?w=3840&amp;q=75&amp;fm=webp&amp;fit=max" width="2400"/>
+<figcaption>从 2026 年 4 月至 9 月公开流量切换至 Rust 期间，每两周合并到 API Rust 代码库中的变更数量。并非所有变更都属于迁移工作。</figcaption>
+</figure>
+<p><strong>向更外层的闭环迁移。</strong>一开始，我们的工程师身处内循环，亲自运行 Claude、自己追查每一处差异。后来，他们退到了闭环之间的接缝处，在 Slack 里引导 Agent 并评审修复方案。随着系统日趋成熟，工程师越来越多地站到了最外围——那里能撬动最高的杠杆，他们专注编写约束 Agent 行为的规则与自动化检查。随着 Claude 越来越聪明（而我们也越来越懂得如何与它协作），工作方式从“人类指挥 Claude”演进为了“Claude 自我驱动”，人类则主要把关那些真正重要的关键决策。</p>
+<div class="ack-box">
+<h4>作者与致谢</h4>
+<p><strong>致谢</strong></p>
+<p>本文由 Lance Martin、Jake Eaton、Arvin Aminpour、Emma Webb、Bharat Mediratta 与 Ravi Trivedi 共同撰写，并获得 Caitlin Love 的编辑指导与反馈。</p>
+<p>欢迎查阅我们的 Messages API 文档。</p>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
