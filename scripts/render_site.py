@@ -38,11 +38,21 @@ def load_articles(path: Path) -> list[dict[str, Any]]:
     return [record for record in records if isinstance(record, dict)]
 
 
+ZH_DATE_RE = re.compile(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+
+
 def parse_date(value: str) -> datetime:
-    value = re.sub(r"\bSept\b", "Sep", value.strip())
+    cleaned = value.strip()
+    zh_match = ZH_DATE_RE.search(cleaned)
+    if zh_match:
+        try:
+            return datetime(int(zh_match.group(1)), int(zh_match.group(2)), int(zh_match.group(3)))
+        except ValueError:
+            pass
+    cleaned = re.sub(r"\bSept\b", "Sep", cleaned)
     for fmt in ("%b %d, %Y", "%B %d, %Y", "%Y-%m-%d"):
         try:
-            return datetime.strptime(value, fmt)
+            return datetime.strptime(cleaned, fmt)
         except ValueError:
             continue
     return datetime.min

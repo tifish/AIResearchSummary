@@ -43,8 +43,16 @@ SOURCES = {
 }
 
 DEFAULT_SINCE = date(2026, 1, 1)
-DATE_RE = re.compile(
-    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\b"
+MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+EN_DATE_PATTERN = r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\b"
+ZH_DATE_PATTERN = r"\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日"
+DATE_RE = re.compile(rf"(?:{EN_DATE_PATTERN}|{ZH_DATE_PATTERN})")
+ZH_DATE_RE = re.compile(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+OPENAI_ARTICLE_PATH_RE = re.compile(
+    r"^(?:/[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*)?/index/([^/]+)/?$"
+)
+CURSOR_ARTICLE_PATH_RE = re.compile(
+    r"^(?:/[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*)?/blog/([^/]+)/?$"
 )
 OPENAI_CATEGORIES = (
     "Global Affairs",
@@ -58,6 +66,23 @@ OPENAI_CATEGORIES = (
     "Security",
     "Science",
 )
+OPENAI_CATEGORY_ALIASES = {
+    "全球事务": "Global Affairs",
+    "安全防护": "Security",
+    "安全性": "Security",
+    "防护": "Security",
+    "安全": "Safety",
+    "产品": "Product",
+    "出版物": "Publication",
+    "出版": "Publication",
+    "刊发": "Publication",
+    "发布": "Release",
+    "里程碑": "Milestone",
+    "结论": "Conclusion",
+    "研究": "Research",
+    "科学": "Science",
+    "公司": "Company",
+}
 ANTHROPIC_CATEGORY_PREFIXES = (
     "Economic Research",
     "Societal Impacts",
@@ -97,10 +122,21 @@ def source_fields(source_id: str) -> dict[str, str]:
     return {"source": source_id, "source_name": str(source["name"])}
 
 
+def format_date(value: date) -> str:
+    return f"{MONTH_ABBR[value.month - 1]} {value.day}, {value.year}"
+
+
 def parse_date(value: str) -> date | None:
     value = clean_text(value)
     if not value:
         return None
+
+    zh_match = ZH_DATE_RE.search(value)
+    if zh_match:
+        try:
+            return date(int(zh_match.group(1)), int(zh_match.group(2)), int(zh_match.group(3)))
+        except ValueError:
+            pass
 
     match = DATE_RE.search(value)
     if match:
@@ -116,6 +152,11 @@ def parse_date(value: str) -> date | None:
         return datetime.fromisoformat(iso_value).date()
     except ValueError:
         return None
+
+
+def normalize_date_text(value: str) -> str:
+    parsed = parse_date(value)
+    return format_date(parsed) if parsed is not None else clean_text(value)
 
 
 def parse_since(value: str) -> date:
@@ -192,14 +233,27 @@ def article_in_range(article: dict[str, str], since: date) -> bool:
     return parsed is not None and parsed >= since
 
 
-def title_from_openai_text(text: str, category: str, date_text: str) -> tuple[str, str]:
+def detect_openai_category(text: str) -> tuple[str, str]:
+    """Return (canonical_category, raw_matched_label) for English or localized OpenAI labels."""
+    for item in OPENAI_CATEGORIES:
+        if re.search(rf"\b{re.escape(item)}\b", text):
+            return item, item
+    for raw_label, canonical in sorted(OPENAI_CATEGORY_ALIASES.items(), key=lambda pair: len(pair[0]), reverse=True):
+        if raw_label in text:
+            return canonical, raw_label
+    return "", ""
+
+
+def title_from_openai_text(text: str, category: str, date_text: str, raw_category: str = "") -> tuple[str, str]:
     text = clean_text(text)
     if not text:
         return "", ""
 
-    taxonomy_labels = list(("Company", *OPENAI_CATEGORIES))
-    if category and category not in taxonomy_labels:
-        taxonomy_labels.append(category)
+    taxonomy_labels = list(("Company", *OPENAI_CATEGORIES, *OPENAI_CATEGORY_ALIASES.keys()))
+    for extra in (category, raw_category):
+        if extra and extra not in taxonomy_labels:
+            taxonomy_labels.append(extra)
+    taxonomy_labels.sort(key=len, reverse=True)
     taxonomy_pattern = "|".join(re.escape(label) for label in taxonomy_labels)
 
     if date_text:
@@ -220,7 +274,9 @@ def title_from_openai_text(text: str, category: str, date_text: str) -> tuple[st
         return clean_text(text[: aria_without_date.start()]), ""
 
     scrubbed = text
-    if category:
+    if raw_category and raw_category != category:
+        scrubbed = scrubbed.replace(raw_category, " ", 1)
+    elif category:
         scrubbed = re.sub(rf"\b{re.escape(category)}\b", " ", scrubbed, count=1)
     if date_text:
         scrubbed = scrubbed.replace(date_text, " ", 1)
@@ -252,18 +308,30 @@ def parse_openai_articles(markup: str) -> list[dict[str, str]]:
     articles: list[dict[str, str]] = []
     for anchor in soup.find_all("a", href=True):
         href = str(anchor["href"])
-        if not href.startswith("/index/") and "openai.com/index/" not in href:
+        joined = urllib.parse.urljoin(str(SOURCES["openai"]["url"]), href)
+        parsed_url = urllib.parse.urlsplit(joined)
+        if parsed_url.netloc not in ("openai.com", "www.openai.com"):
             continue
+        path_match = OPENAI_ARTICLE_PATH_RE.match(parsed_url.path)
+        if not path_match:
+            continue
+        canonical_url = f"https://openai.com/index/{path_match.group(1)}"
 
         text_scope = nearest_text_with_date(anchor)
         date_match = DATE_RE.search(text_scope)
         if not date_match:
+            aria_text = clean_text(str(anchor.get("aria-label") or ""))
+            date_match = DATE_RE.search(aria_text)
+        if not date_match:
             continue
-        date_text = date_match.group(0)
-        category = next((item for item in OPENAI_CATEGORIES if re.search(rf"\b{re.escape(item)}\b", text_scope)), "")
+        raw_date_text = date_match.group(0)
+        date_text = normalize_date_text(raw_date_text)
+        category, raw_category = detect_openai_category(text_scope)
+        if not category:
+            category, raw_category = detect_openai_category(clean_text(str(anchor.get("aria-label") or "")))
 
         title_source = clean_text(str(anchor.get("aria-label") or anchor.get_text(" ", strip=True)))
-        title, description = title_from_openai_text(title_source, category, date_text)
+        title, description = title_from_openai_text(title_source, category, raw_date_text, raw_category)
         if not title:
             continue
 
@@ -275,7 +343,7 @@ def parse_openai_articles(markup: str) -> list[dict[str, str]]:
 
         article = {
             **source_fields("openai"),
-            "url": normalize_url(urllib.parse.urljoin(str(SOURCES["openai"]["url"]), href)),
+            "url": normalize_url(canonical_url),
             "title": title,
             "date": date_text,
             "category": category or "Research",
@@ -403,14 +471,22 @@ def parse_cursor_articles(markup: str) -> list[dict[str, str]]:
         parsed = urllib.parse.urlsplit(url)
         if parsed.netloc not in ("cursor.com", "www.cursor.com"):
             continue
-        if "/topic/" in parsed.path or not re.match(r"^/blog/[^/]+$", parsed.path):
+        if "/topic/" in parsed.path:
             continue
+        path_match = CURSOR_ARTICLE_PATH_RE.match(parsed.path)
+        if not path_match or path_match.group(1) == "topic":
+            continue
+        canonical_url = f"https://cursor.com/blog/{path_match.group(1)}"
 
         time_node = anchor.find("time")
-        date_text = clean_text(time_node.get_text(" ", strip=True)) if time_node else ""
-        if not DATE_RE.search(date_text):
-            match = DATE_RE.search(clean_text(anchor.get_text(" ", strip=True)))
-            date_text = match.group(0) if match else ""
+        raw_date = clean_text(time_node.get_text(" ", strip=True)) if time_node else ""
+        if not DATE_RE.search(raw_date):
+            if time_node and time_node.get("datetime"):
+                raw_date = clean_text(str(time_node["datetime"]))
+            else:
+                match = DATE_RE.search(clean_text(anchor.get_text(" ", strip=True)))
+                raw_date = match.group(0) if match else ""
+        date_text = normalize_date_text(raw_date) if parse_date(raw_date) else ""
         if not date_text:
             continue
 
@@ -422,7 +498,7 @@ def parse_cursor_articles(markup: str) -> list[dict[str, str]]:
         articles.append(
             {
                 **source_fields("cursor"),
-                "url": url,
+                "url": canonical_url,
                 "title": title,
                 "date": date_text,
                 "category": "Research",

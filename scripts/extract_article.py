@@ -23,9 +23,11 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 
-DATE_RE = re.compile(
-    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\b"
-)
+MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+EN_DATE_PATTERN = r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\b"
+ZH_DATE_PATTERN = r"\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日"
+DATE_RE = re.compile(rf"(?:{EN_DATE_PATTERN}|{ZH_DATE_PATTERN})")
+ZH_DATE_RE = re.compile(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
 DEFAULT_CATEGORIES = {
     "anthropic": "Research",
     "openai": "Research",
@@ -53,11 +55,31 @@ KNOWN_CATEGORY_WORDS = {
     "Security",
     "Societal Impacts",
 }
+LOCALIZED_CATEGORY_ALIASES = {
+    "全球事务": "Global Affairs",
+    "安全防护": "Security",
+    "安全性": "Security",
+    "防护": "Security",
+    "安全": "Safety",
+    "产品": "Product",
+    "出版物": "Publication",
+    "出版": "Publication",
+    "刊发": "Publication",
+    "发布": "Release",
+    "里程碑": "Milestone",
+    "结论": "Conclusion",
+    "研究": "Research",
+    "科学": "Science",
+    "公司": "Company",
+}
 ARTICLE_END_MARKERS = {
     "related content",
     "more from anthropic",
     "share",
     "copy link",
+    "相关内容",
+    "分享",
+    "复制链接",
 }
 
 
@@ -76,8 +98,19 @@ def normalize_url(value: str) -> str:
     return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, path, "", ""))
 
 
+def format_date(parsed: datetime) -> str:
+    return f"{MONTH_ABBR[parsed.month - 1]} {parsed.day}, {parsed.year}"
+
+
 def normalize_date_text(value: str) -> str:
     value = clean_text(value)
+    zh_match = ZH_DATE_RE.search(value)
+    if zh_match:
+        try:
+            parsed = datetime(int(zh_match.group(1)), int(zh_match.group(2)), int(zh_match.group(3)))
+            return format_date(parsed)
+        except ValueError:
+            pass
     match = DATE_RE.search(value)
     if match:
         value = match.group(0).replace(".", "")
@@ -85,14 +118,14 @@ def normalize_date_text(value: str) -> str:
     for fmt in ("%b %d, %Y", "%B %d, %Y"):
         try:
             parsed = datetime.strptime(value, fmt)
-            return parsed.strftime("%b %#d, %Y") if sys.platform == "win32" else parsed.strftime("%b %-d, %Y")
+            return format_date(parsed)
         except ValueError:
             pass
     iso_match = re.match(r"\d{4}-\d{2}-\d{2}", value)
     if iso_match:
         try:
             parsed = datetime.strptime(iso_match.group(0), "%Y-%m-%d")
-            return parsed.strftime("%b %#d, %Y") if sys.platform == "win32" else parsed.strftime("%b %-d, %Y")
+            return format_date(parsed)
         except ValueError:
             pass
     return value
@@ -455,9 +488,19 @@ def extract_with_bs4(url: str, markup: str) -> dict[str, Any]:
         if matches:
             category = sorted(matches, key=lambda item: before_title.rfind(item))[-1]
         else:
-            candidates = [item for item in re.split(r"\s{2,}| · | - ", before_title) if 2 <= len(item.strip()) <= 40]
-            if candidates:
-                category = clean_text(candidates[-1])
+            localized_matches = [
+                (before_title.rfind(raw_label), canonical)
+                for raw_label, canonical in LOCALIZED_CATEGORY_ALIASES.items()
+                if raw_label in before_title
+            ]
+            if localized_matches:
+                category = sorted(localized_matches, key=lambda pair: pair[0])[-1][1]
+            else:
+                candidates = [item for item in re.split(r"\s{2,}| · | - ", before_title) if 2 <= len(item.strip()) <= 40]
+                if candidates:
+                    category = LOCALIZED_CATEGORY_ALIASES.get(clean_text(candidates[-1]), clean_text(candidates[-1]))
+    elif category:
+        category = LOCALIZED_CATEGORY_ALIASES.get(category, category)
     if not category:
         category = default_category(url)
 

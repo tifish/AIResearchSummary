@@ -114,8 +114,16 @@ def process_batch(work, args, state, site, force_digest=False) -> int:
             print(f"  extracting {idx}/{total}: {title}", flush=True)
             try:
                 extracted = extract(art["url"])
+                resolved_title = art.get("title") or extracted.get("title") or ""
+                if (
+                    extracted.get("title")
+                    and any("\u4e00" <= ch <= "\u9fff" for ch in resolved_title)
+                    and not any("\u4e00" <= ch <= "\u9fff" for ch in extracted["title"])
+                ):
+                    resolved_title = extracted["title"]
                 meta = {
                     **art,
+                    "title": resolved_title,
                     "article_text": extracted["article_text"],
                     "article_images": extracted.get("article_images", []),
                     "source_hash": extracted["source_hash"],
