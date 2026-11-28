@@ -16,6 +16,7 @@ SOURCE_HOME_URLS = {
     "anthropic": "https://www.anthropic.com/research",
     "openai": "https://openai.com/research/index/",
     "cursor": "https://cursor.com/blog/topic/research",
+    "deepmind": "https://deepmind.google/blog/",
 }
 TRANSLATION_SECTION_RE = re.compile(r"<section\b[^>]*\bid\s*=\s*(['\"])translation\1", re.IGNORECASE)
 
@@ -50,7 +51,7 @@ def parse_date(value: str) -> datetime:
         except ValueError:
             pass
     cleaned = re.sub(r"\bSept\b", "Sep", cleaned)
-    for fmt in ("%b %d, %Y", "%B %d, %Y", "%Y-%m-%d"):
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%Y-%m-%d", "%b %Y", "%B %Y"):
         try:
             return datetime.strptime(cleaned, fmt)
         except ValueError:
@@ -538,6 +539,7 @@ def render_page(articles: list[dict[str, Any]], site_dir: Path | None = None) ->
       --badge-anthropic: #f7eadf;
       --badge-openai: #eef2ff;
       --badge-cursor: #e9e7f3;
+      --badge-deepmind: #e3f0fb;
       --summary-link: #8a4b10;
       --summary-value-bg: #fff5e4;
       --summary-value-line: #ead4aa;
@@ -568,6 +570,7 @@ def render_page(articles: list[dict[str, Any]], site_dir: Path | None = None) ->
         --badge-anthropic: #33291d;
         --badge-openai: #20243a;
         --badge-cursor: #2a2740;
+        --badge-deepmind: #1b2b3b;
         --summary-link: #e0a063;
         --summary-value-bg: #2d2418;
         --summary-value-line: #49371f;
@@ -598,6 +601,7 @@ def render_page(articles: list[dict[str, Any]], site_dir: Path | None = None) ->
       --badge-anthropic: #33291d;
       --badge-openai: #20243a;
       --badge-cursor: #2a2740;
+      --badge-deepmind: #1b2b3b;
       --summary-link: #e0a063;
       --summary-value-bg: #2d2418;
       --summary-value-line: #49371f;
@@ -780,6 +784,7 @@ def render_page(articles: list[dict[str, Any]], site_dir: Path | None = None) ->
     .source-openai .source-badge {{ background: var(--badge-openai); }}
     .source-anthropic .source-badge {{ background: var(--badge-anthropic); }}
     .source-cursor .source-badge {{ background: var(--badge-cursor); }}
+    .source-deepmind .source-badge {{ background: var(--badge-deepmind); }}
     h2 {{
       margin: 0;
       color: var(--ink);

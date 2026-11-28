@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import html
 import json
@@ -12,6 +13,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime
 from html.parser import HTMLParser
 from typing import Any
@@ -32,6 +34,7 @@ DEFAULT_CATEGORIES = {
     "anthropic": "Research",
     "openai": "Research",
     "cursor": "Research",
+    "deepmind": "Research",
 }
 BROWSER_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -45,11 +48,13 @@ KNOWN_CATEGORY_WORDS = {
     "Ideas",
     "Interpretability",
     "Milestone",
+    "Models",
     "Policy",
     "Product",
     "Publication",
     "Release",
     "Research",
+    "Responsibility & Safety",
     "Safety",
     "Science",
     "Security",
@@ -72,24 +77,46 @@ LOCALIZED_CATEGORY_ALIASES = {
     "科学": "Science",
     "公司": "Company",
 }
-ARTICLE_END_MARKERS = {
+HARD_ARTICLE_END_MARKERS = {
     "related content",
+    "related posts",
     "more from anthropic",
+    "get the latest news from google in your inbox",
+    "相关内容",
+}
+SOFT_ARTICLE_END_MARKERS = {
     "share",
     "copy link",
-    "相关内容",
     "分享",
     "复制链接",
 }
+ARTICLE_END_MARKERS = HARD_ARTICLE_END_MARKERS | SOFT_ARTICLE_END_MARKERS
+MIN_BODY_CHARS_FOR_SOFT_END = 200
+BOILERPLATE_SELECTORS = (
+    "article.card",
+    ".uni-article-hero__share",
+    ".uni-social-share",
+    ".uni-article-jumplinks",
+    ".article-container__ai-box-container",
+    ".uni-article-newsletter",
+    ".uni-blog-article-tags",
+    ".article-tags",
+    ".uni-breadcrumb",
+    '[aria-label="Breadcrumb"]',
+)
 
 
 def clean_text(value: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(value)).strip()
 
 
-def is_article_end_marker(value: str) -> bool:
+def is_article_end_marker(value: str, *, has_body: bool = True) -> bool:
     normalized = clean_text(value).casefold()
-    return normalized in ARTICLE_END_MARKERS or normalized.startswith("filed under:")
+    if normalized in HARD_ARTICLE_END_MARKERS or normalized.startswith("filed under:"):
+        return True
+    if has_body and normalized in SOFT_ARTICLE_END_MARKERS:
+        return True
+    return False
 
 
 def normalize_url(value: str) -> str:
@@ -139,17 +166,28 @@ def https_context() -> ssl.SSLContext | None:
     return ssl.create_default_context(cafile=certifi.where())
 
 
+def _decode_response_body(response: Any) -> str:
+    raw = response.read()
+    encoding = (response.headers.get("Content-Encoding") or "").lower()
+    if encoding == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    elif encoding == "deflate":
+        raw = zlib.decompress(raw)
+    charset = response.headers.get_content_charset() or "utf-8"
+    return raw.decode(charset, errors="replace")
+
+
 def fetch_text(url: str) -> str:
     request = urllib.request.Request(
         url,
         headers={
             "User-Agent": BROWSER_USER_AGENT,
             "Accept": "text/html,application/xhtml+xml,application/xml",
+            "Accept-Encoding": "gzip",
         },
     )
     with urllib.request.urlopen(request, timeout=30, context=https_context()) as response:
-        charset = response.headers.get_content_charset() or "utf-8"
-        return response.read().decode(charset, errors="replace")
+        return _decode_response_body(response)
 
 
 def ensure_bs4() -> Any:
@@ -204,6 +242,9 @@ class ArticleParser(HTMLParser):
             return
 
         if tag == "article" and not self.in_article:
+            classes = set(attr.get("class", "").split())
+            if "card" in classes or "uni-article-wrapper" in classes:
+                return
             self.in_article = True
             self.article_depth = 1
             return
@@ -275,7 +316,8 @@ class ArticleParser(HTMLParser):
             self.seen_title = True
             return
 
-        if is_article_end_marker(text):
+        has_body = sum(len(item) for item in self.blocks) >= MIN_BODY_CHARS_FOR_SOFT_END
+        if is_article_end_marker(text, has_body=has_body):
             self.stop_collecting = True
             return
 
@@ -322,6 +364,8 @@ def source_for_url(url: str) -> dict[str, str]:
         return {"source": "anthropic", "source_name": "Anthropic"}
     if "cursor.com" in host or "cursor.sh" in host:
         return {"source": "cursor", "source_name": "Cursor"}
+    if "deepmind.google" in host or host == "blog.google" or host.endswith(".blog.google"):
+        return {"source": "deepmind", "source_name": "Google DeepMind"}
     return {"source": "unknown", "source_name": "Unknown"}
 
 
@@ -349,26 +393,43 @@ def resolve_image_url(page_url: str, value: str) -> str:
     return resolved
 
 
-def image_theme_variant(node: Any) -> str:
-    """Return the source site's declared light/dark variant for an image."""
-    classes = {str(value).lower() for value in node.get("class", [])}
-    if "media-light" in classes:
+def _theme_variant_from_classes(classes: set[str]) -> str:
+    if "media-light" in classes or "light-mode" in classes:
         return "light"
-    if "media-dark" in classes:
+    if "media-dark" in classes or "dark-mode-alternative" in classes or "dark-mode" in classes:
         return "dark"
     return ""
 
 
+def image_theme_variant(node: Any) -> str:
+    """Return the source site's declared light/dark variant for an image."""
+    classes = {str(value).lower() for value in node.get("class", [])}
+    variant = _theme_variant_from_classes(classes)
+    if variant:
+        return variant
+    parent = node.parent
+    if parent is not None and parent.name == "picture":
+        parent_classes = {str(value).lower() for value in parent.get("class", [])}
+        return _theme_variant_from_classes(parent_classes)
+    return ""
+
+
 def paired_theme_images(node: Any) -> dict[str, Any]:
-    """Find Cursor-style light/dark sibling images representing one figure."""
+    """Find light/dark sibling images (Cursor <img> or DeepMind <img>/<picture>) for one figure."""
     variant = image_theme_variant(node)
     if not variant or node.parent is None:
         return {}
+    container = node.parent.parent if node.parent.name == "picture" else node.parent
+    if container is None:
+        return {}
     variants: dict[str, Any] = {}
-    for sibling in node.parent.find_all("img", recursive=False):
-        sibling_variant = image_theme_variant(sibling)
+    for sibling in container.find_all(["img", "picture"], recursive=False):
+        img_node = sibling if sibling.name == "img" else sibling.find("img")
+        if img_node is None:
+            continue
+        sibling_variant = image_theme_variant(img_node)
         if sibling_variant and sibling_variant not in variants:
-            variants[sibling_variant] = sibling
+            variants[sibling_variant] = img_node
     return variants if set(variants) == {"light", "dark"} else {}
 
 
@@ -384,13 +445,15 @@ def extract_article_images(url: str, container: Any, title: str, date_text: str,
     content_tags = {"h2", "h3", "h4", "p", "li", "blockquote"}
     ignored_text = {title, date_text, category}
 
+    body_chars = 0
     for node in container.find_all([*content_tags, "img"]):
         if node.name in content_tags:
             text = clean_text(node.get_text(" ", strip=True))
-            if is_article_end_marker(text):
+            if is_article_end_marker(text, has_body=body_chars >= MIN_BODY_CHARS_FOR_SOFT_END):
                 break
             if text and text not in ignored_text and len(text) >= 3:
                 block_index += 1
+                body_chars += len(text)
             continue
 
         if id(node) in seen_nodes:
@@ -451,32 +514,60 @@ def extract_article_images(url: str, container: Any, title: str, date_text: str,
     return images
 
 
+def _select_article_container(soup: Any) -> Any:
+    for article in soup.find_all("article"):
+        classes = {str(value).lower() for value in article.get("class", [])}
+        if "card" in classes:
+            continue
+        return article
+    return soup.find("main") or soup.body
+
+
+def _find_article_time_date(soup: Any) -> str:
+    fallback_date = ""
+    for node in soup.find_all("time"):
+        if node.find_parent(class_=lambda value: value and "card" in str(value).split()):
+            continue
+        time_text = clean_text(node.get_text(" ", strip=True))
+        if DATE_RE.search(time_text):
+            return time_text
+        datetime_attr = clean_text(str(node.get("datetime") or ""))
+        if DATE_RE.search(datetime_attr) or re.match(r"^\d{4}-\d{2}-\d{2}\b", datetime_attr):
+            return datetime_attr
+        if not fallback_date:
+            fallback_date = datetime_attr or time_text
+    return fallback_date
+
+
 def extract_with_bs4(url: str, markup: str) -> dict[str, Any]:
     BeautifulSoup = ensure_bs4()
     soup = BeautifulSoup(markup, "html.parser")
-    for node in soup(["script", "style", "svg", "noscript", "form", "button", "nav", "footer", "header"]):
+    for node in soup(["script", "style", "svg", "noscript", "form", "button", "nav", "footer", "header", "video", "audio"]):
         node.decompose()
+    for selector in BOILERPLATE_SELECTORS:
+        for node in soup.select(selector):
+            node.decompose()
 
     title_node = soup.find("h1")
     title = clean_text(title_node.get_text(" ", strip=True)) if title_node else ""
     if not title:
         title = meta_content(soup, "og:title", "twitter:title")
-    title = re.sub(r"\s+[\\|]\s+(?:Anthropic|OpenAI).*$", "", title).strip()
+    title = re.sub(r"\s+[\\|—-]\s+(?:Anthropic|OpenAI|Google DeepMind).*$", "", title).strip()
 
     title_context = ""
     if title_node and title_node.parent:
         title_context = clean_text(title_node.parent.get_text(" ", strip=True))
 
-    date_node = None if DATE_RE.search(title_context) else soup.find("time")
     raw_date = ""
-    if date_node:
-        time_text = clean_text(date_node.get_text(" ", strip=True))
-        if DATE_RE.search(time_text):
-            raw_date = time_text
+    if not DATE_RE.search(title_context):
+        time_date = _find_article_time_date(soup)
+        meta_date = meta_content(soup, "article:published_time", "published_time", "date", "datePublished")
+        if time_date and (DATE_RE.search(time_date) or re.match(r"^\d{4}-\d{2}-\d{2}\b", time_date)):
+            raw_date = time_date
+        elif meta_date:
+            raw_date = meta_date
         else:
-            raw_date = clean_text(str(date_node.get("datetime") or time_text))
-    if not raw_date:
-        raw_date = meta_content(soup, "article:published_time", "date", "datePublished")
+            raw_date = time_date
     date_match = DATE_RE.search(title_context) or DATE_RE.search(raw_date)
     date_text = normalize_date_text(date_match.group(0) if date_match else raw_date)
 
@@ -504,19 +595,21 @@ def extract_with_bs4(url: str, markup: str) -> dict[str, Any]:
     if not category:
         category = default_category(url)
 
-    container = soup.find("article") or soup.find("main") or soup.body
+    container = _select_article_container(soup)
     blocks: list[str] = []
+    body_chars = 0
     if container:
         for node in container.find_all(["h2", "h3", "h4", "p", "li", "blockquote"]):
             text = clean_text(node.get_text(" ", strip=True))
             if not text or text in {title, date_text, category}:
                 continue
-            if is_article_end_marker(text):
+            if is_article_end_marker(text, has_body=body_chars >= MIN_BODY_CHARS_FOR_SOFT_END):
                 break
             if len(text) < 3:
                 continue
             if not blocks or blocks[-1] != text:
                 blocks.append(text)
+                body_chars += len(text)
 
     article_text = "\n\n".join(blocks).strip()
     article_images = extract_article_images(url, container, title, date_text, category)
@@ -589,7 +682,7 @@ def extract(url: str) -> dict[str, Any]:
 
 def main() -> int:
     arg_parser = argparse.ArgumentParser(description="Extract one configured source article page.")
-    arg_parser.add_argument("url", help="Anthropic or OpenAI article URL.")
+    arg_parser.add_argument("url", help="Configured source article URL.")
     args = arg_parser.parse_args()
 
     try:

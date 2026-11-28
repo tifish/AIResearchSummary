@@ -2,7 +2,7 @@
 
 [直接查看索引网页](https://tifish.github.io/AIResearchSummary/)
 
-这个仓库包含一组 Python 脚本和一个 Python 刷新入口（`refresh.py`），以及一个已经生成好的静态网页，用来跟踪 Anthropic、OpenAI、Cursor 的 AI 研究更新。刷新流程直接以 headless 方式调用本机 Antigravity CLI（`agy`，不依赖 SDK 包），复用你已有的本机登录，默认使用 **Gemini 4 Neon (High)**（`gemini-4-neon-high`）生成摘要、总结与译文。
+这个仓库包含一组 Python 脚本和一个 Python 刷新入口（`refresh.py`），以及一个已经生成好的静态网页，用来跟踪 Anthropic、OpenAI、Cursor、Google DeepMind 的 AI 研究更新。刷新流程直接以 headless 方式调用本机 Antigravity CLI（`agy`，不依赖 SDK 包），复用你已有的本机登录，默认使用 **Gemini 4 Neon (High)**（`gemini-4-neon-high`）生成摘要、总结与译文。
 
 ## 依赖
 
@@ -16,7 +16,7 @@ python -m pip install -r requirements.txt
 
 抓取分两步：
 
-- **发现**（抓列表页）走 Browser MCP 渲染，并自动点击“Load more”翻页，按来源现有最新文章的月份停止（翻到该月份之前即停；最早只追溯到 2026-01）；失败时回退静态抓取。
+- **发现**（抓列表页）：Anthropic / OpenAI / Cursor 走 Browser MCP 渲染，并自动点击“Load more”翻页，按来源现有最新文章的月份停止（翻到该月份之前即停；最早只追溯到 2026-01），失败时回退静态抓取；Google DeepMind 直接静态分页抓取（`/blog/page/N/`）并结合官方 RSS 补全精确日期。
 - **抽取正文**优先静态 HTTP，抓不到时（如 OpenAI 反爬）再回退 Browser MCP。普通公开页面的 HTTP 抓取不受影响。
 - 每次浏览器抓取创建独立客户端和后台任务标签页，复用扩展所连浏览器的登录状态；每条页面命令显式指定任务标签页，不切换用户当前标签页或抢前台焦点。正常结束或异常时只关闭自己创建的标签页，然后断开自己的客户端；不关闭用户浏览器、其他任务标签页或共享 daemon。
 - 完整 HTML 在页面中冻结为快照，按 4,000 字符分块传回，校验每块长度、总长度和校验和后解码；支持反斜杠、多行、中文和 emoji，避免 MCP 单次响应截断导致正文缺失。
@@ -52,6 +52,7 @@ python -m pip install -r requirements.txt
 - [Anthropic Research](https://www.anthropic.com/research)
 - [OpenAI Research Index](https://openai.com/research/index)
 - [Cursor Blog · Research](https://cursor.com/blog/topic/research)
+- [Google DeepMind Blog](https://deepmind.google/blog/)
 
 ## 刷新
 

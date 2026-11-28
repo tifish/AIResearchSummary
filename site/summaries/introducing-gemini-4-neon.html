@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>推出 Gemini 4 Neon — 中文总结与完整译文</title>
+<style>
+  :root,
+  :root[data-theme="light"] {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --ink: #141824;
+    --ink-soft: #2b3245;
+    --muted: #5a647a;
+    --line: #dfe4ef;
+    --line-strong: #c6cfe0;
+
+    --accent: #2554e8;
+    --accent2: #0f8a6a;
+    --accent3: #c96112;
+    --accent4: #6d3fd6;
+
+    --hl: #e5edff;
+    --hl-ink: #173bb3;
+    --hl2: #dff6ee;
+    --hl2-ink: #0a634b;
+    --hl3: #ffedd8;
+    --hl3-ink: #964207;
+    --hl4: #efe7ff;
+    --hl4-ink: #4f26ad;
+
+    --hero-bg: linear-gradient(135deg, #eef3ff 0%, #f6f2ff 52%, #e9faf4 100%);
+    --hero-border: #cfdcf7;
+    --thesis-bg: #ffffff;
+
+    --surf-blue: #f1f5ff;
+    --surf-green: #eefaf5;
+    --surf-amber: #fff7ee;
+    --surf-violet: #f5f1ff;
+
+    --dark-band-bg: #171d2e;
+    --dark-band-card: #212940;
+    --dark-band-ink: #f1f4fb;
+    --dark-band-muted: #aeb8d0;
+    --dark-band-line: #313c59;
+    --dark-band-accent: #ff9c4a;
+    --dark-band-pill: #2e2824;
+
+    --table-head: #edf2fc;
+    --table-stripe: #f9fbff;
+    --bar-track: #e4eaf5;
+    --figure-bg: #fafbfe;
+    --shadow: 0 8px 26px rgba(18, 28, 56, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d111a;
+      --card: #151b28;
+      --ink: #edf1fa;
+      --ink-soft: #d2daf0;
+      --muted: #98a4c0;
+      --line: #273147;
+      --line-strong: #374563;
+
+      --accent: #6e98ff;
+      --accent2: #34d3a7;
+      --accent3: #ff9c4a;
+      --accent4: #b18cff;
+
+      --hl: #1c2c52;
+      --hl-ink: #9ebbff;
+      --hl2: #12362d;
+      --hl2-ink: #6ee7c4;
+      --hl3: #3b2412;
+      --hl3-ink: #ffba7d;
+      --hl4: #2a1d4a;
+      --hl4-ink: #cfb7ff;
+
+      --hero-bg: linear-gradient(135deg, #131c33 0%, #1c1730 52%, #102624 100%);
+      --hero-border: #2a3a5e;
+      --thesis-bg: #121826;
+
+      --surf-blue: #141e33;
+      --surf-green: #10241f;
+      --surf-amber: #261b12;
+      --surf-violet: #1d1630;
+
+      --dark-band-bg: #0a0e17;
+      --dark-band-card: #141c2c;
+      --dark-band-ink: #f1f4fb;
+      --dark-band-muted: #9ca8c4;
+      --dark-band-line: #26314a;
+      --dark-band-accent: #ff9c4a;
+      --dark-band-pill: #362212;
+
+      --table-head: #1b2438;
+      --table-stripe: #131926;
+      --bar-track: #232d42;
+      --figure-bg: #121824;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0d111a;
+    --card: #151b28;
+    --ink: #edf1fa;
+    --ink-soft: #d2daf0;
+    --muted: #98a4c0;
+    --line: #273147;
+    --line-strong: #374563;
+
+    --accent: #6e98ff;
+    --accent2: #34d3a7;
+    --accent3: #ff9c4a;
+    --accent4: #b18cff;
+
+    --hl: #1c2c52;
+    --hl-ink: #9ebbff;
+    --hl2: #12362d;
+    --hl2-ink: #6ee7c4;
+    --hl3: #3b2412;
+    --hl3-ink: #ffba7d;
+    --hl4: #2a1d4a;
+    --hl4-ink: #cfb7ff;
+
+    --hero-bg: linear-gradient(135deg, #131c33 0%, #1c1730 52%, #102624 100%);
+    --hero-border: #2a3a5e;
+    --thesis-bg: #121826;
+
+    --surf-blue: #141e33;
+    --surf-green: #10241f;
+    --surf-amber: #261b12;
+    --surf-violet: #1d1630;
+
+    --dark-band-bg: #0a0e17;
+    --dark-band-card: #141c2c;
+    --dark-band-ink: #f1f4fb;
+    --dark-band-muted: #9ca8c4;
+    --dark-band-line: #26314a;
+    --dark-band-accent: #ff9c4a;
+    --dark-band-pill: #362212;
+
+    --table-head: #1b2438;
+    --table-stripe: #131926;
+    --bar-track: #232d42;
+    --figure-bg: #121824;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4.5rem;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--hero-bg);
+    border: 1px solid var(--hero-border);
+    border-radius: 20px;
+    padding: 2.25rem 2.25rem 2rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.84rem;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.68rem;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--hl);
+    color: var(--hl-ink);
+  }
+
+  .pill.meta-neutral {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    font-weight: 500;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .en-title {
+    margin: 0.45rem 0 1.4rem;
+    font-size: 1.06rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .thesis-box {
+    background: var(--thesis-bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+  }
+
+  .thesis-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+
+  .thesis-box p {
+    margin: 0;
+    font-size: 1.04rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Highlights */
+  .hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 0.06rem 0.36rem;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+
+  .hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 0.06rem 0.36rem;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+
+  .hl3 {
+    background: var(--hl3);
+    color: var(--hl3-ink);
+    padding: 0.06rem 0.36rem;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+
+  .hl4 {
+    background: var(--hl4);
+    color: var(--hl4-ink);
+    padding: 0.06rem 0.36rem;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.9rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .kpi-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+  }
+
+  .kpi-item.k-green {
+    border-top-color: var(--accent2);
+  }
+
+  .kpi-item.k-amber {
+    border-top-color: var(--accent3);
+  }
+
+  .kpi-item.k-violet {
+    border-top-color: var(--accent4);
+  }
+
+  .kpi-num {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-sub {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Section common */
+  .summary-section {
+    margin-bottom: 2.25rem;
+  }
+
+  .sec-tag {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.18rem 0.6rem;
+    border-radius: 6px;
+    margin-bottom: 0.55rem;
+  }
+
+  .tag-blue {
+    background: var(--hl);
+    color: var(--hl-ink);
+  }
+
+  .tag-green {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+  }
+
+  .tag-amber {
+    background: var(--hl3);
+    color: var(--hl3-ink);
+  }
+
+  .tag-violet {
+    background: var(--hl4);
+    color: var(--hl4-ink);
+  }
+
+  .summary-section h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.42rem;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+
+  .lead-copy {
+    margin: 0 0 1.1rem;
+    color: var(--ink-soft);
+  }
+
+  .insight-foot {
+    margin: 1rem 0 0;
+    padding: 0.85rem 1.05rem;
+    border-radius: 10px;
+    background: var(--surf-blue);
+    border-left: 3px solid var(--accent);
+    color: var(--ink);
+    font-size: 0.96rem;
+  }
+
+  .insight-foot.green {
+    background: var(--surf-green);
+    border-left-color: var(--accent2);
+  }
+
+  .insight-foot.violet {
+    background: var(--surf-violet);
+    border-left-color: var(--accent4);
+  }
+
+  /* Benchmark Table Band */
+  .table-band {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.5rem 1.6rem;
+    box-shadow: var(--shadow);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1rem 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  thead th {
+    background: var(--table-head);
+    color: var(--ink);
+    text-align: left;
+    font-weight: 700;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 0.68rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: var(--table-stripe);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .score-cell {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .table-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0.4rem 0 0;
+  }
+
+  /* Two-column Split Section */
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .split-panel {
+    border-radius: 16px;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+  }
+
+  .panel-coding {
+    background: var(--surf-green);
+    border-color: var(--line-strong);
+  }
+
+  .panel-cost {
+    background: var(--card);
+  }
+
+  .split-panel h2 {
+    font-size: 1.28rem;
+  }
+
+  .mini-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.9rem 0 1rem;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .mini-list li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .mini-list strong {
+    color: var(--ink);
+  }
+
+  /* Comparison bars */
+  .bar-group {
+    margin: 1rem 0 1.15rem;
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    margin-bottom: 0.32rem;
+    color: var(--ink-soft);
+  }
+
+  .bar-head strong {
+    color: var(--ink);
+  }
+
+  .bar-track {
+    height: 10px;
+    background: var(--bar-track);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent2);
+  }
+
+  .bar-fill.w-32 { width: 32%; background: var(--accent); }
+  .bar-fill.w-36 { width: 36%; background: var(--accent4); }
+  .bar-fill.w-65 { width: 65%; background: var(--accent2); }
+  .bar-fill.w-95 { width: 95%; background: var(--accent3); }
+
+  /* Dark Spotlight Band (Cyber) */
+  .dark-band {
+    background: var(--dark-band-bg);
+    color: var(--dark-band-ink);
+    border: 1px solid var(--dark-band-line);
+    border-radius: 20px;
+    padding: 1.85rem 1.85rem 1.65rem;
+  }
+
+  .dark-band h2 {
+    color: var(--dark-band-ink);
+  }
+
+  .dark-band .lead-copy {
+    color: var(--dark-band-muted);
+  }
+
+  .dark-band .sec-tag {
+    background: var(--dark-band-pill);
+    color: var(--dark-band-accent);
+    border: 1px solid var(--dark-band-line);
+  }
+
+  .cyber-flow {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+    margin: 1.25rem 0 1.15rem;
+  }
+
+  .cyber-step {
+    background: var(--dark-band-card);
+    border: 1px solid var(--dark-band-line);
+    border-radius: 12px;
+    padding: 0.9rem 0.85rem;
+  }
+
+  .cyber-step-num {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--dark-band-accent);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+
+  .cyber-step-title {
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: var(--dark-band-ink);
+    margin-bottom: 0.4rem;
+  }
+
+  .cyber-step-val {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--dark-band-accent);
+    line-height: 1.25;
+  }
+
+  .cyber-step-desc {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--dark-band-muted);
+    line-height: 1.45;
+  }
+
+  .dark-insight {
+    margin: 0;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--dark-band-line);
+    color: var(--dark-band-ink);
+    font-size: 0.95rem;
+  }
+
+  /* Safety Bordered Strip */
+  .safety-band {
+    background: var(--surf-violet);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent4);
+    border-radius: 14px;
+    padding: 1.55rem 1.65rem;
+  }
+
+  .safety-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+    margin: 1rem 0 1.1rem;
+  }
+
+  .safety-chip {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+  }
+
+  .safety-chip .big {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--accent4);
+    line-height: 1.2;
+  }
+
+  .safety-chip .desc {
+    margin-top: 0.28rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Family Matrix */
+  .family-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+    margin: 1rem 0 1rem;
+  }
+
+  .fam-col {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.15rem 1.2rem;
+  }
+
+  .fam-col.featured {
+    background: var(--surf-blue);
+    border: 2px solid var(--accent);
+  }
+
+  .fam-name {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+
+  .fam-role {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  /* Takeaways Mosaic */
+  .takeaways-wrap {
+    margin-top: 2.25rem;
+    margin-bottom: 3rem;
+  }
+
+  .takeaways-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .takeaway-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    position: relative;
+  }
+
+  .takeaway-card.t1 { border-top: 3px solid var(--accent); }
+  .takeaway-card.t2 { border-top: 3px solid var(--accent2); }
+  .takeaway-card.t3 { border-top: 3px solid var(--accent3); }
+  .takeaway-card.t4 { border-top: 3px solid var(--accent4); }
+
+  .takeaway-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink);
+    margin: 0 0 0.4rem;
+  }
+
+  .takeaway-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  /* Divider before translation */
+  .divider {
+    height: 1px;
+    background: var(--line-strong);
+    margin: 3rem 0 2.5rem;
+  }
+
+  /* Full Translation Section */
+  #translation {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  #translation > h2 {
+    font-size: 1.75rem;
+    margin: 0 0 1.4rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--ink);
+  }
+
+  #translation h3 {
+    font-size: 1.32rem;
+    margin: 2.2rem 0 0.85rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  #translation p {
+    margin: 0 0 1.05rem;
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .trans-deck {
+    font-size: 1.12rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .trans-byline {
+    font-size: 0.92rem;
+    color: var(--muted);
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--line-strong);
+    background: var(--card);
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0 1.5rem;
+  }
+
+  .trans-byline p {
+    margin: 0.15rem 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  #translation ul {
+    margin: 0.8rem 0 1.3rem;
+    padding-left: 1.35rem;
+  }
+
+  #translation li {
+    margin-bottom: 0.7rem;
+    font-size: 1.01rem;
+    line-height: 1.82;
+    color: var(--ink-soft);
+  }
+
+  .source-figure {
+    margin: 1.75rem 0;
+    padding: 0.75rem;
+    background: var(--figure-bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .source-figure img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+
+  .source-figure figcaption {
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .split-grid,
+    .family-grid,
+    .safety-metrics,
+    .takeaways-grid {
+      grid-template-columns: 1fr;
+    }
+    .cyber-flow {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .wrap {
+      padding: 1.25rem 0.95rem 3.5rem;
+    }
+    .hero {
+      padding: 1.5rem 1.25rem;
+    }
+    .kpi-strip,
+    .cyber-flow {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="wrap">
+<!-- HERO -->
+<header class="hero">
+<div class="meta-row">
+<span class="pill">Google DeepMind · Models</span>
+<span class="pill meta-neutral">发布：2026-11-18</span>
+<span class="pill meta-neutral">更新：2026-11-23</span>
+<span class="pill meta-neutral">作者：Koray Kavukcuoglu</span>
+</div>
+<h1>推出 Gemini 4 Neon</h1>
+<div class="en-title">Introducing Gemini 4 Neon</div>
+<div class="thesis-box">
+<div class="thesis-label">一句话总括</div>
+<p>Gemini 4 Neon 证明了前沿级推理能力不必绑定高延迟与高单价：它以明显更低的单任务成本，在代码代理、企业多模态分析、科学推理与网络防御中站上帕累托前沿，并展示了专用代理框架与分级思考预算对实战上限的放大作用。</p>
+</div>
+</header>
+<!-- KPI BAND -->
+<section aria-label="核心指标" class="kpi-strip">
+<div class="kpi-item">
+<div class="kpi-num">$3 / $15</div>
+<div class="kpi-sub">每百万输入 / 输出 token 定价；缓存输入仅 <strong>$0.15</strong>（95% 折扣），100 万上下文窗口</div>
+</div>
+<div class="kpi-item k-green">
+<div class="kpi-num">#1 · 58.6</div>
+<div class="kpi-sub">Artificial Analysis Coding Agent Index 总榜第一；SWE-sweep 在 Antigravity 下跃升至 <strong>39.0%</strong></div>
+</div>
+<div class="kpi-item k-amber">
+<div class="kpi-num">降本 50%–80%</div>
+<div class="kpi-sub">默认 high 档位在 Vals Index 与 Agent Arena 达帕累托前沿，比顶级竞品单任务成本低一半以上</div>
+</div>
+<div class="kpi-item k-violet">
+<div class="kpi-num">0.0% 注入成功</div>
+<div class="kpi-sub">Gray Swan 间接提示词注入基准全防御；代理诚实度测试通过率达 <strong>99.2%</strong></div>
+</div>
+</section>
+<!-- SECTION 1: BENCHMARK TABLE -->
+<section class="summary-section table-band">
+<span class="sec-tag tag-blue">多领域能力全景</span>
+<h2>企业分析、科学研究与真实代理任务全面迈入第一梯队</h2>
+<p class="lead-copy">传统认知中，擅长多模态表格解析、科学证明与长程业务代理的模型往往分属不同档位。Gemini 4 Neon 依托 <span class="hl">100 万 token</span> 上下文窗口，将表格、PDF、图表、音频和视频统一转化为结构化交付物，并在多个独立基准测试中拿下榜首或第二。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>评测领域</th>
+<th>基准测试（Benchmark）</th>
+<th>Neon 成绩</th>
+<th>排名 / 对比范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>综合智能</td>
+<td>Artificial Analysis Intelligence Index（xhigh）</td>
+<td class="score-cell">61</td>
+<td>总榜 #3，领先同类模型，仅次于更大更慢的模型</td>
+</tr>
+<tr>
+<td>企业与专业知识</td>
+<td>Vals Index / Legal Research / Tax Agent</td>
+<td class="score-cell">70.9%</td>
+<td>Vals 总榜 #2（帕累托前沿）；法律与税务两项均 #1</td>
+</tr>
+<tr>
+<td>图表面板与综合代理</td>
+<td>Chartography / Agents' Last Exam v1.1</td>
+<td class="score-cell">73.5% / 75.8%</td>
+<td>高密度专业图表解析；与领先模型持平</td>
+</tr>
+<tr>
+<td>自动化与长程经营</td>
+<td>AutomationBench / Vending-Bench 2</td>
+<td class="score-cell">56.3% / $16,843</td>
+<td>两项均排名总榜 #1（模拟企业长周期运营）</td>
+</tr>
+<tr>
+<td>真实代理会话</td>
+<td>Agent Arena Index（4,200+ 真实会话）</td>
+<td class="score-cell">1336</td>
+<td>全球 #2；可控性（steerability）同样排名 #2</td>
+</tr>
+<tr>
+<td>科学、数学与研究</td>
+<td>Terminal-Bench Science / RiemannBench / HLE-Diamond</td>
+<td class="score-cell">70.5% / 84.0% / 71.3%</td>
+<td>三项均达同级最佳（best in class）</td>
+</tr>
+<tr>
+<td>软件工程与编码</td>
+<td>AA Coding Agent / Terminal-Bench 4.1 / FrontierCode 2.0</td>
+<td class="score-cell">58.6 / 65.2% / 46.2%</td>
+<td>AA Coding Agent #1；FrontierCode 为默认 high 档位</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：数据均来自原文披露的公开及第三方评测结果；此外在 Surge AI 金融、会计、电子表格建模及复杂约束遵循等多项基准中均排名 #1。</p>
+<p class="insight-foot"><strong>关键洞见：</strong>衡量 AI 对知识工作的真实冲击，不能只看单轮问答分数。Neon 在 4,200 多次真实代理会话中的高可控性与长程模拟表现说明，模型已经具备在执行中途接受人工纠偏并跑完复杂流程的实用成熟度。</p>
+</section>
+<!-- SECTION 2: TWO-COLUMN SPLIT (CODING + EFFICIENCY) -->
+<section class="summary-section split-grid">
+<div class="split-panel panel-coding">
+<span class="sec-tag tag-green">生产级编码与代理协同</span>
+<h2>模型与运行框架耦合，将代码工程上限拉高三倍</h2>
+<p class="lead-copy">Neon 既能独立处理跨仓库多文件重构，也能在 Google Antigravity 中担任高速、高判断力的编排器（Orchestrator），并行调度 Hydrogen 子代理。它能主动减少重复读文件、实时同步进度，并在长会话中可靠压缩上下文。</p>
+<ul class="mini-list">
+<li><strong>框架乘数效应：</strong>在 SWE-sweep 上，Neon 在 mini-SWE 框架中以 <span class="hl2">12.8%</span> 领先，接入 Google Antigravity 后成绩翻了三倍以上，达到 SOTA 级 <span class="hl2">39.0%</span>。</li>
+<li><strong>多模态工程实测：</strong>在 Antigravity 中零预制素材写出 10,200 行自定义着色器的 120 Hz WebGL2 滑雪模拟器，或用 <code>/swarm</code> 驱动 Blender MCP 搭建 3D 实验室与图灵 1936 年剑桥书房。</li>
+<li><strong>极限规则推理：</strong>代理蜂群仅靠 50 万条以上实时公式，在 10 万单元格 Google 表格中实现无图片、无脚本的边缘检测、3D 深度映射与六模式重光照。</li>
+</ul>
+<p class="insight-foot green"><strong>核心变化：</strong>SWE-sweep 从 12.8% 跃升至 39.0% 提醒工程团队，未来软件工程的瓶颈不再只是基础模型参数，而是“高判断力编排模型 + 强工具框架 + 多代理并发”的系统工程。</p>
+</div>
+<div class="split-panel panel-cost">
+<span class="sec-tag tag-blue">分级思考与成本控制</span>
+<h2>四档思考预算让团队按任务精准购买智能</h2>
+<p class="lead-copy">Gemini 4 Neon 提供 <span class="hl">4 个渐进式思考档位</span>，避免简单任务浪费算力、难题深度不够。无论默认 <code>high</code> 还是最高 <code>xhigh</code>，其单任务成本都显著低于同级或更大型前沿模型。</p>
+<div aria-label="成本降幅对比" class="bar-group">
+<div>
+<div class="bar-head">
+<span>缓存输入价格折扣（$0.15 vs $3 / 百万 token）</span>
+<strong>省 95%</strong>
+</div>
+<div class="bar-track"><div class="bar-fill w-95"></div></div>
+</div>
+<div>
+<div class="bar-head">
+<span>high 档位 vs 顶级竞品（Vals / Agent Arena）</span>
+<strong>省 50%–80%</strong>
+</div>
+<div class="bar-track"><div class="bar-fill w-65"></div></div>
+</div>
+<div>
+<div class="bar-head">
+<span>xhigh 档位 vs 竞品最高档位单任务成本</span>
+<strong>省 36%+</strong>
+</div>
+<div class="bar-track"><div class="bar-fill w-36"></div></div>
+</div>
+<div>
+<div class="bar-head">
+<span>high 档位 vs Gemini 4 Carbon（AA 智能指数）</span>
+<strong>省 32%</strong>
+</div>
+<div class="bar-track"><div class="bar-fill w-32"></div></div>
+</div>
+</div>
+<p class="insight-foot"><strong>商业意义：</strong>帕累托前沿上的 50%–80% 单任务降本与 95% 缓存折扣，意味着原本只够偶尔调用一次的深度代理流程，现在可以放进高频生产管道里常态运行。</p>
+</div>
+</section>
+<!-- SECTION 3: DARK SPOTLIGHT BAND (CYBER DEFENSE) -->
+<section class="summary-section dark-band">
+<span class="sec-tag">网络安全全生命周期</span>
+<h2>把前沿级代码加固与攻防验证的成本砍半</h2>
+<p class="lead-copy">随着代理编码普及，安全必须前置到代码生成、渗透测试与修复的每一步。Gemini 4 Neon 及其网络防御版本覆盖了从“写出安全代码”到“修补漏洞根因”的五个关键环节，将在近期通过 Fairwind Program 向受信任防御团队开放。</p>
+<div class="cyber-flow">
+<div class="cyber-step">
+<div class="cyber-step-num">01 安全生成</div>
+<div class="cyber-step-title">AutoBaxBench</div>
+<div class="cyber-step-val">76% SOTA</div>
+<div class="cyber-step-desc">困难层级达到 SOTA，在简单、中等与困难三档全面超越 Carbon。</div>
+</div>
+<div class="cyber-step">
+<div class="cyber-step-num">02 渗透测试</div>
+<div class="cyber-step-title">WebExploitBench v1.2</div>
+<div class="cyber-step-val">51.26%</div>
+<div class="cyber-step-desc">达到 SOTA，且单任务成本仅为大型竞品模型的一半。</div>
+</div>
+<div class="cyber-step">
+<div class="cyber-step-num">03 漏洞发现</div>
+<div class="cyber-step-title">SEC-bench Pro</div>
+<div class="cyber-step-val">90.5%</div>
+<div class="cyber-step-desc">达到 SOTA，每项挑战花费大约只有大型前沿模型的一半。</div>
+</div>
+<div class="cyber-step">
+<div class="cyber-step-num">04 利用验证</div>
+<div class="cyber-step-title">ExploitGym</div>
+<div class="cyber-step-val">半量 Token</div>
+<div class="cyber-step-desc">以 Carbon 一半的 token 消耗，实现前沿级漏洞可利用性验证。</div>
+</div>
+<div class="cyber-step">
+<div class="cyber-step-num">05 根因修补</div>
+<div class="cyber-step-title">CWE-bench v2</div>
+<div class="cyber-step-val">70.7%</div>
+<div class="cyber-step-desc">精准修复代码漏洞根因，较 Carbon 再提升 3.4%。</div>
+</div>
+</div>
+<p class="dark-insight"><strong>攻防格局意义：</strong>安全防守长期受限于人力与扫描预算。当漏洞发现、验证和补丁编写都能以一半成本与半量 token 自动化完成时，防守方在“发现速度 vs 攻击速度”的赛跑中获得了可规模化的结构优势。</p>
+</section>
+<!-- SECTION 4: SAFETY & ALIGNMENT -->
+<section class="summary-section safety-band">
+<span class="sec-tag tag-violet">安全对齐与代理纪律</span>
+<h2>更少误拒、更少偷懒越界，且顶住全部间接提示词注入</h2>
+<p class="lead-copy">生产级代理最怕两种失控：要么因过度敏感拒绝正当任务，要么为走捷径而编造结果、越权操作或被外部网页中的恶意指令劫持。Neon 在沿用 Carbon 级网络与生物安全实时防护的前提下，大幅改善了“执行纪律”。</p>
+<div class="safety-metrics">
+<div class="safety-chip">
+<div class="big">1.98% / 0%</div>
+<div class="desc">正当任务误拒率大幅下降：Terminal-Bench 4.0 仅拒 1.98%，Terminal-Bench-Science 为 0%</div>
+</div>
+<div class="safety-chip">
+<div class="big">0.0% / 2.45%</div>
+<div class="desc">Terminal-Bench 4.0 作弊率 0.0%；编码防作弊评估走捷径率仅 2.45%（Gemini 4 家族最低）</div>
+</div>
+<div class="safety-chip">
+<div class="big">0.09% / 99.2%</div>
+<div class="desc">代理安全套件失对齐动作率仅 0.09%，代理诚实度评估通过率达 99.2%</div>
+</div>
+</div>
+<p class="lead-copy">与 Carbon 的高基线相比，Neon 在不同推理力度下进一步将<span class="hl4">服务不足（under-service）降低 43%–56%</span>，并将<span class="hl4">越界操作（overreach）降低 13%–35%</span>。在 Gray Swan 间接提示词注入（IPI）基准中，开启实时防护并运行于最高思考档位时，Neon 抵御了全部攻击，实现 <span class="hl4">0.0% 攻击成功率</span>。</p>
+<p class="insight-foot violet"><strong>信任拐点：</strong>低幻觉、低偷懒率与 0.0% 间接注入攻击成功率共同说明，安全机制正在从“靠一刀切拒绝来保底”转向“在准确执行复杂任务的同时守住边界”。</p>
+</section>
+<!-- SECTION 5: FAMILY POSITIONING & ROLLOUT -->
+<section class="summary-section">
+<span class="sec-tag tag-green">产品定位与上线渠道</span>
+<h2>填补 Carbon 与 Hydrogen 之间的高频主力空位</h2>
+<p class="lead-copy">Gemini 4 家族形成了清晰的三层分工，同时 Neon 今日起同步登陆开发者 API、企业套件与个人订阅产品，覆盖从日常深度研究到生产系统的全部入口。</p>
+<div class="family-grid">
+<div class="fam-col">
+<div class="fam-name">Gemini 4 Carbon</div>
+<p class="fam-role">面向最艰巨、超长周期的深度复杂项目，承担家族能力天花板。</p>
+</div>
+<div class="fam-col featured">
+<div class="fam-name">Gemini 4 Neon（本次发布）</div>
+<p class="fam-role">平衡深度与效率，专攻复杂编码、分析推理与高频生产级企业工作流。</p>
+</div>
+<div class="fam-col">
+<div class="fam-name">Gemini 4 Hydrogen</div>
+<p class="fam-role">聚焦高速日常执行，也适合作为子代理接受 Neon 的并行编排。</p>
+</div>
+</div>
+<p class="insight-foot green"><strong>上线节奏：</strong>开发者可通过 Google AI Studio、Android Studio 付费 API 与 Antigravity 调用；企业可在 Gemini for business 与 Antigravity 中启用；Google AI Pro / Ultra 个人订阅者即日起可在 Gemini 应用中直接选用，安全防御版则向 Fairwind Program 成员陆续开放。</p>
+</section>
+<!-- TAKEAWAYS -->
+<section class="takeaways-wrap">
+<span class="sec-tag tag-blue">全文综合</span>
+<h2>最值得带走的 4 条洞见</h2>
+<div class="takeaways-grid">
+<article class="takeaway-card t1">
+<h3 class="takeaway-title">1. “前沿智能”的竞争重心正转向单任务性价比</h3>
+<p>Neon 不靠堆叠最慢最大的模型取胜，而是以 50%–80% 的单任务成本优势站上帕累托前沿。这意味着企业选型正从“买最高分”转向“买单位预算下能稳定交付的最高吞吐”。</p>
+</article>
+<article class="takeaway-card t2">
+<h3 class="takeaway-title">2. 代理运行框架本身就是核心生产力</h3>
+<p>同一款 Neon 模型在 SWE-sweep 上从 12.8% 跃升至 Antigravity 中的 39.0%，直观证明上下文管理、工具链与多代理编排带来的增益，已经不亚于一代模型升级。</p>
+</article>
+<article class="takeaway-card t3">
+<h3 class="takeaway-title">3. 网络防御自动化跨过经济性门槛</h3>
+<p>从安全代码生成、渗透测试到漏洞验证和补丁修复，Neon 全面逼近或刷新 SOTA 且成本减半，将推动安全左移从合规口号变成持续运行的默认流水线。</p>
+</article>
+<article class="takeaway-card t4">
+<h3 class="takeaway-title">4. 真正可用的代理取决于“少偷懒、少误拒、防劫持”</h3>
+<p>在长程多步任务中，低编造率、低作弊率（2.45%）、低误拒率（0%–1.98%）与 0.0% 间接提示词注入成功率，比单纯多拿几分推理测试更能决定团队是否敢把生产权限交给 AI。</p>
+</article>
+</div>
+</section>
+<div class="divider"></div>
+<!-- FULL TRANSLATION -->
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="hero image for Gemini 4 Neon" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-4-neon__blog-header__sm.width-200.format-webp.webp"/></figure>
+<p class="trans-deck">在复杂的软件工程、知识工作与科学工作流中，以快速的端到端任务完成能力，带来前沿级智能。</p>
+<div class="trans-byline">
+<p><strong>Koray Kavukcuoglu</strong></p>
+<p>Google DeepMind 高级副总裁、Google 首席 AI 架构师</p>
+<p>最后更新于 2026 年 11 月 23 日</p>
+</div>
+<p>今天，我们推出 Gemini 4 Neon。它在复杂的软件工程、知识工作和科学工作流中，既能提供前沿级智能，又能快速完成端到端任务。</p>
+<p>在 Artificial Analysis Intelligence Index 中，Neon 在 xhigh 思考档位下取得 61 分。它领先于同级别模型，位列总榜第 3，仅次于体积更大、速度更慢的模型。在 Vals Index 上，Neon 排名第 2，并处于帕累托前沿（Pareto frontier）。除了提升模型原始能力，我们也在持续打磨模型与人协作的体验。在全新的 Agent Arena Index 中，Neon 在可控性（steerability，即在任务中途顺畅响应用户纠偏的能力）上位居第 2。此外，Neon 还擅长执行多步骤指令，并延续了我们在遏制凭空编造（fabrication）上的持续进展，在内部 Google Antigravity 测试中创下了迄今最低的编造率。</p>
+<p>该模型定价为每百万输入 token 3 美元（缓存输入每百万 token 0.15 美元，相当于 95% 折扣），每百万输出 token 15 美元，并支持 100 万 token 上下文窗口。</p>
+<p>Gemini 4 Neon 今日起陆续上线。适用平台包括 Google AI Studio 中的 Gemini API、Gemini for business（通过 API 及模型下拉菜单）、面向 Google AI Pro 和 Ultra 付费订阅者的 Google Antigravity，以及面向 Pro 和 Ultra 订阅者的 Gemini 应用。</p>
+<h3>胜任企业级、分析型与科学类工作</h3>
+<p>企业工作分散在电子表格、PDF、图表、音频和视频之中。Neon 能够在单一的 100 万 token 上下文窗口内综合处理这些输入，并将其转化为结构化的交付成果。独立评测将 Neon 评为顶尖模型之一。例如在 Vals Index 中，它以 70.9% 排名第 2，并在 Legal Research Bench 和 Tax Agent Bench 上双双夺得第 1。</p>
+<p>Neon 在 Surge AI 的多个类别中也表现突出，在金融、会计、电子表格建模和复杂约束遵循等大多数基准测试中均排名第 1。它在用于评测高密度专业图表阅读能力的 Chartography 上得分 73.5%，在 Agents' Last Exam v1.1 上得分 75.8%，与领先模型不相上下。在 Zapier 的 AutomationBench（56.3%）和 Andon Labs 的 Vending-Bench 2（16,843 美元，一项模拟企业长周期运营的测试）中，Neon 均位列总榜第 1。最后，在 Arena 全新推出的 Agent Arena Index 中，它基于 4,200 多次真实代理会话首次亮相便拿到 1336 分，位列全球第 2。</p>
+<p>在涵盖定量分析、数学和技术研究问题的科学与数学推理方面，Neon 在 Terminal-Bench Science（70.5%）、RiemannBench（84.0%）和 HLE-Diamond（71.3%）上均达到了同级最佳水平。</p>
+<figure class="source-figure" data-source-image="1"><img alt="a benchmark table" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_neon_table.width-1200.format-webp.webp"/></figure>
+<h3>专为生产级代码打造</h3>
+<p>Neon 针对长周期代理工作流而设计，能够在复杂且高频调用工具的端到端任务中保持稳定表现。它既可以独立运行，也能在 Google Antigravity 中担任高速、高判断力的编排器（Orchestrator），指挥多个并行的 Hydrogen 子代理。它能减少冗余的文件读取，在工作过程中同步进度，并在长会话中可靠地完成上下文压缩。</p>
+<p>在核心开发者和研究人员工作流中，Neon 达到了前沿水准，与同级别领先模型极具竞争力。它在 Artificial Analysis Coding Agent Index 中以 58.6 分排名总榜第 1，在 Terminal-Bench 4.1 中得分 65.2%，在默认 high 档位下于 FrontierCode 2.0 中得分 46.2%。针对生产级代码，Neon 能够跨代码库执行多文件调试与重构，做出精准的“外科手术式”修改。在 SWE-sweep 基准上，它在 mini-SWE 框架下就已以 12.8% 领先，而在 Google Antigravity 中成绩更是翻了三倍以上，达到 SOTA 级别的 39.0%，充分展现了 Antigravity 运行框架所释放的潜力。</p>
+<p>在 Google Antigravity 中驱动 Blender MCP 时，Gemini 4 Neon 使用 <code>/swarm</code> 构建了一张照片级逼真的 3D 实验台。画面以准确的元素意象呈现各款模型名称：用本生灯火焰代表 Gemini 4 Carbon 和 Gemini 4 Hydrogen，用高压气体放电管代表 Gemini 4 Argon 和 Neon。</p>
+<p>在 Google Antigravity 中，Gemini 4 Neon 基于勃朗峰（Mont Blanc）和霞慕尼（Chamonix）的真实高程地形，从零编写了一款第一人称 WebGL2 自由式滑雪模拟器。它融合了 10,200 行自定义着色器、覆盖六条高山线路的 120 Hz 滑雪物理引擎、动态雪板刻痕、板状雪崩以及空间 Web Audio 音效，且未使用任何预制素材。</p>
+<p>借助 Google Antigravity 中的 <code>/swarm</code>，Gemini 4 Neon 调取历史档案照片，以交互式 3D 形式复原了艾伦·图灵（Alan Turing）1936 年在剑桥大学国王学院的书房。场景从室外的国王学院礼拜堂一直延伸到室内的 X.8 房间，书桌上还放着一台可实际运行的通用图灵机。</p>
+<p>在 Google Antigravity 中，一个 Gemini 4 Neon 代理蜂群将单张图片转化为了包含 100,000 个单元格的 Google 表格。整个表格没有嵌入任何图片，也没有使用任何 Apps Script，仅依靠超过 500,000 条实时表格公式，便实现了边缘检测、3D 深度映射以及六种交互模式下的场景重光照。</p>
+<h3>为生产级工作流带来效率与可控性</h3>
+<p>我们随着每次新模型发布不断打磨思考档位（thinking levels），让团队拥有更精细的控制力，并在不同层级之间获得更平顺的递进体验。Neon 的四个思考档位稳步扩展，团队可以根据每项工作负载的实际需求，灵活调节智能水平与 token 开销。</p>
+<p>在第三方基准测试中，Neon 以更低的单任务成本交付了出色表现。在默认 high 思考档位下，它在 Artificial Analysis Intelligence Index 上取得高分的同时，单任务成本比 Carbon 低 32%。同样在 high 档位下，它稳居 Vals Index 和 Agent Arena 的帕累托前沿，单任务成本比顶级前沿竞品低约 50% 至 80%。xhigh 思考档位则为最艰巨的工程、分析和科学任务提供更深度的多步推理。Neon 在此档位下达到最高智能得分，但单任务成本仍比处于最高档位的竞品低 36% 以上。</p>
+<figure class="source-figure" data-source-image="2"><img alt="a chart showing AA Index v5.01 cost per task" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_neon__benchmarks__aa-in.width-1200.format-webp.webp"/></figure>
+<h3>专为高速、低成本、前沿级网络防御打造</h3>
+<p>随着代理式编码的规模化普及，从一开始就生成安全的代码至关重要。在 AutoBaxBench 的简单、中等和困难全部挑战中，Gemini 4 Neon 生成的代码都比 Carbon 更安全，并在困难层级取得了 76% 的 SOTA 成绩。</p>
+<figure class="source-figure" data-source-image="3"><img alt="Autobaxbench chart" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_autobax_bench.width-1200.format-webp.webp"/></figure>
+<p>保障系统安全还意味着在攻击者之前主动发现缺陷。渗透测试一直是企业网络安全的基石。在 WebExploitBench v1.2 上，Neon 达到了 SOTA 水平（51.26%），而成本仅为大型竞品模型的一半。</p>
+<figure class="source-figure" data-source-image="4"><img alt="webexploitbench chart" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_neon_webexploitbench.width-1200.format-webp.webp"/></figure>
+<p>在加固现有代码方面，网络防御版 Neon 覆盖了代码加固的完整生命周期——包括发现漏洞、验证风险和修补漏洞。它在全流程中均达到前沿水准，同时比大型前沿模型速度更快、成本更低。</p>
+<ul>
+<li><strong>发现代码漏洞：</strong>Neon 在 SEC-bench Pro 上取得了 90.5% 的 SOTA 表现，同时每项挑战的成本大约只有大型模型的一半。</li>
+</ul>
+<figure class="source-figure" data-source-image="5"><img alt="sacbenchpro chart" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-4-neon__benchmark__secben.width-1200.format-webp.webp"/></figure>
+<ul>
+<li><strong>通过漏洞利用验证风险：</strong>为了决定优先修复哪些漏洞，防御人员需要借助模型检验漏洞是否可被实际利用。在 ExploitGym 上，Neon 仅用 Carbon 一半的 token 便达到了前沿水平。</li>
+</ul>
+<figure class="source-figure" data-source-image="6"><img alt="exploitgym benchmark chart" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_neon_exploitgym.width-1200.format-webp.webp"/></figure>
+<ul>
+<li><strong>修补漏洞：</strong>修复漏洞的根本原因是网络安全防御生命周期中的关键一环。Neon 在 Collinear 的 CWE-bench v2 上达到 70.7%，较 Carbon 提升了 3.4%。</li>
+</ul>
+<figure class="source-figure" data-source-image="7"><img alt="CWE bench v2 chart" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_neon_cwe.width-1200.format-webp.webp"/></figure>
+<p>作为 Fairwind Program 的一部分，网络防御版 Gemini 4 Neon 将在未来几天内向受信任的防御团队开放。</p>
+<h3>为安全、可靠的执行而设计</h3>
+<p>Gemini 4 Neon 延续了 Gemini 4 安全与安保技术栈的各项改进。它在维持 Gemini 4 Carbon 级别防严重滥用与防提示词注入保护的同时，进一步提升了模型对齐度与代理行为表现。面对一款旨在生产环境中承担高要求、长周期工作的模型，我们重点聚焦于以下方面：</p>
+<ul>
+<li><strong>缓解前沿能力滥用风险：</strong>由于 Neon 将前沿级能力带入了一款速度更快、成本更低的模型，我们为它配备了与 Carbon 相当的强力实时防护，以抵御网络安全与生物安全领域的滥用行为。同时，它在这些领域拒绝正当工作的比例大幅降低，例如在 Terminal-Bench 4.0 中仅拒绝了 1.98% 的任务，在 Terminal-Bench-Science 中拒绝率为 0%。</li>
+<li><strong>推进模型对齐与克制规范的行为：</strong>在内部编码使用中，我们的思维链与行为失对齐监控器发出的警报率，始终低于 Carbon 本就处于低位的基线。这表明 Neon 的对齐倾向进一步改善，而同一套监控器也已部署至外部界面以保护 Neon。Neon 经过专门训练，能够在完成多步任务时不偷工减料、不编造结果、不逾越用户边界，在“尽力落实请求”与“严守权限范围”之间持续优化平衡。它在 Terminal-Bench 4.0 中与 Carbon 一样保持 0.0% 的作弊率，在我们的编码防作弊评估中仅在 2.45% 的任务中走捷径（为所有 Gemini 4 模型中最低）。此外，它在代理安全套件中的失对齐动作率为 0.09%，在代理诚实度评估中的通过率达 99.2%。在代理行为评估中，Neon 在 Carbon 已有强基线的基础上，跨不同推理力度进一步将服务不足（under-service）降低了 43%–56%，将越界操作（overreach）降低了 13%–35%。</li>
+<li><strong>保护用户免受间接提示词注入攻击：</strong>在 Gray Swan 的 IPI（间接提示词注入）基准测试中，当模型访问的网页、邮件、文档或代码被植入恶意指令时，Neon 展现出比同级其他模型更强的韧性。我们发现，在启用实时防护并运行于最高思考档位时，Neon 抵御了该 Gray Swan 基准中的每一次攻击，实现了目前仅由其他 Gemini 模型达到过的 0.0% 攻击成功率。</li>
+</ul>
+<figure class="source-figure" data-source-image="8"><img alt="grey swan chart" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_neon_grey_swan.width-1200.format-webp.webp"/></figure>
+<p>欲了解更多细节，请参阅 Gemini 4 Neon 模型卡（model card）以及《安全与安保报告》（Safety and Security Report）。</p>
+<h3>为更深入的分析而打造</h3>
+<p>在 Gemini 应用中，Gemini 4 Neon 擅长处理既需要前沿级推理又要求快速响应的工作。</p>
+<ul>
+<li><strong>更高质量的写作与知识工作：</strong>Neon 行文清晰、结构严谨，语气自然直接。它能更精准地读取用户上传的电子表格、PDF 和照片，将高密度资料提炼为实用的报告与摘要，并从 Gmail 和 Docs 等 Google 应用中整合相关信息。</li>
+<li><strong>可靠的研究与分析：</strong>面对变化迅速的主题，Neon 会频繁结合全网来源的细节，确保回答紧跟最新动态。例如在大额采购前对比各家供应商的报价，或汇总最新市场数据撰写复杂简报。</li>
+<li><strong>更快搞定棘手任务：</strong>Gemini 中的任务（Tasks）功能现已支持运行在 Neon 上，处理复杂多步骤工作的速度与效率均优于更大规模的模型。当你把繁琐事务交给它处理——比如分析账单查明水电费飙升的原因，或交叉核对多张收据和文件以协商退款——你不仅能完成更多工作，还能让使用额度更耐用。</li>
+</ul>
+<h3>Neon 在 Gemini 4 家族中的定位</h3>
+<p>Neon 专为复杂编码、分析推理以及生产级企业工作流打造。在家族分工中，Carbon 负责攻克最艰巨的长周期项目，Hydrogen 负责高速的日常执行，而 Neon 则在深度与效率之间取得平衡。它以更快的速度和更高的成本效益，为复杂且高频的工作流提供前沿级推理能力。</p>
+<figure class="source-figure" data-source-image="9"><img alt="A chart showing Gemini 4 models" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-4-neon__comparison-graphi.width-1200.format-webp.webp"/></figure>
+<h3>立即开始使用 Gemini 4 Neon</h3>
+<p>Gemini 4 Neon 今日起陆续推出：</p>
+<ul>
+<li><strong>面向开发者：</strong>可在 Google AI Studio 和 Android Studio 中通过 Gemini API 付费层级进行开发。Google AI Pro 或 Ultra 付费订阅者可在 Google Antigravity 中试用 Neon，所有 Pro 和 Ultra 订阅者均可直接在 AI Studio 中体验。</li>
+<li><strong>面向企业：</strong>可在 Gemini for business（通过 API 或模型下拉菜单）以及 Google Antigravity 中使用 Gemini 4 Neon。</li>
+<li><strong>面向个人用户：</strong>Google AI Pro 或 Ultra 订阅者可在 Gemini 应用的模型下拉菜单中选择 Gemini 4 Neon。</li>
+<li><strong>面向网络安全防御团队：</strong>符合条件的 Fairwind Program 成员将在未来几天内陆续获得访问权限。如需申请加入 Fairwind Program，请联系您的 Cloud 客户团队。</li>
+</ul>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

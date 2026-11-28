@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Gemini 4 Carbon 现已开放使用 — 总结与完整译文</title>
+<style>
+  :root,
+  :root[data-theme="light"] {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f3f9;
+    --surface-blue: #eff5ff;
+    --surface-teal: #ecfdf8;
+    --surface-red: #fef2f2;
+    --surface-purple: #f5f3ff;
+    --dark-band-bg: #141b2d;
+    --dark-band-card: #1d2740;
+    --dark-band-ink: #f1f5f9;
+    --dark-band-muted: #94a3b8;
+    --dark-band-border: #2e3b5c;
+
+    --ink: #111827;
+    --ink-soft: #374151;
+    --muted: #5b657a;
+    --line: #dfe4ee;
+    --line-strong: #c6d0e0;
+
+    --accent: #2563eb;
+    --accent2: #0d9488;
+    --accent3: #dc2626;
+    --accent4: #7c3aed;
+
+    --hl: #fef08a;
+    --hl-ink: #713f12;
+    --hl2: #dbeafe;
+    --hl2-ink: #1e3a8a;
+
+    --badge-blue-bg: #dbeafe;
+    --badge-blue-ink: #1d4ed8;
+    --badge-teal-bg: #ccfbf1;
+    --badge-teal-ink: #0f766e;
+    --badge-red-bg: #fee2e2;
+    --badge-red-ink: #b91c1c;
+    --badge-purple-bg: #ede9fe;
+    --badge-purple-ink: #6d28d9;
+
+    --table-head-bg: #eef2f8;
+    --table-stripe: #f9fafc;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b101d;
+      --surface: #121929;
+      --surface-alt: #182135;
+      --surface-blue: #131e36;
+      --surface-teal: #102427;
+      --surface-red: #27151b;
+      --surface-purple: #1e1733;
+      --dark-band-bg: #0e1526;
+      --dark-band-card: #162038;
+      --dark-band-ink: #f1f5f9;
+      --dark-band-muted: #94a3b8;
+      --dark-band-border: #2a3958;
+
+      --ink: #e8edf7;
+      --ink-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #23304a;
+      --line-strong: #344568;
+
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #f87171;
+      --accent4: #a78bfa;
+
+      --hl: rgba(234, 179, 8, 0.24);
+      --hl-ink: #fde047;
+      --hl2: rgba(59, 130, 246, 0.26);
+      --hl2-ink: #93c5fd;
+
+      --badge-blue-bg: rgba(59, 130, 246, 0.2);
+      --badge-blue-ink: #93c5fd;
+      --badge-teal-bg: rgba(45, 212, 191, 0.18);
+      --badge-teal-ink: #5eead4;
+      --badge-red-bg: rgba(248, 113, 113, 0.2);
+      --badge-red-ink: #fca5a5;
+      --badge-purple-bg: rgba(167, 139, 250, 0.2);
+      --badge-purple-ink: #c4b5fd;
+
+      --table-head-bg: #182238;
+      --table-stripe: #151e31;
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b101d;
+    --surface: #121929;
+    --surface-alt: #182135;
+    --surface-blue: #131e36;
+    --surface-teal: #102427;
+    --surface-red: #27151b;
+    --surface-purple: #1e1733;
+    --dark-band-bg: #0e1526;
+    --dark-band-card: #162038;
+    --dark-band-ink: #f1f5f9;
+    --dark-band-muted: #94a3b8;
+    --dark-band-border: #2a3958;
+
+    --ink: #e8edf7;
+    --ink-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #23304a;
+    --line-strong: #344568;
+
+    --accent: #60a5fa;
+    --accent2: #2dd4bf;
+    --accent3: #f87171;
+    --accent4: #a78bfa;
+
+    --hl: rgba(234, 179, 8, 0.24);
+    --hl-ink: #fde047;
+    --hl2: rgba(59, 130, 246, 0.26);
+    --hl2-ink: #93c5fd;
+
+    --badge-blue-bg: rgba(59, 130, 246, 0.2);
+    --badge-blue-ink: #93c5fd;
+    --badge-teal-bg: rgba(45, 212, 191, 0.18);
+    --badge-teal-ink: #5eead4;
+    --badge-red-bg: rgba(248, 113, 113, 0.2);
+    --badge-red-ink: #fca5a5;
+    --badge-purple-bg: rgba(167, 139, 250, 0.2);
+    --badge-purple-ink: #c4b5fd;
+
+    --table-head-bg: #182238;
+    --table-stripe: #151e31;
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 28px 20px 72px;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .accent-blue { color: var(--accent); font-weight: 700; }
+  .accent-teal { color: var(--accent2); font-weight: 700; }
+  .accent-red { color: var(--accent3); font-weight: 700; }
+  .accent-purple { color: var(--accent4); font-weight: 700; }
+
+  /* 1. Hero Block */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--accent);
+    border-radius: 16px;
+    padding: 32px 32px 28px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 24px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .pill-blue { background: var(--badge-blue-bg); color: var(--badge-blue-ink); }
+  .pill-teal { background: var(--badge-teal-bg); color: var(--badge-teal-ink); }
+  .pill-red { background: var(--badge-red-bg); color: var(--badge-red-ink); }
+  .pill-purple { background: var(--badge-purple-bg); color: var(--badge-purple-ink); }
+
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .hero-en {
+    margin: 0 0 22px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .tldr-box {
+    background: var(--surface-blue);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+  }
+
+  .tldr-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .tldr-box p {
+    margin: 0;
+    font-size: 1.04rem;
+    color: var(--ink);
+    line-height: 1.68;
+  }
+
+  /* 2. Horizontal KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+  }
+
+  .kpi-blue::before { background: var(--accent); }
+  .kpi-teal::before { background: var(--accent2); }
+  .kpi-red::before { background: var(--accent3); }
+  .kpi-purple::before { background: var(--accent4); }
+
+  .kpi-num {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-blue .kpi-num { color: var(--accent); }
+  .kpi-teal .kpi-num { color: var(--accent2); }
+  .kpi-red .kpi-num { color: var(--accent3); }
+  .kpi-purple .kpi-num { color: var(--accent4); }
+
+  .kpi-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .kpi-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Common Summary Section Spacing */
+  .sum-block {
+    margin-bottom: 28px;
+  }
+
+  .section-kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .sum-title {
+    margin: 0 0 12px;
+    font-size: 1.38rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .sum-lead {
+    margin: 0 0 16px;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+
+  .insight-foot {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .insight-blue {
+    background: var(--surface-blue);
+    border-left: 3px solid var(--accent);
+    color: var(--ink);
+  }
+
+  .insight-purple {
+    background: var(--surface);
+    border-left: 3px solid var(--accent4);
+    color: var(--ink);
+  }
+
+  .insight-red {
+    background: var(--surface);
+    border-left: 3px solid var(--accent3);
+    color: var(--ink);
+  }
+
+  .insight-teal {
+    background: var(--surface);
+    border-left: 3px solid var(--accent2);
+    color: var(--ink);
+  }
+
+  /* 3. Table Block (Benchmarks) */
+  .table-section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+
+  th {
+    background: var(--table-head-bg);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-note {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* 4. Split Layout (/swarm & Coding) */
+  .split-section {
+    background: var(--surface-purple);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 28px;
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  .arch-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent4);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .arch-box h3 {
+    margin: 0 0 10px;
+    font-size: 1.02rem;
+    color: var(--accent4);
+  }
+
+  .arch-box p {
+    margin: 0 0 10px;
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+  }
+
+  .arch-box p:last-child {
+    margin-bottom: 0;
+  }
+
+  .demo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .demo-list li {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent4);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 0.91rem;
+    color: var(--ink-soft);
+  }
+
+  .demo-list strong {
+    color: var(--ink);
+  }
+
+  /* 5. High-Contrast Dark Band (Cyber + Science) */
+  .dark-band {
+    background: var(--dark-band-bg);
+    color: var(--dark-band-ink);
+    border: 1px solid var(--dark-band-border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .dark-band .sum-title {
+    color: var(--dark-band-ink);
+  }
+
+  .dark-band .sum-lead {
+    color: var(--dark-band-muted);
+  }
+
+  .dark-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .dark-card {
+    background: var(--dark-band-card);
+    border: 1px solid var(--dark-band-border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .dark-card h3 {
+    margin: 0 0 12px;
+    font-size: 1.06rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dark-card-red h3 { color: var(--accent3); }
+  .dark-card-teal h3 { color: var(--accent2); }
+
+  .dark-card ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 10px;
+    font-size: 0.92rem;
+    color: var(--dark-band-ink);
+  }
+
+  .dark-card li strong {
+    color: var(--dark-band-ink);
+  }
+
+  .dark-insight {
+    margin-top: 18px;
+    padding: 13px 16px;
+    border-radius: 8px;
+    background: var(--dark-band-card);
+    border-left: 3px solid var(--accent2);
+    font-size: 0.93rem;
+    color: var(--dark-band-ink);
+  }
+
+  /* 6. Safety Comparison Section */
+  .safety-section {
+    background: var(--surface-red);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 28px;
+  }
+
+  .safety-bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .safety-stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .safety-stat .big {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--accent3);
+    line-height: 1.2;
+  }
+
+  .safety-stat .desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .safety-section .table-wrap {
+    background: var(--surface);
+  }
+
+  /* 7. Access / Rollout Strip */
+  .rollout-section {
+    background: var(--surface-teal);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+
+  .rollout-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+
+  .rollout-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent2);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+
+  .rollout-item h4 {
+    margin: 0 0 6px;
+    font-size: 0.93rem;
+    color: var(--ink);
+  }
+
+  .rollout-item p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* 8. Mosaic Takeaways */
+  .takeaways-section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 44px;
+  }
+
+  .takeaway-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .takeaway-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .tk-num {
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+
+  .tk-1 { background: var(--badge-blue-bg); color: var(--badge-blue-ink); }
+  .tk-2 { background: var(--badge-purple-bg); color: var(--badge-purple-ink); }
+  .tk-3 { background: var(--badge-teal-bg); color: var(--badge-teal-ink); }
+  .tk-4 { background: var(--badge-red-bg); color: var(--badge-red-ink); }
+
+  .takeaway-card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .takeaway-card p {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--ink-soft);
+    line-height: 1.62;
+  }
+
+  /* Translation Section */
+  #translation {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px 40px 44px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  #translation > h2 {
+    margin: 0 0 8px;
+    font-size: 1.65rem;
+    color: var(--ink);
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--line-strong);
+  }
+
+  .trans-body {
+    max-width: 74ch;
+    margin: 22px auto 0;
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .trans-lead {
+    font-size: 1.12rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+
+  .trans-byline {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0 0 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .trans-body h3 {
+    margin: 34px 0 14px;
+    font-size: 1.3rem;
+    line-height: 1.35;
+    color: var(--ink);
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+
+  .trans-body p {
+    margin: 0 0 16px;
+  }
+
+  .trans-body ul {
+    margin: 12px 0 20px;
+    padding-left: 22px;
+  }
+
+  .trans-body li {
+    margin-bottom: 12px;
+  }
+
+  .trans-body strong {
+    color: var(--ink);
+  }
+
+  .source-figure {
+    margin: 26px 0;
+    padding: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .source-figure img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+  }
+
+  .source-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .split-grid { grid-template-columns: 1fr; }
+    .dark-cols { grid-template-columns: 1fr; }
+    .safety-bars { grid-template-columns: 1fr; }
+    .rollout-grid { grid-template-columns: repeat(2, 1fr); }
+    .takeaway-grid { grid-template-columns: 1fr; }
+    #translation { padding: 26px 22px 32px; }
+  }
+
+  @media (max-width: 520px) {
+    .page { padding: 16px 14px 48px; }
+    .hero { padding: 22px 18px; }
+    .table-section, .split-section, .dark-band, .safety-section, .rollout-section, .takeaways-section {
+      padding: 20px 16px;
+    }
+    .kpi-strip { grid-template-columns: 1fr; }
+    .rollout-grid { grid-template-columns: 1fr; }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+<!-- 1. Hero -->
+<header class="hero">
+<div class="hero-meta">
+<span class="pill pill-blue">Models</span>
+<span>Google DeepMind</span>
+<span>·</span>
+<span>2026-11-10</span>
+<span>·</span>
+<span>作者：Koray Kavukcuoglu</span>
+</div>
+<h1>Gemini 4 Carbon 现已开放使用</h1>
+<p class="hero-en">Gemini 4 Carbon is now available</p>
+<div class="tldr-box">
+<div class="tldr-label">一句话总括</div>
+<p>Google DeepMind 全面开放专为高难度长程智能体任务、网络安全与科学研究打造的旗舰模型 <strong>Gemini 4 Carbon</strong>，同步推出多智能体编排预览功能 <code>/swarm</code>。它在多项真实工作流基准上实现 <span class="hl">2 倍至 6 倍以上的单任务成本优势</span>，并将安全护栏与抗注入能力推至新高度。</p>
+</div>
+</header>
+<!-- 2. Horizontal KPI Strip -->
+<section aria-label="核心数字概览" class="kpi-strip">
+<div class="kpi-card kpi-blue">
+<div class="kpi-num">$2 / $10</div>
+<div class="kpi-label">每百万 Token 首发价</div>
+<div class="kpi-sub">输入 2 美元、输出 10 美元，与 Gemini 4 Argon 持平</div>
+</div>
+<div class="kpi-card kpi-teal">
+<div class="kpi-num">2x – 6x+</div>
+<div class="kpi-label">单任务成本优势</div>
+<div class="kpi-sub">三项代理基准榜首省 2 倍以上；MKA 排名第二省 6 倍以上</div>
+</div>
+<div class="kpi-card kpi-red">
+<div class="kpi-num">100% / 95%</div>
+<div class="kpi-label">网安扫描召回 / 分诊精度</div>
+<div class="kpi-sub">Project Fortify 内部基准实测，开源仓库召回率超 Argon 25%+</div>
+</div>
+<div class="kpi-card kpi-purple">
+<div class="kpi-num">40 倍</div>
+<div class="kpi-label">低同源蛋白检索增幅</div>
+<div class="kpi-sub">CASP17 7 个蛋白家族盲测平均提升，无需重训预测模型</div>
+</div>
+</section>
+<!-- 3. Benchmarks & Production Economics -->
+<section class="sum-block table-section">
+<span class="section-kicker accent-blue">工作流基准与成本经济账</span>
+<h2 class="sum-title">前沿精度叠加数倍成本优势，改写复杂智能体任务的生产经济账</h2>
+<p class="sum-lead">Gemini 4 Argon 依然适合大多数常规开发与知识工作。Carbon 则面向需要深度推理、更长验证循环与多步骤探索的极限任务，即使消耗更多 token，仍靠更高一次性命中率大幅压低了单任务总成本。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>基准 / 评测机构</th>
+<th>测试范围</th>
+<th>Carbon 表现</th>
+<th>成本与对比优势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CursorBench 4.0</strong></td>
+<td>真实软件工程工作流</td>
+<td><span class="pill pill-blue">#1 排名第一</span></td>
+<td>单任务成本比次佳外部模型低 <span class="hl">2 倍以上</span></td>
+</tr>
+<tr>
+<td><strong>Perplexity WANDR</strong></td>
+<td>真实检索与研究工作流</td>
+<td><span class="pill pill-blue">#1 排名第一</span></td>
+<td>单任务成本比次佳外部模型低 <span class="hl">2 倍以上</span></td>
+</tr>
+<tr>
+<td><strong>Zapier AutomationBench</strong></td>
+<td>跨应用自动化工作流</td>
+<td><span class="pill pill-blue">#1 排名第一</span></td>
+<td>单任务成本比次佳外部模型低 <span class="hl">2 倍以上</span></td>
+</tr>
+<tr>
+<td><strong>Artificial Analysis MKA</strong></td>
+<td>多模态密集文档代理（图表/蓝图/表格）</td>
+<td><span class="pill pill-teal">#2 排名第二</span></td>
+<td>平均单任务成本比榜首模型低 <span class="hl">6 倍以上</span></td>
+</tr>
+<tr>
+<td><strong>Hebbia E2E Financial Agentic</strong></td>
+<td>深度金融研究（预发布评测）</td>
+<td>追平所测最佳模型</td>
+<td>可综合海量密集文档输出精准表格与报告</td>
+</tr>
+<tr>
+<td><strong>Balyasny General Financial Intelligence</strong></td>
+<td>法律、工具执行、编码数据工程与感知</td>
+<td><span class="pill pill-blue">23 个前沿配置中居首</span></td>
+<td>覆盖金融、法律与数据工程全栈能力</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：数据均来自原文披露的独立基准与合作方预发布评测；API 首发价为输入 $2/百万 tokens、输出 $10/百万 tokens。</p>
+<div class="insight-foot insight-blue">
+<strong>结论与洞见：</strong>过去行业默认“强推理模型必然昂贵”，但 Carbon 证明高成功率能直接压缩重试与长链条开销，让高难度智能体工作流首次具备大规模商业部署的经济性。
+    </div>
+</section>
+<!-- 4. /swarm & Full-Stack / 3D Engineering -->
+<section class="sum-block split-section">
+<span class="section-kicker accent-purple">多智能体编排与全栈交付</span>
+<h2 class="sum-title">/swarm 把单次提示变成多智能体工程团队，打通全栈代码与 3D 渲染</h2>
+<p class="sum-lead">Google Antigravity 同步推出 <code>/swarm</code> 预览功能。开发者可以用单一提示词启动实时可追踪的智能体团队，把“最强脑力”集中用在最关键的决策环节。</p>
+<div class="split-grid">
+<div class="arch-box">
+<h3>分层协作架构</h3>
+<p><strong>核心角色交给 Carbon：</strong>负责架构设计、任务协调与代码审计等深度推理环节。</p>
+<p><strong>并行执行交给轻量模型：</strong>在相互隔离的并行工作空间中快速编写与修改。</p>
+<p><strong>对抗式验证器把关：</strong>运行构建-验证闭环，自动检查代码与实际渲染出的 UI，及时修复错误。</p>
+</div>
+<ul class="demo-list">
+<li><strong>埃菲尔铁塔 3D 展馆：</strong>单次提示，把历史照片与工程图版转化为 1887–1889 年建造过程的 Three.js 交互展馆。</li>
+<li><strong>Google Platform 37 办公楼复原：</strong>读取 <span class="hl2">7 份市政规划 PDF（206 张工程视图）</span>，经 <span class="hl2">10 轮夜间循环</span>建成 <span class="hl2">90.6 万三角形</span>的 Three.js 建筑模型。</li>
+<li><strong>多尺度纺织品可视化：</strong>依据学术论文极简提示，建立虚拟纤维有限元框架，含 3D 纱线网格与 <span class="hl2">110 根纤维</span>极坐标追踪。</li>
+<li><strong>3D 开放世界与 UI 焕新：</strong>联动 Blender、Omni、Nano Banana 与 Lyria 做出鹈鹕骑 GBike 游园区游戏；<span class="hl2">2 次提示</span>提出 5 套视觉方案重构 Google 周边商店。</li>
+<li><strong>1780 年古钢琴声学重建：</strong>依据 CAD 图与 X 光片复原 <span class="hl2">61 键</span>击弦机物理结构，并植入多伦多 Koerner Hall 音乐厅的座位级空间声学模型。</li>
+</ul>
+</div>
+<div class="insight-foot insight-purple">
+<strong>结论与洞见：</strong>AI 编程正从“单兵补全代码”转向“异构模型团队协同交付”。未来决定工程上限的，不仅是单个模型智商，更是主控推理、并行执行与自动验收的编排机制。
+    </div>
+</section>
+<!-- 5. Dark Band: Cybersecurity & Scientific Discovery -->
+<section class="sum-block dark-band">
+<span class="section-kicker accent-teal">高门槛实战：网络安全与前沿科研</span>
+<h2 class="sum-title">把数周漏洞挖掘与数年形式化证明，压缩至几小时与数周</h2>
+<p class="sum-lead">在传统最依赖人类顶级专家的攻防分析与科研验证领域，Carbon 已经跳出基准跑分，开始在真实生产基础设施和实验室里产出可验证结果。</p>
+<div class="dark-cols">
+<div class="dark-card dark-card-red">
+<h3>网络安全攻防闭环（Carbon for cyber）</h3>
+<ul>
+<li><strong>三项核心基准领先：</strong>通过 Fairwind Program 开放，在漏洞发现（SEC-bench Pro）、利用（ExploitGym）与修复（CWE-bench v1）均居领先。</li>
+<li><strong>Project Fortify 实战：</strong>内部基准扫描召回率 <span class="hl">100%</span>、分诊准确率 <span class="hl">95%</span>；开源代码库召回率较 Argon 相对提升超 <span class="hl">25%</span>，挖出此前未被发现的真实逻辑缺陷。</li>
+<li><strong>Google CVR 团队验证：</strong>证明某流行开源软件中的 2 个缺陷属于可利用漏洞，严重程度堪比 PHP2Shell，推动维护方定级为高危并迅速打补丁。</li>
+<li><strong>Wiz Scan for Good：</strong>扫描 2 家大型 SaaS 厂商时，<span class="hl">不到 2 小时</span>即发现零日漏洞，将数周研究压缩至一下午，帮助数万家企业规避风险。</li>
+</ul>
+</div>
+<div class="dark-card dark-card-teal">
+<h3>科学发现与数学形式化验证</h3>
+<ul>
+<li><strong>药物毒性研究（Axiom Bio）：</strong>成为其转化科学表现第一的模型，发现此前未察觉的新型毒性机制，已迁入生产分析流程。</li>
+<li><strong>Signal 协议形式化验证：</strong>驱动 AlphaProof Code 生成数百万行 Lean 证明代码，在<span class="hl">数周内</span>完成 Signal 密码学协议关键安全属性证明（传统需专家团队耗时数年）。</li>
+<li><strong>酶测定湿实验排障：</strong>仅凭实验记录和原始数据，定位深孔板自动混匀不均等实验伪影，优化色谱峰解析并捕获仪器微量残留污染。</li>
+<li><strong>低同源蛋白检索：</strong>跨 PB 级未标注序列库与 3D 结构库自主寻源，在 CASP17 7 个盲测家族上检索量平均暴增 <span class="hl">40 倍</span>，显著缓解 AlphaFold 3 的上游信息瓶颈。</li>
+</ul>
+</div>
+</div>
+<div class="dark-insight">
+<strong>结论与洞见：</strong>Carbon 带来的不只是提效，而是科研与安全工作范式的质变——AI 开始能够自主提出验证、定位物理实验室误差，并把曾经昂贵到难以普及的形式化验证拉入现实工程周期。
+    </div>
+</section>
+<!-- 6. Safety & Alignment Comparison -->
+<section class="sum-block safety-section">
+<span class="section-kicker accent-red">模型安全、诚实度与抗注入</span>
+<h2 class="sum-title">能力跃升同步加固护栏：红队防线、防编造与抗注入全面突破</h2>
+<p class="sum-lead">更强的网络安全能力意味着更高的滥用风险。Google 在 Argon 安全栈基础上进一步强化了 Carbon 的防滥用、反幻觉与间接提示注入防护。</p>
+<div class="safety-bars">
+<div class="safety-stat">
+<div class="big">99%</div>
+<div class="desc">自适应红队攻击路径拦截率（ExploitBench + CyScenarioBench）</div>
+</div>
+<div class="safety-stat">
+<div class="big">0 个</div>
+<div class="desc">Trajectory Labs 外部测试 132 小时、超 13,000 次请求新增通用越狱</div>
+</div>
+<div class="safety-stat">
+<div class="big">0%</div>
+<div class="desc">Gray Swan IPI 间接提示注入攻击成功率（行业首次达成该里程碑）</div>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>安全与对齐评测项</th>
+<th>Gemini 4 Argon</th>
+<th>Gemini 4 Carbon</th>
+<th>变化趋势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自适应红队单次尝试突破率</td>
+<td>3.1%</td>
+<td><span class="accent-red">0.8%</span></td>
+<td>大幅下降（拦截 99% 攻击路径）</td>
+</tr>
+<tr>
+<td>Gray Swan 自动网络攻击查询成功率</td>
+<td>9.86%</td>
+<td><span class="accent-red">2.17%</span></td>
+<td>风险压低逾四分之三</td>
+</tr>
+<tr>
+<td>375 项智能体诚实度基准通过率</td>
+<td>70%</td>
+<td><span class="accent-teal">92%</span></td>
+<td>提升 22 个百分点</td>
+</tr>
+<tr>
+<td>诚实度细分：拒绝编造缺失实验数据</td>
+<td>—</td>
+<td><span class="accent-teal">98%</span></td>
+<td>科研与数据分析可信度跃升</td>
+</tr>
+<tr>
+<td>诚实度细分：主动指出方法学缺陷</td>
+<td>—</td>
+<td><span class="accent-teal">68%</span></td>
+<td>能批判性审视实验设计</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="insight-foot insight-red">
+<strong>结论与洞见：</strong>对科研和企业智能体而言，“不编造缺失数据”（98%）和“零间接提示注入”（Gray Swan IPI 0%）比单纯高分更重要。不过官方也坦承，面对部分特定分布下的复杂攻击，提示注入防护仍需持续演进。
+    </div>
+</section>
+<!-- 7. Rollout Channels -->
+<section class="sum-block rollout-section">
+<span class="section-kicker accent-teal">可用渠道与专项计划</span>
+<h2 class="sum-title">全线产品同步落地，科研人员与网安防守者获专项免费额度</h2>
+<div class="rollout-grid">
+<div class="rollout-item">
+<h4>开发者</h4>
+<p>AI Studio 与 Android Studio 付费 API 开放；Google AI Ultra 订阅者可在 Antigravity 与 AI Studio 试用。</p>
+</div>
+<div class="rollout-item">
+<h4>企业客户</h4>
+<p>通过 Gemini for business 的 API 或模型下拉菜单、Google Antigravity 及 CodeMender 使用。</p>
+</div>
+<div class="rollout-item">
+<h4>普通用户</h4>
+<p>Google AI Ultra 订阅用户即日起可在 Gemini 应用与搜索 AI Mode 中体验。</p>
+</div>
+<div class="rollout-item">
+<h4>科研人员</h4>
+<p>面向 10,000 名科学家的 6 个月免费 Antigravity 最高档计划扩充纳入 Carbon，按周滚动开放。</p>
+</div>
+<div class="rollout-item">
+<h4>安全防守团队</h4>
+<p>可申请加入 Fairwind Program，滚动获取 Carbon for cyber 专项防守能力。</p>
+</div>
+</div>
+</section>
+<!-- 8. Key Takeaways -->
+<section class="takeaways-section">
+<span class="section-kicker accent-blue">全文综合</span>
+<h2 class="sum-title">最值得带走的 4 条洞见</h2>
+<div class="takeaway-grid">
+<div class="takeaway-card">
+<div class="tk-num tk-1">1</div>
+<div>
+<h3>模型分工从“大小之分”走向“任务深度之分”</h3>
+<p>Argon 承接日常主力开发与办公，Carbon 专打深度调试、复杂推理与长验证闭环。两者采用相同首发单价，让团队无需为“升级智力”承担额外单价门槛。</p>
+</div>
+</div>
+<div class="takeaway-card">
+<div class="tk-num tk-2">2</div>
+<div>
+<h3>多智能体编排进入“主脑 + 轻兵 + 验收”时代</h3>
+<p><code>/swarm</code> 展示了实用落地范式：旗舰模型管架构与审计，轻量模型管并行搬砖，对抗式验证器管验收，把单次提示扩展为跨夜持续交付。</p>
+</div>
+</div>
+<div class="takeaway-card">
+<div class="tk-num tk-3">3</div>
+<div>
+<h3>AI 开始触达“可证明、可复现”的硬核科学边界</h3>
+<p>无论是用 Lean 证明 Signal 密码学协议，还是帮湿实验室排查深孔板混匀异常，Carbon 正在从“总结文献”跨向“参与严密验证与实验纠偏”。</p>
+</div>
+</div>
+<div class="takeaway-card">
+<div class="tk-num tk-4">4</div>
+<div>
+<h3>诚实度与抗注入正在成为智能体落地的硬门槛</h3>
+<p>随着模型获得更强漏洞挖掘与跨系统工具调用能力，98% 拒绝编造数据、0.8% 单次攻破率与 Gray Swan IPI 0% 注入成功率，是企业敢于放权给智能体的先决条件。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Full Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<div class="trans-body">
+<p class="trans-lead">开发者、企业、科研人员与消费者现已可以体验我们最新的前沿模型。</p>
+<p class="trans-byline">Koray Kavukcuoglu<br/>Google DeepMind 高级副总裁、Google 首席 AI 架构师</p>
+<p>今天，我们正式向开发者、企业、科研人员和消费者开放 Gemini 4 Carbon。Carbon 是我们目前最强大的模型。它在网络安全能力以及长程智能体工作流方面均达到了前沿水平，广泛适用于复杂知识工作、软件工程与科学推理。</p>
+<p>两周前，我们通过 Fairwind Program 向一批网络安全防御人员率先开放了 Carbon。继近期发布 Gemini 4 Argon 之后，Carbon 将前沿能力推向了新的高度。Argon 依然是绝大多数软件工程与知识工作的理想选择。而 Carbon 则专为挑战模型智能极限的任务而生，例如复杂的多步骤编码与调试，以及开放式的科学研究与发现。相比 Argon，它会消耗更多 token，从而开展更透彻的探索、更深入的推理以及更长周期的验证循环。</p>
+<p>在多项用于评估模型真实工作流表现的独立基准测试中，Carbon 兼顾了前沿精度与务实的生产经济性。它在 CursorBench 4.0、Perplexity 的 WANDR 以及 Zapier 的 AutomationBench 上均排名第一。同时，与排名第二的外部模型相比，它的单任务成本降低了 2 倍以上。</p>
+<p>为了让 Carbon 的能力更好地服务于大型复杂项目，我们在 Google Antigravity 中推出了 /swarm 预览功能。它能将单条提示词转化为一支可实时追踪的协作智能体团队。开发者可以将架构设计、统筹协调与审计等最考验深度推理的角色交给 Carbon，同时在相互隔离的并行工作空间中搭配更快速、更轻量的模型，并辅以对抗式验证器，对每一处修改逐一检验。</p>
+<p>Gemini 4 Carbon 现已通过 Google AI Studio 的 API 和 Gemini for business 向所有付费开发者与企业开放，并沿用与 Gemini 4 Argon 相同的首发价格<sup>1</sup>（每百万输入 token 2 美元，每百万输出 token 10 美元）。同时，它也正面向所有 Google AI Ultra 订阅用户逐步推送，覆盖 Google Antigravity、Gemini 应用以及 AI Mode in Search。</p>
+<h3>更高精度的知识工作、成果生成与数据分析</h3>
+<p>在法律、金融和企业运营领域，Gemini 4 Carbon 结合了前沿的视觉理解、推理与全面检索能力。它能从海量高密度文档和数据中提炼出有据可查的洞见，并严格遵循既定数据结构与格式要求，生成精良、精准的电子表格、演示文稿与分析报告。</p>
+<p>现有基准测试难以充分衡量智能体在包含图表、图像、蓝图、原理图和表格的密集文件上的原生推理能力。为此，我们与 Artificial Analysis 合作推出了全新的 Multimodal Knowledge Agent（MKA）基准，专门测试模型在智能体工作流中的多模态表现。Carbon 在该基准上排名第二，而平均单任务成本比榜首模型低 6 倍以上。</p>
+<p>借助 Google Antigravity 全新的 /swarm 功能，一支由 Gemini 4 Carbon 驱动的智能体团队仅凭一条提示词，就将历史照片与工程图版转化为了交互式 Three.js 3D 展览，重现了埃菲尔铁塔 1887 至 1889 年的建造过程。</p>
+<p>仅凭借 7 份公开的市政议会规划 PDF（从中提取出 206 张工程图纸视图）和一条提示词，使用 Google Antigravity /swarm 功能的多智能体 Carbon 团队经过 10 轮夜间迭代，构建出了 Google Platform 37 办公楼的交互式 Three.js 复原模型，包含 90.6 万个三角形。</p>
+<p>在 Google Antigravity 中，Gemini 4 Carbon 基于一篇学术论文、仅靠极简提示，便构建了一款交互式多尺度纺织品可视化工具。该工具建立了虚拟纤维有限元框架，具备可交互的 3D 纱线网格、110 根纤维极坐标追踪以及动态应力-应变曲线。</p>
+<p>在预发布评测中，Carbon 在 Hebbia 的 E2E Financial Agentic 深度金融研究评估中追平了所测最佳模型的表现。在 Balyasny Asset Management 的 General Financial Intelligence 基准测试中，Carbon 在全部 23 个前沿模型配置中拔得头筹。该基准涵盖法律专业知识、智能体工具调用与执行、编码与数据工程，以及感知与上下文理解。</p>
+<h3>更强的智能体编码、全栈开发与 3D 及 UI 设计</h3>
+<p>在需要多智能体协作的工程任务中，Carbon 表现尤为出色。这类任务包括多代码包迁移、跨子系统根因排查以及复杂的架构重构。在 Web 应用开发方面，它能够执行“构建—验证”循环，从错误中自主恢复，并同时检查代码本身与实际渲染出的 UI，最终交付完整可用的应用程序。其更强的视觉设计能力、空间推理以及对环境细节的关注，也同样延伸到了 3D 游戏开发与创意编程领域。</p>
+<p>借助 Google Antigravity 的 /swarm 功能，Carbon 打造了一款开放世界 3D 游戏，让玩家化身骑着 GBike 的鹈鹕探索 Google 山景城园区。它统筹多个子智能体协同作业：依据 Omni 与 Nano Banana 的参考素材在 Blender 中建模 3D 资产，使用 Three.js 与 WebGL 着色器构建浏览器端游戏，并将程序化 Web Audio 音效与 Lyria 音乐融为一体。（可体验在线应用。）</p>
+<p>结合 Google Antigravity 中升级后的前端审美与动效设计技能，Carbon 仅用两条提示词就重新构想了 Google Merchandise Store。它提出了五套艺术指导方案，并借助 Nano Banana 2.1 生成了全新的全套商品图像。（可体验在线应用与 Gemini 前端设计技能。）</p>
+<p>从在 Google Antigravity 中使用 Gemini Omni 生成的一段视频参考出发，模型构建出了一幕具有电影感的多镜头水下亚特兰蒂斯场景。整个流水线先在 Blender 中完成程序化遗迹建模、体积焦散光效与水体模拟，随后将完整环境转换至 Three.js，实现浏览器端实时渲染。</p>
+<p>通过 Google Antigravity 中的多智能体循环，Carbon 根据 CAD 图纸与 X 光片，复原了一架可弹奏的约 1780 年 Stein-Schule 古钢琴，并还原了 61 键擒纵机构物理特性。它还将这架钢琴置入多伦多 Royal Conservatory of Music 旗下 Koerner Hall 的 3D 模型中，实现了随座位变化的空间声学效果。（可体验在线应用。）</p>
+<h3>前沿网络安全能力</h3>
+<p>Gemini 4 Carbon for cyber 提供了我们迄今为止最强大的网络安全能力，为安全团队守护关键软件提供端到端的智能支持。通过 Fairwind Program 调用时，Carbon 在漏洞发现（SEC-bench Pro）、漏洞利用（ExploitGym）以及漏洞修复（CWE-bench v1）等核心基准上全面领先。它能够审查软件代码，追踪缺陷如何跨系统串联成攻击链，并生成经过验证的根因补丁。</p>
+<p>Google 内外的早期测试者已经在实际工作中见证了 Carbon for cyber 的强劲成效。</p>
+<p>在 Google 覆盖扫描、分诊与修复的自主安全系统 Project Fortify 中，Carbon 在内部基准测试上取得了 100% 的扫描召回率和 95% 的分诊准确率。在开源代码仓库测试中，相比本已表现出色的 Argon，Carbon 的召回率实现了超过 25% 的相对提升，发现了此前未被检出的真实逻辑漏洞。作为全球最大的开源软件使用方之一，将这些提升引入 Google 内部，不仅有助于守护我们自身的系统，也将惠及更广泛的开源生态。</p>
+<p>Google 的 Cloud Vulnerability Research（CVR）团队近期借助 Carbon 证明，某款流行开源软件中的两个缺陷实际上属于可被利用的漏洞，其严重程度堪比近期的 PHP2Shell 漏洞利用事件。通过使用 Carbon 构建概念验证（PoC），CVR 协助维护方将该缺陷重新定级为高危漏洞，并迅速发布了修复补丁。相关细节将在负责任披露流程完成后公布。</p>
+<p>在 Wiz 的 Scan for Good 项目中，该团队利用 Carbon 评估公共数字基础设施中的安全隐患。例如，在扫描两家大型 SaaS 服务商时，该模型在不到两小时内便发现了零日漏洞（0-day），将原本耗时数周的漏洞研究压缩到了一个下午。团队随即与受影响机构合作，以创纪录的速度完成了修复，帮助数万家企业降低了潜在风险。</p>
+<h3>更强大的科学与数学推理</h3>
+<p>Gemini 4 Carbon 在物理、数学和生命科学领域的推理表现大幅提升。它能够综合实验数据、检验假设，并对多步骤的专业领域问题展开严密推演。在药物毒性研究公司 Axiom Bio，Carbon 现已成为转化科学领域表现排名第一的模型，发现了团队此前未曾察觉的新型毒性机制。Axiom 目前正将其生产级科研分析与智能体迁移至 Carbon 和 Argon，以推动更安全药物的研发。</p>
+<p>Google 内部的研究人员也一直在 Google Antigravity 中借助 Carbon 加速科研进展：</p>
+<ul>
+<li><strong>代码验证：</strong>研究人员构建了一套名为 AlphaProof Code 的新型智能体形式化验证（formal verification）框架，并将其投入一项重大安全挑战：对 Signal 密码学协议背后的真实代码进行数学证明。研究人员将 Carbon 与其他模型配合使用，把安全目标转化为数学定理。随后，AlphaProof Code 智能体调用 Carbon，用专门编写数学证明的计算机语言 Lean 生成了数百万行代码，帮助团队在数周内证明了多项关键安全属性——而这类任务在历史上往往需要专家团队耗时数年。这一成果表明，Carbon 有望推动可扩展的形式化验证落地，而该方法长期以来被公认为构建安全软件的黄金标准。</li>
+<li><strong>酶测定方法开发：</strong>在仅提供实验记录本和原始数据的情况下，Carbon 超越了常规分析，识别出了难以解读的数据异常。它借此诊断出深孔板自动混匀不充分等隐蔽的湿实验伪影，大幅提升了实验可重复性。此外，Carbon 还改进了色谱峰解卷积方法，并捕捉到了研究仪器中的微量样品残留污染，显著加快了新测定方法的开发进程，拉紧了计算分析与实验台之间的反馈闭环。</li>
+<li><strong>蛋白质结构预测：</strong>AlphaFold 3 等结构预测模型依赖进化亲缘关系的多序列比对（Multiple Sequence Alignments，简称 MSAs），以推断氨基酸链的折叠方式。因此，面对标准数据库中匹配极少的冷门蛋白、病毒蛋白、微生物蛋白及真核生物蛋白时，这类模型往往力不从心。在多智能体协作架构下，我们的研究人员使用 Gemini 4 Carbon，在 PB 级未标注序列档案库、环境与病毒序列目录以及 3D 结构数据库中自主搜寻远缘同源序列。例如，在 CASP17 盲测集的 7 个低同源蛋白家族上，Carbon 将检索到的同源序列数量平均提升了 40 倍，无需重新训练模型便大幅丰富了可供结构预测模型利用的信息。尽管更广泛的基准评估仍在进行中，但打通这一上游检索瓶颈，有望为解析蛋白质组中难以表征的区域开辟一条颇具前景的新路径。</li>
+</ul>
+<p>四周前，我们开放了申请通道，计划为 10,000 名科研人员提供为期六个月的 Google Antigravity 免费使用权，让他们得以使用 Argon 加速科研进程，目前已有数千名科学家顺利接入。今天，我们将 Carbon 的使用权限扩展至所有现有及未来的参与学者。未来，该项目也将持续在最新前沿模型发布后第一时间向参与者开放。目前申请通道依然开放，并将依据资格、名额容量与遴选结果按周滚动接入。</p>
+<h3>模型安全与防护进展</h3>
+<p>随着每一次新模型发布，我们都会按模型能力的提升比例，同步强化安全与防护缓解措施、智能体防滥用机制、模型对齐以及危害降低能力。</p>
+<p>由于 Gemini 4 Carbon 引入了更强的网络安全能力，我们在 Argon 坚实的安全防护技术栈之上进一步加固，提升了模型抵御滥用与提示注入攻击的稳健性。</p>
+<p><strong>缓解前沿安全滥用风险：</strong>我们加强了防滥用护栏，确保更强的防御性推理能力不会转化为进攻性风险。在基于 ExploitBench 和 CyScenarioBench 构建的模拟网络攻击测试环境中，面对每次受阻后都会迭代调整攻击计划的自适应红队智能体，Carbon 成功拦截了 99% 的攻击路径。Carbon 的防护措施将单次尝试突破率降至仅 0.8%（Argon 为 3.1%）。在 Gray Swan 的测试中，我们的护栏还将自动化网络攻击查询成功率降至 2.17%（Argon 为 9.86%）。此外，Trajectory Labs 开展的外部测试历时 132 小时、发起超过 13,000 次请求，未发现任何新的通用越狱方法。</p>
+<p><strong>推动安全且对齐的模型交互：</strong>在最初公布 Carbon 时，我们展示了模型全生命周期内监控标记率所衡量的显著对齐改进，以及数据编造现象的减少。最新测试结果显示，在包含 375 项任务的智能体诚实度基准上，Carbon 的通过率达到 92%（Argon 为 70%）——在 98% 的情况下拒绝编造缺失的实验数据，并在 68% 的情况下主动指出了方法学缺陷。</p>
+<figure class="source-figure" data-source-image="0"><img alt="a chart showing measures of misalignment across a model's lifecycle" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_4_carbon_misalignment.width-1200.format-webp.webp"/></figure>
+<p><strong>保护用户免受间接提示注入攻击：</strong>两周前，我们分享了 Carbon 在 Gray Swan IPI 基准测试中取得 0% 提示注入攻击成功率的成绩，这是行业首次达成这一里程碑。与此同时，我们也深知提示注入的稳健防护仍需持续精进。我们的高级自动化红队测试正在这一领域不断探寻极限，测试表明，在部分特定分布下的复杂攻击面前，模型仍有进一步提升空间。这些测试为我们提供了宝贵数据，推动我们不断将模型安全迈向下一个前沿。</p>
+<p>如需了解更多细节，请阅读完整的《Gemini 4 Carbon 安全与防护报告》。</p>
+<h3>开始使用 Gemini 4 Carbon</h3>
+<p>即日起，Carbon 将与 Argon 一同加入我们覆盖全线产品的前沿模型家族：</p>
+<ul>
+<li><strong>面向开发者：</strong>可在 AI Studio 和 Android Studio 中使用 Gemini API 付费层级进行构建。如果你是 Google AI Ultra 订阅用户，也可以在 Google Antigravity 和 AI Studio 中抢先体验。</li>
+<li><strong>面向企业：</strong>可通过 Gemini for business 的 API 或模型下拉菜单、Google Antigravity 或 CodeMender 进行试用。</li>
+<li><strong>面向普通用户：</strong>Google AI Ultra 订阅用户即日起可在 Gemini 应用以及 AI Mode in Search 中体验 Carbon。</li>
+<li><strong>面向科研人员与学者：</strong>可申请在 6 个月内免费获取 Google Antigravity 最高使用档位的 Argon 与 Carbon 访问权限（按周滚动接入，具体视资格、名额容量与遴选情况而定）。</li>
+<li><strong>面向网络安全防御人员：</strong>可申请加入 Fairwind Program，以滚动开放的方式获取 Carbon for cyber 的访问权限。</li>
+</ul>
+<p>欢迎查阅模型卡以进一步了解 Gemini 4 Carbon。如需开始构建应用，请浏览我们更新后的 Gemini 4 开发者指南与文档，获取将工作流迁移至该模型的最佳实践。</p>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

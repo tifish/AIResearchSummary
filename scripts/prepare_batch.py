@@ -22,6 +22,7 @@ from discover_articles import (
     SOURCES,
     default_state_path,
     discover,
+    has_exact_day,
     normalize_url,
     read_existing_urls,
 )
@@ -72,8 +73,12 @@ def main() -> int:
         if not extracted.get("article_text"):
             print(f"  no text, skip {art['url']}", file=sys.stderr)
             continue
+        resolved_date = art.get("date") or extracted.get("date") or ""
+        if extracted.get("date") and has_exact_day(extracted["date"]) and not has_exact_day(resolved_date):
+            resolved_date = extracted["date"]
         record = {
             **art,
+            "date": resolved_date,
             "article_text": extracted["article_text"],
             "article_images": extracted.get("article_images", []),
             "source_hash": extracted["source_hash"],

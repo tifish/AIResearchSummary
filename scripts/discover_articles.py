@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import calendar
+import email.utils
+import gzip
 import html
 import json
 import re
@@ -11,6 +14,8 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+import zlib
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -40,14 +45,25 @@ SOURCES = {
         "render": True,
         "load_more": True,
     },
+    "deepmind": {
+        "name": "Google DeepMind",
+        "url": "https://deepmind.google/blog/",
+        "render": False,
+        "load_more": False,
+        "page_url": "https://deepmind.google/blog/page/{page}/",
+        "rss_url": "https://deepmind.google/blog/rss.xml",
+    },
 }
 
 DEFAULT_SINCE = date(2026, 1, 1)
 MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 EN_DATE_PATTERN = r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\b"
 ZH_DATE_PATTERN = r"\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日"
+MONTH_YEAR_PATTERN = r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b"
 DATE_RE = re.compile(rf"(?:{EN_DATE_PATTERN}|{ZH_DATE_PATTERN})")
 ZH_DATE_RE = re.compile(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+MONTH_YEAR_RE = re.compile(MONTH_YEAR_PATTERN)
+DEEPMIND_MAX_PAGES = 25
 OPENAI_ARTICLE_PATH_RE = re.compile(
     r"^(?:/[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*)?/index/([^/]+)/?$"
 )
@@ -126,6 +142,23 @@ def format_date(value: date) -> str:
     return f"{MONTH_ABBR[value.month - 1]} {value.day}, {value.year}"
 
 
+def format_month_year(value: date) -> str:
+    return f"{MONTH_ABBR[value.month - 1]} {value.year}"
+
+
+def has_exact_day(value: str) -> bool:
+    cleaned = clean_text(value)
+    if not cleaned:
+        return False
+    if ZH_DATE_RE.search(cleaned) or DATE_RE.search(cleaned):
+        return True
+    return bool(re.match(r"^\d{4}-\d{2}-\d{2}\b", cleaned))
+
+
+def month_end(value: date) -> date:
+    return date(value.year, value.month, calendar.monthrange(value.year, value.month)[1])
+
+
 def parse_date(value: str) -> date | None:
     value = clean_text(value)
     if not value:
@@ -151,12 +184,33 @@ def parse_date(value: str) -> date | None:
     try:
         return datetime.fromisoformat(iso_value).date()
     except ValueError:
-        return None
+        pass
+
+    try:
+        return email.utils.parsedate_to_datetime(value).date()
+    except (TypeError, ValueError, IndexError):
+        pass
+
+    month_match = MONTH_YEAR_RE.search(value)
+    if month_match:
+        text = re.sub(r"\bSept\b", "Sep", month_match.group(0).replace(".", ""))
+        for fmt in ("%b %Y", "%B %Y"):
+            try:
+                parsed = datetime.strptime(text, fmt).date()
+                return date(parsed.year, parsed.month, 1)
+            except ValueError:
+                pass
+
+    return None
 
 
 def normalize_date_text(value: str) -> str:
     parsed = parse_date(value)
-    return format_date(parsed) if parsed is not None else clean_text(value)
+    if parsed is None:
+        return clean_text(value)
+    if has_exact_day(value):
+        return format_date(parsed)
+    return format_month_year(parsed)
 
 
 def parse_since(value: str) -> date:
@@ -185,17 +239,32 @@ def https_context() -> ssl.SSLContext | None:
     return ssl.create_default_context(cafile=certifi.where())
 
 
-def _fetch_static(source: dict[str, Any]) -> str:
+def _decode_response_body(response: Any) -> str:
+    raw = response.read()
+    encoding = (response.headers.get("Content-Encoding") or "").lower()
+    if encoding == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    elif encoding == "deflate":
+        raw = zlib.decompress(raw)
+    charset = response.headers.get_content_charset() or "utf-8"
+    return raw.decode(charset, errors="replace")
+
+
+def _fetch_url(url: str) -> str:
     request = urllib.request.Request(
-        str(source["url"]),
+        url,
         headers={
             "User-Agent": BROWSER_USER_AGENT,
             "Accept": "text/html,application/xhtml+xml,application/xml",
+            "Accept-Encoding": "gzip",
         },
     )
     with urllib.request.urlopen(request, timeout=30, context=https_context()) as response:
-        charset = response.headers.get_content_charset() or "utf-8"
-        return response.read().decode(charset, errors="replace")
+        return _decode_response_body(response)
+
+
+def _fetch_static(source: dict[str, Any]) -> str:
+    return _fetch_url(str(source["url"]))
 
 
 def fetch_listing_html(source_id: str, stop_cutoff: date | None = None) -> str:
@@ -229,8 +298,12 @@ def fetch_listing_html(source_id: str, stop_cutoff: date | None = None) -> str:
 
 
 def article_in_range(article: dict[str, str], since: date) -> bool:
-    parsed = parse_date(article.get("date", ""))
-    return parsed is not None and parsed >= since
+    raw_date = article.get("date", "")
+    parsed = parse_date(raw_date)
+    if parsed is None:
+        return False
+    effective = parsed if has_exact_day(raw_date) else month_end(parsed)
+    return effective >= since
 
 
 def detect_openai_category(text: str) -> tuple[str, str]:
@@ -507,10 +580,89 @@ def parse_cursor_articles(markup: str) -> list[dict[str, str]]:
     return dedupe_articles(articles)
 
 
+def parse_deepmind_articles(markup: str) -> list[dict[str, str]]:
+    BeautifulSoup = ensure_dependencies()
+    soup = BeautifulSoup(markup, "html.parser")
+    base_url = str(SOURCES["deepmind"]["url"])
+    articles: list[dict[str, str]] = []
+    for card in soup.select(".card__inner"):
+        anchor = card.find("a", href=True)
+        title_node = card.select_one(".card__title") or card.find(["h2", "h3", "h4"])
+        time_node = card.find("time")
+        if not anchor or not title_node or not time_node:
+            continue
+
+        href = str(anchor["href"]).strip()
+        if not href:
+            continue
+        url = normalize_url(urllib.parse.urljoin(base_url, href))
+        parsed_url = urllib.parse.urlsplit(url)
+        if parsed_url.scheme not in ("http", "https"):
+            continue
+        if parsed_url.netloc == "deepmind.google" and parsed_url.path in ("", "/", "/blog"):
+            continue
+
+        title = clean_text(title_node.get_text(" ", strip=True))
+        if not title:
+            continue
+
+        raw_date = clean_text(str(time_node.get("datetime") or time_node.get_text(" ", strip=True)))
+        if parse_date(raw_date) is None:
+            raw_date = clean_text(time_node.get_text(" ", strip=True))
+        date_text = normalize_date_text(raw_date) if parse_date(raw_date) else ""
+        if not date_text:
+            continue
+
+        category_node = card.select_one(".meta__category")
+        category = clean_text(category_node.get_text(" ", strip=True)) if category_node else ""
+        articles.append(
+            {
+                **source_fields("deepmind"),
+                "url": url,
+                "title": title,
+                "date": date_text,
+                "category": category or "Research",
+            }
+        )
+    return dedupe_articles(articles)
+
+
+def parse_deepmind_rss_dates(xml_text: str) -> dict[str, str]:
+    """Return normalized article URL -> exact publication date from DeepMind's RSS feed."""
+    dates: dict[str, str] = {}
+    root = ET.fromstring(xml_text)
+    for item in root.findall(".//item"):
+        link = clean_text(item.findtext("link") or "")
+        pub_date = clean_text(item.findtext("pubDate") or "")
+        if not link or not pub_date:
+            continue
+        parsed = parse_date(pub_date)
+        if parsed is None:
+            continue
+        dates[normalize_url(link)] = format_date(parsed)
+    return dates
+
+
+def _has_next_page(markup: str, next_page: int) -> bool:
+    return f"/blog/page/{next_page}/" in markup or f"/blog/page/{next_page}\"" in markup
+
+
+def _page_reaches_before(articles: list[dict[str, str]], cutoff: date) -> bool:
+    bounds: list[date] = []
+    for article in articles:
+        raw_date = article.get("date", "")
+        parsed = parse_date(raw_date)
+        if parsed is None:
+            continue
+        bounds.append(parsed if has_exact_day(raw_date) else month_end(parsed))
+    return bool(bounds) and min(bounds) < cutoff
+
+
 PARSERS: dict[str, Callable[[str], list[dict[str, str]]]] = {
     "anthropic": parse_anthropic_articles,
     "openai": parse_openai_articles,
     "cursor": parse_cursor_articles,
+    "deepmind": parse_deepmind_articles,
 }
 
 
@@ -528,8 +680,39 @@ def dedupe_articles(articles: list[dict[str, str]]) -> list[dict[str, str]]:
 
 
 def discover_source(source_id: str, since: date, stop_cutoff: date | None = None) -> list[dict[str, str]]:
+    source = SOURCES[source_id]
     parser = PARSERS[source_id]
-    markup = fetch_listing_html(source_id, stop_cutoff or since)
+    effective_cutoff = stop_cutoff or since
+
+    if source.get("page_url"):
+        collected: list[dict[str, str]] = []
+        for page in range(1, DEEPMIND_MAX_PAGES + 1):
+            page_url = str(source["url"]) if page == 1 else str(source["page_url"]).format(page=page)
+            markup = _fetch_url(page_url)
+            page_articles = parser(markup)
+            if not page_articles:
+                break
+            collected.extend(page_articles)
+            if _page_reaches_before(page_articles, effective_cutoff):
+                break
+            if not _has_next_page(markup, page + 1):
+                break
+
+        rss_url = source.get("rss_url")
+        if rss_url and collected:
+            try:
+                rss_dates = parse_deepmind_rss_dates(_fetch_url(str(rss_url)))
+                for article in collected:
+                    exact = rss_dates.get(normalize_url(article["url"]))
+                    if exact:
+                        article["date"] = exact
+            except Exception as exc:  # RSS enrichment is best-effort
+                print(f"discover: {source_id} rss date enrichment failed ({exc}).", file=sys.stderr)
+
+        articles = dedupe_articles(collected)
+        return [article for article in articles if article_in_range(article, since)]
+
+    markup = fetch_listing_html(source_id, effective_cutoff)
     articles = parser(markup)
     return [article for article in articles if article_in_range(article, since)]
 

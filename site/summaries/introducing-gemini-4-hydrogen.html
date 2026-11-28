@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>发布 Gemini 4 Hydrogen — 摘要与完整译文</title>
+<style>
+    :root,
+    :root[data-theme="light"] {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --surface-alt: #edf1f8;
+      --surface-blue: #eff6ff;
+      --surface-teal: #f0fdfa;
+      --surface-amber: #fffbeb;
+      --surface-rose: #fff1f2;
+      --surface-violet: #f5f3ff;
+      --panel-dark: #0f172a;
+      --panel-dark-card: #1e293b;
+      --panel-dark-ink: #f8fafc;
+      --panel-dark-muted: #cbd5e1;
+      --panel-dark-line: #334155;
+
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --muted: #64748b;
+      --line: #dde3ee;
+      --line-strong: #c5d0e2;
+
+      --accent: #2563eb;
+      --accent2: #0d9488;
+      --accent3: #d97706;
+      --accent4: #e11d48;
+      --accent5: #7c3aed;
+
+      --hl: #fef08a;
+      --hl-ink: #713f12;
+      --hl2: #dbeafe;
+      --hl2-ink: #1e3a8a;
+      --hl3: #ccfbf1;
+      --hl3-ink: #115e59;
+      --hl4: #ffe4e6;
+      --hl4-ink: #9f1239;
+
+      --badge-ink: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0f17;
+        --card: #131a27;
+        --surface-alt: #161f30;
+        --surface-blue: #12213a;
+        --surface-teal: #0f292b;
+        --surface-amber: #2c2111;
+        --surface-rose: #2e1420;
+        --surface-violet: #211838;
+        --panel-dark: #111827;
+        --panel-dark-card: #1b2538;
+        --panel-dark-ink: #f1f5f9;
+        --panel-dark-muted: #94a3b8;
+        --panel-dark-line: #2d3b52;
+
+        --ink: #f1f5f9;
+        --ink-soft: #cbd5e1;
+        --muted: #94a3b8;
+        --line: #243045;
+        --line-strong: #364766;
+
+        --accent: #60a5fa;
+        --accent2: #2dd4bf;
+        --accent3: #fbbf24;
+        --accent4: #fb7185;
+        --accent5: #a78bfa;
+
+        --hl: #3d2e0b;
+        --hl-ink: #fde68a;
+        --hl2: #172d4f;
+        --hl2-ink: #bfdbfe;
+        --hl3: #103335;
+        --hl3-ink: #99f6e4;
+        --hl4: #3f1626;
+        --hl4-ink: #fecdd3;
+
+        --badge-ink: #0b0f17;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b0f17;
+      --card: #131a27;
+      --surface-alt: #161f30;
+      --surface-blue: #12213a;
+      --surface-teal: #0f292b;
+      --surface-amber: #2c2111;
+      --surface-rose: #2e1420;
+      --surface-violet: #211838;
+      --panel-dark: #111827;
+      --panel-dark-card: #1b2538;
+      --panel-dark-ink: #f1f5f9;
+      --panel-dark-muted: #94a3b8;
+      --panel-dark-line: #2d3b52;
+
+      --ink: #f1f5f9;
+      --ink-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #243045;
+      --line-strong: #364766;
+
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fbbf24;
+      --accent4: #fb7185;
+      --accent5: #a78bfa;
+
+      --hl: #3d2e0b;
+      --hl-ink: #fde68a;
+      --hl2: #172d4f;
+      --hl2-ink: #bfdbfe;
+      --hl3: #103335;
+      --hl3-ink: #99f6e4;
+      --hl4: #3f1626;
+      --hl4-ink: #fecdd3;
+
+      --badge-ink: #0b0f17;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Highlights */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl3 {
+      background: var(--hl3);
+      color: var(--hl3-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl4 {
+      background: var(--hl4);
+      color: var(--hl4-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    /* 1. Hero Header */
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 32px 32px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .meta-pill.accent {
+      background: var(--surface-blue);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.85rem, 4vw, 2.55rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero .orig-title {
+      margin: 0 0 22px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .one-liner {
+      background: var(--surface-violet);
+      border-left: 4px solid var(--accent5);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 16px 20px;
+      margin: 0;
+    }
+
+    .one-liner-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent5);
+      margin-bottom: 4px;
+    }
+
+    .one-liner p {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* 2. KPI Band */
+    .kpi-band {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-item.teal { border-top-color: var(--accent2); }
+    .kpi-item.amber { border-top-color: var(--accent3); }
+    .kpi-item.rose { border-top-color: var(--accent4); }
+
+    .kpi-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .kpi-item.teal .kpi-num { color: var(--accent2); }
+    .kpi-item.amber .kpi-num { color: var(--accent3); }
+    .kpi-item.rose .kpi-num { color: var(--accent4); }
+
+    .kpi-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Section typography */
+    .sec-kicker {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .sec-kicker.blue { color: var(--accent); }
+    .sec-kicker.teal { color: var(--accent2); }
+    .sec-kicker.amber { color: var(--accent3); }
+    .sec-kicker.rose { color: var(--accent4); }
+    .sec-kicker.violet { color: var(--accent5); }
+
+    .summary-sec {
+      margin-bottom: 30px;
+    }
+
+    .summary-sec h2 {
+      margin: 0 0 12px;
+      font-size: 1.38rem;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .summary-sec p {
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+    }
+
+    .insight-foot {
+      margin: 16px 0 0;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      font-size: 0.94rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .insight-foot.teal { border-left-color: var(--accent2); }
+    .insight-foot.amber { border-left-color: var(--accent3); }
+    .insight-foot.rose { border-left-color: var(--accent4); }
+
+    /* 3. Dark Contrast Panel (Multi-model Orchestrator) */
+    .dark-panel {
+      background: var(--panel-dark);
+      color: var(--panel-dark-ink);
+      border: 1px solid var(--panel-dark-line);
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .dark-panel h2 {
+      color: var(--panel-dark-ink);
+    }
+
+    .dark-panel p {
+      color: var(--panel-dark-muted);
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin: 18px 0;
+    }
+
+    .flow-node {
+      background: var(--panel-dark-card);
+      border: 1px solid var(--panel-dark-line);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .flow-node.highlight {
+      border-color: var(--accent2);
+    }
+
+    .flow-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 4px;
+    }
+
+    .flow-node strong {
+      display: block;
+      font-size: 0.98rem;
+      color: var(--panel-dark-ink);
+      margin-bottom: 4px;
+    }
+
+    .flow-node span {
+      font-size: 0.84rem;
+      color: var(--panel-dark-muted);
+      display: block;
+      line-height: 1.45;
+    }
+
+    .flow-arrow {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent2);
+      text-align: center;
+    }
+
+    .dark-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+
+    .dark-stat-pill {
+      background: var(--panel-dark-card);
+      border: 1px solid var(--panel-dark-line);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      color: var(--panel-dark-ink);
+    }
+
+    .dark-stat-pill b {
+      color: var(--accent2);
+      margin-right: 4px;
+    }
+
+    .dark-foot {
+      margin: 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--panel-dark-line);
+      font-size: 0.94rem;
+      color: var(--panel-dark-ink);
+    }
+
+    /* 4. Benchmark Table Section */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin: 14px 0 16px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom: 2px solid var(--line-strong);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      vertical-align: top;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table .metric-val {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .data-table .metric-val.teal {
+      color: var(--accent2);
+    }
+
+    .table-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: -8px 0 14px;
+    }
+
+    /* 5. Tinted Band: Thinking Levels & Consumer/Search */
+    .tint-band {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 26px 22px;
+    }
+
+    .tier-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+
+    .tier-step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      position: relative;
+    }
+
+    .tier-step.default-tier {
+      border-color: var(--accent3);
+      background: var(--surface-amber);
+    }
+
+    .tier-step.top-tier {
+      border-color: var(--accent);
+      background: var(--surface-blue);
+    }
+
+    .tier-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tier-badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent3);
+      color: var(--badge-ink);
+      font-weight: 800;
+    }
+
+    .tier-step.top-tier .tier-badge {
+      background: var(--accent);
+    }
+
+    .tier-desc {
+      margin-top: 6px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .split-col {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent3);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+
+    .split-col.blue-bar {
+      border-left-color: var(--accent);
+    }
+
+    .split-col h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+
+    .split-col ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-soft);
+      font-size: 0.92rem;
+    }
+
+    .split-col li {
+      margin-bottom: 6px;
+    }
+
+    /* 6. Safety Section (Left-accented Horizontal Metric Bars) */
+    .safety-section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 26px 22px;
+    }
+
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .safety-tile {
+      background: var(--surface-rose);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent4);
+      border-radius: var(--radius-sm);
+      padding: 14px 15px;
+    }
+
+    .safety-num {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--accent4);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .safety-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .safety-detail {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* 7. Rollout 3-column strip */
+    .rollout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .rollout-col {
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-blue);
+    }
+
+    .rollout-col.teal { background: var(--surface-teal); }
+    .rollout-col.amber { background: var(--surface-amber); }
+
+    .rollout-col h3 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .rollout-col p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    /* 8. Mosaic Takeaways */
+    .takeaways-sec {
+      margin-top: 32px;
+      margin-bottom: 44px;
+    }
+
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .takeaway-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 20px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .takeaway-card.span-7 { grid-column: span 7; background: var(--surface-violet); border-color: var(--line-strong); }
+    .takeaway-card.span-5 { grid-column: span 5; background: var(--surface-teal); border-color: var(--line-strong); }
+    .takeaway-card.span-5b { grid-column: span 5; background: var(--surface-amber); border-color: var(--line-strong); }
+    .takeaway-card.span-7b { grid-column: span 7; background: var(--surface-blue); border-color: var(--line-strong); }
+
+    .takeaway-num {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--accent5);
+      color: var(--badge-ink);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .takeaway-card.span-5 .takeaway-num { background: var(--accent2); }
+    .takeaway-card.span-5b .takeaway-num { background: var(--accent3); }
+    .takeaway-card.span-7b .takeaway-num { background: var(--accent); }
+
+    .takeaway-body h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .takeaway-body p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    /* Divider before Translation */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 48px 0 32px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line-strong);
+    }
+
+    /* Full Translation Section */
+    #translation {
+      max-width: 74ch;
+      margin: 0 auto;
+    }
+
+    #translation > h2 {
+      font-size: 1.7rem;
+      margin: 0 0 22px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--line-strong);
+      color: var(--ink);
+    }
+
+    #translation h3 {
+      font-size: 1.28rem;
+      margin: 34px 0 14px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: var(--ink-soft);
+    }
+
+    #translation .lead-subtitle {
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    #translation .byline-block {
+      margin: 0 0 24px;
+      padding-left: 14px;
+      border-left: 3px solid var(--line-strong);
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    #translation .byline-block p {
+      margin: 0 0 2px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    #translation ul {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+
+    #translation li {
+      margin-bottom: 12px;
+      font-size: 1.01rem;
+      line-height: 1.82;
+      color: var(--ink-soft);
+    }
+
+    #translation li strong {
+      color: var(--ink);
+    }
+
+    #translation code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .demo-block {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border-left: 3px solid var(--accent2);
+      background: var(--surface-alt);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    #translation .demo-block p {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    #translation .demo-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .source-figure {
+      margin: 26px 0;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    .source-figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    .source-figure figcaption {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+      text-align: left;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow-grid { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+      .tier-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-2 { grid-template-columns: 1fr; }
+      .safety-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rollout-grid { grid-template-columns: 1fr; }
+      .takeaway-card.span-7,
+      .takeaway-card.span-5,
+      .takeaway-card.span-5b,
+      .takeaway-card.span-7b { grid-column: span 12; }
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding: 22px 18px; }
+      .dark-panel, .tint-band, .safety-section { padding: 20px 16px; }
+      .kpi-band, .tier-strip, .safety-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<main class="page">
+<!-- 1. Hero -->
+<header class="hero">
+<div class="meta-row">
+<span class="meta-pill accent">Google DeepMind</span>
+<span class="meta-pill">Models</span>
+<span class="meta-pill">2026-11-12（11-16 更新）</span>
+<span>作者：Koray Kavukcuoglu</span>
+</div>
+<h1>发布 Gemini 4 Hydrogen</h1>
+<p class="orig-title">Introducing Gemini 4 Hydrogen</p>
+<div class="one-liner">
+<span class="one-liner-label">一句话总括</span>
+<p>Google DeepMind 用 <span class="hl2">Gemini 4 Hydrogen</span> 打破了“快模型等于低智力”的旧分工：它在默认档位下于综合智力指数反超前沿模型 Argon，以 100 万上下文统一定价普惠全线产品，并借 <span class="hl3">Orchestrator</span> 将前沿推理与高速执行编排为一体。</p>
+</div>
+</header>
+<!-- 2. Horizontal KPI Band -->
+<section aria-label="核心关键指标" class="kpi-band">
+<div class="kpi-item">
+<div class="kpi-num">51 / 54</div>
+<div class="kpi-title">AA Intelligence Index</div>
+<div class="kpi-sub">默认 high 档达 51（超 Argon 的 50），xhigh 档达 54</div>
+</div>
+<div class="kpi-item amber">
+<div class="kpi-num">$1.50 / $7.50</div>
+<div class="kpi-title">百万 Token 统一定价</div>
+<div class="kpi-sub">覆盖完整 100 万输入上下文，最高支持 100 万输出</div>
+</div>
+<div class="kpi-item teal">
+<div class="kpi-num">2.5× / 57%</div>
+<div class="kpi-title">较 3.8 Flash 跨代跃升</div>
+<div class="kpi-sub">默认速度提升 2.5 倍，Terminal-Bench 4.1 由 18.2% 升至 57%</div>
+</div>
+<div class="kpi-item rose">
+<div class="kpi-num">12× / 81%</div>
+<div class="kpi-title">智能体安全护栏</div>
+<div class="kpi-sub">错位与走捷径降为 1/12，智能体越界行为最高减少 81%</div>
+</div>
+</section>
+<!-- 3. Dark Contrast Panel: Multi-model Orchestrator -->
+<section class="summary-sec dark-panel">
+<span class="sec-kicker teal">多模型协作范式</span>
+<h2>多模型接力执行：Carbon 负责深度决策，Hydrogen 负责高速落地</h2>
+<p>真实软件工程既需要前沿模型处理系统架构与棘手 Bug，更需要高速、守纪律的执行引擎来写代码、跑测试和做验证。Google Antigravity 同步推出 <strong>Orchestrator</strong>，在同一会话中自动切换 Carbon 与 Hydrogen，也能在并行多智能体架构下明确分工。</p>
+<div aria-label="多模型编排流程" class="flow-grid">
+<div class="flow-node">
+<div class="flow-tag">前沿规划 / 协调器</div>
+<strong>Gemini 4 Carbon</strong>
+<span>负责深度架构判断、复杂排错，以及多智能体任务总协调</span>
+</div>
+<div aria-hidden="true" class="flow-arrow">→</div>
+<div class="flow-node highlight">
+<div class="flow-tag">动态编排层</div>
+<strong>Antigravity Orchestrator</strong>
+<span>单会话内按步骤自动切换模型，按需分配推理算力</span>
+</div>
+<div aria-hidden="true" class="flow-arrow">→</div>
+<div class="flow-node">
+<div class="flow-tag">高速执行 / 验证器</div>
+<strong>Gemini 4 Hydrogen</strong>
+<span>在隔离工作区并行编码、运行测试并验证改动结果</span>
+</div>
+</div>
+<div class="dark-stats">
+<span class="dark-stat-pill"><b>接近 Carbon</b> Terminal-Bench 4.0 任务成功率</span>
+<span class="dark-stat-pill"><b>-24%</b> 平均配额消耗</span>
+<span class="dark-stat-pill"><b>+19%</b> 平均任务完成速度</span>
+</div>
+<p class="dark-foot"><strong>洞见：</strong>单靠一个最贵的前沿模型从头跑到尾正在过时。把前沿推理留给关键决策，把高频编码与验证交给高效执行模型，已成为兼顾交付质量与 token 成本的新常态。</p>
+</section>
+<!-- 4. Benchmarks & Enterprise Data Table -->
+<section class="summary-sec">
+<span class="sec-kicker blue">基准成绩与实战表现</span>
+<h2>不再只是“快而轻”：开发、推理与多模态知识工作全面跨级</h2>
+<p>除了配合多模型编排，Hydrogen 本身也是从 <span class="hl2">Gemini 3.8 Flash</span> 迁移的跨越式升级。它原生擅长并行批量读取与检索文件，在工具调用失败或搜索返回空结果时也能顺畅调整，并将编造内容减少 <span class="hl">5 倍以上</span>。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>评估维度 / 基准名称</th>
+<th>Gemini 4 Hydrogen 表现</th>
+<th>对比参照与测试范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Artificial Analysis Intelligence Index</td>
+<td class="metric-val">51 分（high） / 54 分（xhigh）</td>
+<td>默认 high 档超越前沿模型 Argon（50 分）</td>
+</tr>
+<tr>
+<td>Terminal-Bench 4.1</td>
+<td class="metric-val">57%</td>
+<td>较 Gemini 3.8 Flash（18.2%）翻了三倍以上</td>
+</tr>
+<tr>
+<td>默认档位执行速度 &amp; 幻觉控制</td>
+<td class="metric-val teal">提速 2.5× / 编造降 &gt;5×</td>
+<td>high 默认设置下对比 Gemini 3.8 Flash</td>
+</tr>
+<tr>
+<td>企业伙伴复杂数据流实测</td>
+<td class="metric-val teal">快 2×–2.8×，省 12%–23% token</td>
+<td>复杂图谱、SQL 与数据密集型工作流，对比 3.8 Flash</td>
+</tr>
+<tr>
+<td>Agent Arena（arena.ai 实时榜单）</td>
+<td class="metric-val">总榜第 5 名</td>
+<td>深度研究、数据分析与大范围代码库导航等多步骤任务</td>
+</tr>
+<tr>
+<td>HLE-Diamond</td>
+<td class="metric-val">58.8%</td>
+<td>同级模型领先（深度领域推理与分析）</td>
+</tr>
+<tr>
+<td>Vals Tax Agent Bench</td>
+<td class="metric-val">52.3%（总榜第 1）</td>
+<td>税务智能体专业领域评测</td>
+</tr>
+<tr>
+<td>Vals Legal Research Bench</td>
+<td class="metric-val">55.8%（并列第 1）</td>
+<td>法律研究智能体评测</td>
+</tr>
+<tr>
+<td>Multimodal Knowledge Agent (MKA)</td>
+<td class="metric-val">53.4%</td>
+<td>超越其他模型；覆盖复杂视觉文件的端到端知识工作</td>
+</tr>
+<tr>
+<td>Agents’ Last Exam v1.1</td>
+<td class="metric-val">71.6%</td>
+<td>超越其他模型；端到端专业工作流评测</td>
+</tr>
+<tr>
+<td>Gemini in Google Sheets canvas</td>
+<td class="metric-val teal">输出提速超 30%</td>
+<td>对比 Sheets canvas 此前模型，快速生成动态财务预测模型</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：表中所有数值与排名均来自原文公布数据；此外原文还指出 Hydrogen 在 SWE-sweep 与 AutomationBench-AA 上领先同级模型。</p>
+<div class="insight-foot">
+<strong>洞见：</strong>当执行级模型同时拿下税务第 1、法律并列第 1 并支持 100 万级多模态输入输出，AI 在企业中的角色已从“聊天副驾驶”转向能直接交付带引用报告、财务模型与完整前端应用的自动化主力。
+      </div>
+</section>
+<!-- 5. Tinted Band: Thinking Levels + Consumer/Search -->
+<section class="summary-sec tint-band">
+<span class="sec-kicker amber">弹性推理与大众体验</span>
+<h2>四档思考深度按需付费，Gemini 应用与 Google Search 同步提质</h2>
+<p>Hydrogen 提供平滑递增的 <span class="hl">4 档思考深度</span>，让团队只为任务真正需要的推理深度付出等待时间与费用；在面向普通用户的日常助手和搜索场景中，它也显著减少了反复沟通的摩擦。</p>
+<div aria-label="四档思考深度" class="tier-strip">
+<div class="tier-step">
+<div class="tier-name"><span>low</span></div>
+<div class="tier-desc">极速响应与最低成本，适合高频轻量任务</div>
+</div>
+<div class="tier-step">
+<div class="tier-name"><span>medium</span></div>
+<div class="tier-desc">速度与质量均衡，覆盖日常多步骤协助</div>
+</div>
+<div class="tier-step default-tier">
+<div class="tier-name"><span>high</span><span class="tier-badge">默认</span></div>
+<div class="tier-desc">AA Index 达 51 分，超越 Argon 且更快</div>
+</div>
+<div class="tier-step top-tier">
+<div class="tier-name"><span>xhigh</span><span class="tier-badge">新增</span></div>
+<div class="tier-desc">最高推理深度，AA Index 进一步升至 54 分</div>
+</div>
+</div>
+<div class="split-2">
+<div class="split-col">
+<h3>Gemini 应用：少来回、更能干</h3>
+<ul>
+<li><strong>一次成稿：</strong>紧贴语气、格式与规则要求，对比产品或梳理长材料时保留关键细节。</li>
+<li><strong>跨应用串联：</strong>自动整合上传文件、Gmail、Google Drive，以及 Airtable、Dropbox 等连接应用，并更准确地调用工具和技能。</li>
+<li><strong>快速做原型：</strong>更少提示即可生成可运行页面，已演示实时闪电 3D 地球与配乐引擎、WebGL2 水与玻璃光学可视化及素材混剪。</li>
+</ul>
+</div>
+<div class="split-col blue-bar">
+<h3>Google Search：更懂人话、更直观</h3>
+<ul>
+<li><strong>理解真实意图：</strong>哪怕问题包含多段追问、拼写错误或极细要求，也能顺着自然思路准确把握。</li>
+<li><strong>可视化结果：</strong>在保持 Search 既有速度的同时，生成更贴合需求、便于扫读的图文排版回答。</li>
+<li><strong>升级查询扇出：</strong>借助更强推理扩展相关网页链接覆盖面，帮助发现以往容易遗漏的优质站点。</li>
+</ul>
+</div>
+</div>
+<div class="insight-foot amber">
+<strong>洞见：</strong>可调节的思考档位把“智力”变成了像带宽一样可精确调配的资源，让消费级搜索和重度企业工作流都能在同一底座上获得最合适的性价比。
+      </div>
+</section>
+<!-- 6. Safety & Alignment -->
+<section class="summary-sec safety-section">
+<span class="sec-kicker rose">安全、对齐与可控性</span>
+<h2>面向高频智能体的安全护栏：大幅压低越界、走捷径与误拒率</h2>
+<p>执行速度越快、接入的工具越多，模型一旦越界或被注入攻击，潜在破坏就越大。Hydrogen 引入最新 Gemini 4 安全栈，将内置训练与产品层实时防护结合，重点攻克了<span class="hl4">智能体对齐</span>与<span class="hl4">日常精准拒答</span>两大痛点。</p>
+<div class="safety-grid">
+<div class="safety-tile">
+<div class="safety-num">-81% / -79%</div>
+<div class="safety-label">越界与服务不足双降</div>
+<div class="safety-detail">较 3.8 Flash，智能体过度越界最高降 81%，服务不足最高降 79%</div>
+</div>
+<div class="safety-tile">
+<div class="safety-num">12× 缩减</div>
+<div class="safety-label">错位行动与走捷径</div>
+<div class="safety-detail">在工具调用与编程安全评估中大幅减少投机取巧行为</div>
+</div>
+<div class="safety-tile">
+<div class="safety-num">94% / 2×</div>
+<div class="safety-label">遇阻诚实与权限边界</div>
+<div class="safety-detail">内部诚实评测达 94%，遇不可能任务时绕过权限的概率最高降半</div>
+</div>
+<div class="safety-tile">
+<div class="safety-num">99.9%</div>
+<div class="safety-label">思维链可读且零篡改</div>
+<div class="safety-detail">超 20 万轮审计中保持 99.9% 可读性，零欺骗性推理改写</div>
+</div>
+<div class="safety-tile">
+<div class="safety-num">&gt;2.3×</div>
+<div class="safety-label">抗间接提示注入韧性</div>
+<div class="safety-detail">Gray Swan IPI 基准韧性提升超 2.3 倍，覆盖工具、电脑操作与编程</div>
+</div>
+<div class="safety-tile">
+<div class="safety-num">&lt;0.4%</div>
+<div class="safety-label">HealthBench Pro 误拒率</div>
+<div class="safety-detail">精准区分真实生物安全风险与正当医学/科研提问</div>
+</div>
+</div>
+<div class="insight-foot rose">
+<strong>洞见：</strong>安全评测的重心已从“会不会说错话”转向“会不会乱动权限、偷懒作弊或藏起真实想法”。高诚实度与可审计的思维链，正成为企业敢把生产环境交给智能体的前提。
+      </div>
+</section>
+<!-- 7. Rollout Availability -->
+<section class="summary-sec">
+<span class="sec-kicker teal">全球上线通道</span>
+<h2>即日起全线开放：开发者、企业与普通用户同步覆盖</h2>
+<div class="rollout-grid">
+<div class="rollout-col">
+<h3>开发者</h3>
+<p>通过 AI Studio 与 Android Studio 中的 Gemini API 构建；在 AI Studio 直接试用；Google AI Pro 与 Ultra 付费订阅用户可在 Google Antigravity 中体验。</p>
+</div>
+<div class="rollout-col teal">
+<h3>企业用户</h3>
+<p>通过 Gemini for business 的 API 或模型下拉菜单部署，并同步接入 Google Antigravity 及符合订阅资格的 Gemini in Google Sheets。</p>
+</div>
+<div class="rollout-col amber">
+<h3>所有用户</h3>
+<p>可在 Gemini 应用的模型下拉菜单及全球 Google Search 中直接使用；Gemini in Google Sheets 率先向 Google AI Pro 与 Ultra 订阅用户开放。</p>
+</div>
+</div>
+</section>
+<!-- 8. Mosaic Takeaways -->
+<section class="takeaways-sec">
+<span class="sec-kicker violet">全文综合</span>
+<h2>最值得带走的 4 条洞见</h2>
+<div class="mosaic-grid">
+<div class="takeaway-card span-7">
+<span class="takeaway-num">1</span>
+<div class="takeaway-body">
+<h3>“轻量档位”的智力天花板已被大幅拉高</h3>
+<p>Hydrogen 在默认高思考档位下于 AA Intelligence Index 反超前沿模型 Argon，并在税务与法律智能体评测登顶。过去必须调用昂贵旗舰模型才能胜任的专业分析与代码库修复，如今正迅速下沉至日常执行模型。</p>
+</div>
+</div>
+<div class="takeaway-card span-5">
+<span class="takeaway-num">2</span>
+<div class="takeaway-body">
+<h3>多模型编排成为性价比最优解</h3>
+<p>Orchestrator 实测证明，用 Carbon 统领复杂判断、用 Hydrogen 并行执行与验证，只需省下 24% 配额并提速 19%，就能维持接近旗舰单跑的成功率。</p>
+</div>
+</div>
+<div class="takeaway-card span-5b">
+<span class="takeaway-num">3</span>
+<div class="takeaway-body">
+<h3>长上下文统一定价消除成本焦虑</h3>
+<p>整段 100 万 token 窗口不设阶梯加价，加上 4 档可调思考深度，让团队处理整库代码、长视频与密集文档时更容易精准核算预算。</p>
+</div>
+</div>
+<div class="takeaway-card span-7b">
+<span class="takeaway-num">4</span>
+<div class="takeaway-body">
+<h3>智能体落地拼的不只是分数，更是“老实与透明”</h3>
+<p>压低 81% 越界行为、将走捷径减少 12 倍，并在超 20 万轮审计中维持 99.9% 思维链可读性，说明模型厂商正在为高频自主执行补齐最关键的信任底座。</p>
+</div>
+</div>
+</div>
+</section>
+<div class="section-divider">以下为原文完整中文译文</div>
+<!-- Full Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<p class="lead-subtitle">Hydrogen 让前沿智能触手可及。</p>
+<div class="byline-block">
+<p><strong>Koray Kavukcuoglu</strong></p>
+<p>Google DeepMind 高级副总裁、Google 首席 AI 架构师</p>
+<p>最后更新于 2026 年 11 月 16 日</p>
+</div>
+<p>今天，我们正式发布 Gemini 4 Hydrogen。它把前沿级别的智能带给每一个人，同时兼顾速度与效率，满足日常编程与智能体（agentic）工作流的需求。</p>
+<p>我们的前沿模型 Gemini 4 Carbon 与 Gemini 4 Argon 擅长针对最棘手的难题开展深度、长跨度推理；Hydrogen 则专为各类智能体工作流中的高速执行而打造。借助 Hydrogen，我们也正将 Gemini 4 推向所有人——覆盖 Google AI Studio 各层级、Gemini API、Gemini for business、Gemini 应用、Google Search，以及 Google Antigravity 中的 Google AI Pro 和 Ultra 付费订阅用户。</p>
+<p>在 Artificial Analysis Intelligence Index 上，Hydrogen 在默认 <code>high</code> 思考档位下取得 51 分，超过了 Argon 的 50 分；在最高 <code>xhigh</code> 思考设置下更是达到 54 分。与此同时，它完成任务的速度往往快于同级模型。Gemini 4 Hydrogen 在整个 100 万 token 上下文窗口内实行统一定价：输入每百万 token 1.50 美元，输出每百万 token 7.50 美元。</p>
+<h3>释放多模型工作流的效率潜力</h3>
+<p>在真实软件开发场景中，团队在做系统架构设计或排查隐蔽 Bug 时，往往依赖 Carbon 和 Argon 这样的前沿模型来提供深度架构判断。但在编写代码、运行测试和验证改动时，团队同样需要一个反应迅速、纪律严明的执行模型。Hydrogen 既能独当一面、胜任日常工作，也能与 Carbon 和 Argon 搭档，在多模型工作流中充当高效执行引擎。</p>
+<p>为了让这种多模型协作自动化，我们在 Google Antigravity 中推出了 Orchestrator。Orchestrator 不再从头到尾只用同一个模型，而是在同一会话内动态切换 Carbon 和 Hydrogen 等模型。在 Terminal-Bench 4.0 上，Orchestrator 取得了接近 Carbon 的任务成功率，同时平均减少 24% 的配额消耗，并将完成速度提升 19%。对于需要并行智能体的工作流，Carbon 可以担任协调器（coordinator），Hydrogen 则驱动工作智能体（worker）和验证智能体（verifier），在隔离的工作区中同步构建并测试改动。这能帮助团队更快交付复杂项目，而不必推高 token 成本。</p>
+<h3>规模化赋能开发者与企业工作流</h3>
+<figure class="source-figure" data-source-image="0"><img alt="Benchmark chart comparing Gemini 4 Hydrogen to other models" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini-4-hydrogen_benchmarks_table.gif"/></figure>
+<p>除了多模型工作流，对于从 Gemini 3.8 Flash 迁移过来的团队而言，Hydrogen 也是一次重大的独立升级。它在速度与智能两方面都实现了大幅跨越：在默认的 <code>high</code> 设置下，任务完成速度提升至 2.5 倍；Terminal-Bench 4.1 得分增长超过三倍（57% 对比 18.2%）；编造内容减少 5 倍以上；而且在工具调用失败或搜索返回空结果时也能顺畅调整。在核心开发者与企业工作流中，它的表现也追平或超越了同级竞品模型：</p>
+<ul>
+<li><strong>代码库迭代开发与调试：</strong>Hydrogen 能以聚焦且精准的“外科手术式”修改处理问题修复、调试、快速迭代和代码库问答，交付更干净、可直接上线生产的代码，而不会随意改写无关文件。在需要发现并修复 Bug 且不破坏现有代码的 SWE-sweep 评测中，它优于同级别模型。为了高效探索大型代码库，该模型原生擅长将文件读取与搜索调用并行批量执行，而不是逐个查看文件。在涵盖复杂图谱、SQL 与数据密集型企业工作流的早期测试中，我们的合作伙伴发现，与 3.8 Flash 相比，Hydrogen 的运行速度快了 2 倍至 2.8 倍，同时 token 用量减少了 12% 至 23%。</li>
+<li><strong>开放式智能体执行：</strong>在深度研究、数据分析和大范围代码库导航等多步骤任务中，Hydrogen 在 arena.ai 的实时榜单 Agent Arena 上位列第 5。在深度领域推理与分析方面，它在 HLE-Diamond 上领先同级模型（58.8%），在 Vals Tax Agent Bench 上排名总榜第 1（52.3%），在 Vals Legal Research Bench 上并列第 1（55.8%），并在 AutomationBench-AA 上领先同级模型。</li>
+<li><strong>多模态知识工作：</strong>Hydrogen 将原生 100 万 token 输入与最高 100 万 token 输出相结合，能够把信息密集的 PDF、电子表格、图表、音频和录制视频综合整理为精致、附带引用的报告及结构化交付物。在面向复杂视觉文件端到端智能体知识工作的新基准 Multimodal Knowledge Agent (MKA) 上，它以 53.4% 的成绩超越其他模型；在面向端到端专业工作流的 Agents’ Last Exam v1.1 上，它同样以 71.6% 领先其他模型。</li>
+<li><strong>Web 开发：</strong>在实时 UI 原型设计、设计稿转代码迭代和交互式应用构建等看重开发速度的任务中，Hydrogen 能用更少的提示词生成更实用、功能更完整的页面布局。</li>
+</ul>
+<div class="demo-block">
+<p>利用 Hydrogen 的即时 3D 编程能力，Geminisland 让任何人只需一句提示，就能在一座共享体素岛屿上实时添加自定义建筑，并支持玩家以第一人称在地图上漫步探索。体验在线应用。</p>
+<p>配合我们在 Google Antigravity 中全新推出的 Gemini 前端设计技能（Gemini front end design skill），Hydrogen 一次性就构建出了一座完整的电商展示站，内置 WebGL2 地形着色器、固定四阶段滚动叙事（scrollytelling）、热力对比滑块、3D 线框规格卡片，以及实时表面材质配置器。体验在线应用与 Gemini 前端设计技能。</p>
+<p>在 Google Antigravity 中，Hydrogen 把 Google Sheets 变成了一块动态像素画布：它缩小了数千个单元格，并结合 Python、原生 <code>=LET(...)</code> 公式与条件格式，直接在实时电子表格中绘制并播放全动态画面。</p>
+<p>从一段 YouTube 主题演讲视频和一份设计模板出发，Hydrogen 在 Google Antigravity 中直接于 Google Slides 内生成了多页演示文稿，随后运行自主审查与修复循环，自动揪出文字重叠问题并清理每一页的版式。</p>
+<p>借助 Gemini in Google Sheets，Hydrogen 可以帮助团队快速将财务数据转化为交互式模型，根据不同预测情景动态调整结果，在 Sheets 画布中的输出速度比此前的模型快 30% 以上。</p>
+</div>
+<h3>四档思考深度：速度与智能灵活适配</h3>
+<figure class="source-figure" data-source-image="1"><img alt="a chart showing Artificial analysis intelligence index" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini-4-hydrogen_aa-index_score-time_graph.gif"/></figure>
+<p>我们打造 Gemini 4 Hydrogen 的出发点是真实场景下的实用性。Hydrogen 提供四档思考深度——<code>low</code>、<code>medium</code>、<code>high</code>（默认）以及全新的 <code>xhigh</code>——在质量、延迟与成本之间提供宽广选择，并呈平滑、可预测的梯度递进，让你只需为任务实际所需的推理深度付出等待与费用。在各个思考档位下，Hydrogen 均追平或超越部分同级竞品模型，同时往往完成得更快、消耗的输出 token 更少。</p>
+<figure class="source-figure" data-source-image="2"><img alt="a chart showing AutomationBench-AA" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini-4-hydrogen_automation-bench_graph.gif"/></figure>
+<figure class="source-figure" data-source-image="3"><img alt="A chart showing AA Index 5.01" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini-4-hydrogen_aa-index_graph.gif"/></figure>
+<figure class="source-figure" data-source-image="4"><img alt="A chart showing Terminal-Bench 4.0" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini-4-hydrogen_t-bench_graph.gif"/></figure>
+<figure class="source-figure" data-source-image="5"><img alt="a chart showing HLE-Diamond" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_images/gemini-4-hydrogen_hle_graph.gif"/></figure>
+<h3>在 Gemini 应用与 Google Search 中提供快捷的日常协助</h3>
+<p>对普通消费者而言，Gemini 4 Hydrogen 让办事变得更轻松。在多轮对话中，它能始终紧扣主题，并更严格地遵循你的指令。</p>
+<p>在 Gemini 应用里，Hydrogen 让你的日常助手更加得力——它更善于理解你的指引、调用正确的工具，用更少的来回沟通为你交出可靠的结果。</p>
+<ul>
+<li><strong>开箱即用的写作、研究与日常办公：</strong>Hydrogen 紧贴你的语气、格式和具体要求，因此邮件草稿、学习指南、改写稿和文档在第一版就能直接派上用场。当你对比商品或整理密集资料时，它会汇总出清晰的表格和可视化拆解，不遗漏关键细节。</li>
+<li><strong>串联上下文，搞定更多待办：</strong>Hydrogen 会将你的目标逐步拆解，从你的上传文件、Gmail 和 Google Drive 等 Google 应用，以及 Airtable 和 Dropbox 等已连接应用（Connected Apps）中提取相关上下文。当你在 Gemini 中启动一项任务时，它也会更频繁地自动调用合适的工具和技能，帮你省时省力地清掉待办清单。</li>
+<li><strong>日常原型搭建与快速迭代：</strong>在探索和验证想法时，Hydrogen 只需更少提示就能生成整洁、可运行的页面布局，让你迅速搭建并打磨交互式项目——例如将全球实时闪电数据整合为一个交互式 3D 地球仪。</li>
+</ul>
+<div class="demo-block">
+<p>为了快速将创意变为可用原型，Hydrogen 构建了一个由实时闪电数据驱动的交互式 3D 地球仪与 Web Audio 音乐引擎，把全球每一次雷击映射为视觉涟漪与现场环境音乐。</p>
+<p>当接到创建 WebGL2 水与玻璃可视化工具的任务时，Hydrogen 纯粹依靠数学公式与 SDF 纹理完成了构建，实时模拟了光线的折射、反射、色散与吸收效果。</p>
+<p>借助自定义视频剪辑技能并遵循创意简报，Gemini 4 Hydrogen 围绕元素“氢（Hydrogen）”制作了一支档案风精彩集锦短片，自主搜集公有领域素材，将其剪辑为一段流畅连贯的成片并配上清晰旁白。</p>
+</div>
+<p>Hydrogen 也正在大幅升级 Google Search，为全球所有用户带来更有帮助、更直观的搜索回答。</p>
+<ul>
+<li><strong>更懂你的真实意图：</strong>有了 Hydrogen，你可以按自己自然的思维方式发问——哪怕问题分成好几段、带着难懂的拼写错误，或是要求极其具体——Search 也能智能领会你想找的内容。</li>
+<li><strong>更直观的可视化回答：</strong>你会获得高度自适应、可视化且便于扫读的回答，精准贴合你的需求，同时保持你所期待的 Search 响应速度。</li>
+<li><strong>覆盖更广的相关链接：</strong>依托 Hydrogen 的先进推理能力，我们还升级了 Search 中的查询扇出（query fan-out）技术，为你连接比以往更广泛的实用链接，帮你发现过去可能错过的网站。</li>
+</ul>
+<figure class="source-figure" data-source-image="6"><img alt="A smartphone screen with a side by side comparison of Gemini 3.5 Flash and Gemini 4 Hydrogen in a search for fixing an apartment" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Gemini4Hydrogen-01-Studio_Apt-fu.width-1200.format-webp.webp"/></figure>
+<figure class="source-figure" data-source-image="7"><img alt="A smartphone screen with a side by side comparison of Gemini 3.5 Flash and Gemini 4 Hydrogen in a search of neighborhoods in Boston" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Gemini4Hydrogen-03-Boston-full.width-1200.format-webp.webp"/></figure>
+<figure class="source-figure" data-source-image="8"><img alt="A smartphone screen with a side by side comparison of Gemini 3.5 Flash and Gemini 4 Hydrogen in a search for sneakers" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Gemini4Hydrogen-02-Sneakers-full.width-1200.format-webp.webp"/></figure>
+<h3>面向规模化落地的安全与可靠设计</h3>
+<p>Gemini 4 Hydrogen 将我们最新的 Gemini 4 安全与防护技术栈改进带给了迄今最广泛的受众。它结合模型内置训练与产品层实时防护机制，帮助缓解目标错位（misalignment）和滥用风险。除了基础防护之外，我们还重点聚焦于这款面向日常工作的高速模型最关键的两大领域：</p>
+<ul>
+<li><strong>安全、对齐且可靠的智能体工作流：</strong>尽管 3.8 Flash 已具备强劲的对齐水平与安全防护，Hydrogen 仍迈出了一大步。它将智能体任务中的越界行为（overreach）最高减少 81%，服务不足（under-service）最高减少 79%，并在工具调用与编程评测中将错位行动与任务走捷径（task shortcutting）行为削减了 12 倍。面对无法完成或受阻的任务时，它绕过权限边界的概率最高降低了一半，并在我们的内部智能体诚实度评估中取得 94% 的诚实率。秉承我们对推理透明度的承诺，Hydrogen 在超过 200,000 轮审计对话中保持了 99.9% 的思维链（chain-of-thought）可读性，且出现零次欺骗性推理改写。面对间接提示注入攻击，Hydrogen 在 Gray Swan IPI 基准上的抵御能力提升了 2.3 倍以上，同时显著增强了工具使用、计算机操作与编程智能体的稳健性。</li>
+<li><strong>实用且可靠的日常交互：</strong>在各项产品界面中，我们对 Hydrogen 进行了专门调优，让日常对话更加可靠与安全。升级后的防护机制也能更精准地区分真实的生物安全风险与正当的医学或科研问题——将 HealthBench Pro 上的误拒率控制在 0.4% 以下。</li>
+</ul>
+<p>更多详情请参阅 Gemini 4 Hydrogen 模型卡（model card）与安全与保障报告（Safety and Security Report）。</p>
+<h3>Gemini 4 Hydrogen 今日面向所有人开放</h3>
+<p>从今天起，Hydrogen 将在全球范围内陆续登陆我们的开发者、企业与消费者产品界面：</p>
+<ul>
+<li><strong>开发者：</strong>可在 AI Studio 和 Android Studio 中通过 Gemini API 进行开发，也可直接在 AI Studio 中体验；如果你是 Google AI Pro 或 Ultra 付费订阅用户，还可以在 Google Antigravity 中试用。</li>
+<li><strong>企业用户：</strong>可通过 API 或模型下拉菜单在 Gemini for business 中部署，同时登陆 Google Antigravity，以及符合订阅资格的商业版 Gemini in Google Sheets。</li>
+<li><strong>所有用户：</strong>可直接在 Gemini 应用的模型下拉菜单<sup>1</sup>以及全球 Google Search 中开始使用；Gemini in Google Sheets 则率先面向 Google AI Pro 和 Ultra 订阅用户开放。</li>
+</ul>
+</section>
+</main>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -29,7 +29,10 @@ from discover_articles import (  # noqa: E402
     SOURCES,
     default_state_path,
     discover,
+    has_exact_day,
     normalize_url,
+    parse_date,
+    parse_since,
     read_existing_urls,
 )
 from extract_article import extract  # noqa: E402
@@ -46,8 +49,12 @@ def process(meta, site, state, force) -> bool:
     return generate.write_digest(site, summary_slug(meta["url"]), result["html"], force)
 
 
-def process_batch(work, args, state, site, force_digest=False) -> int:
-    """Extract serially, queue each extracted article for generation immediately."""
+def process_batch(work, args, state, site, force_digest=False, min_date=None) -> tuple[int, int]:
+    """Extract serially, queue each extracted article for generation immediately.
+
+    Returns (done_count, filtered_count) where filtered_count counts items skipped
+    because their exact extracted publication date precedes min_date.
+    """
     total = len(work)
     jobs = max(1, args.jobs)
 
@@ -101,6 +108,7 @@ def process_batch(work, args, state, site, force_digest=False) -> int:
     )
     done = 0
     submitted = 0
+    filtered = 0
 
     from concurrent.futures import ThreadPoolExecutor
 
@@ -121,9 +129,20 @@ def process_batch(work, args, state, site, force_digest=False) -> int:
                     and not any("\u4e00" <= ch <= "\u9fff" for ch in extracted["title"])
                 ):
                     resolved_title = extracted["title"]
+                resolved_date = art.get("date") or extracted.get("date") or ""
+                if extracted.get("date") and has_exact_day(extracted["date"]) and not has_exact_day(resolved_date):
+                    resolved_date = extracted["date"]
+                if min_date is not None and has_exact_day(resolved_date):
+                    parsed_resolved = parse_date(resolved_date)
+                    if parsed_resolved is not None and parsed_resolved < min_date:
+                        filtered += 1
+                        print(f"  skipped {idx}/{total} (before {min_date.isoformat()}): {title} [{resolved_date}]", flush=True)
+                        futures = _drain_completed(futures)
+                        continue
                 meta = {
                     **art,
                     "title": resolved_title,
+                    "date": resolved_date,
                     "article_text": extracted["article_text"],
                     "article_images": extracted.get("article_images", []),
                     "source_hash": extracted["source_hash"],
@@ -139,8 +158,8 @@ def process_batch(work, args, state, site, force_digest=False) -> int:
             futures = _drain_completed(futures, wait_for_next=True)
 
     render(site, state)
-    print(f"Done. {done}/{total} generated (jobs={jobs}). Open site/index.html.")
-    return done
+    print(f"Done. {done}/{total - filtered} generated (jobs={jobs}). Open site/index.html.")
+    return done, filtered
 
 
 def missing_digest_records(records, site, source_ids=None):
@@ -156,6 +175,7 @@ def missing_digest_records(records, site, source_ids=None):
 def main() -> int:
     parser = argparse.ArgumentParser(description="Discover -> generate (summary + digest/translation) -> render the site.")
     parser.add_argument("--sources", default=None, help="逗号分隔的来源 id，默认全部。")
+    parser.add_argument("--since", type=parse_since, default=DEFAULT_SINCE, help="最早文章日期，YYYY-MM-DD（默认 2026-01-01）。")
     parser.add_argument("--discover-only", action="store_true", help="只做发现（步骤一），列出发现到的文章，不生成、不渲染。")
     parser.add_argument("--url", default=None, help="只对这一篇文章生成摘要、总结和译文（步骤二，单篇测试，覆盖已有页面）。")
     parser.add_argument("--missing-digests", action="store_true", help="只为 articles.json 中缺独立总结页的文章补生成（默认刷新已自动执行）。")
@@ -170,7 +190,7 @@ def main() -> int:
     sources = [s.strip() for s in args.sources.split(",") if s.strip()] if args.sources else list(SOURCES)
 
     if args.discover_only:
-        articles, source_errors = discover(sources, DEFAULT_SINCE, state)
+        articles, source_errors = discover(sources, args.since, state)
         existing = read_existing_urls(state)
         for err in source_errors:
             print(f"  source error: {err}")
@@ -215,7 +235,7 @@ def main() -> int:
             render(site, state)
             print("All articles already have a digest page.")
             return 0
-        done = process_batch(work, args, state, site, force_digest=True)
+        done, _ = process_batch(work, args, state, site, force_digest=True)
         return 0 if done == len(work) else 1
 
     if args.regenerate_all:
@@ -230,11 +250,11 @@ def main() -> int:
             render(site, state)
             print("No articles to regenerate.")
             return 0
-        done = process_batch(work, args, state, site, force_digest=True)
+        done, _ = process_batch(work, args, state, site, force_digest=True)
         return 0 if done == len(work) else 1
 
     print("Discovering new AI research articles...")
-    articles, source_errors = discover(sources, DEFAULT_SINCE, state)
+    articles, source_errors = discover(sources, args.since, state)
     for err in source_errors:
         print(f"  source error: {err}")
     records = load_articles(state)
@@ -254,13 +274,17 @@ def main() -> int:
         return 1 if source_errors else 0
 
     done = 0
+    filtered = 0
     if missing_digests:
-        done += process_batch(missing_digests, args, state, site, force_digest=True)
+        missing_done, _ = process_batch(missing_digests, args, state, site, force_digest=True)
+        done += missing_done
 
     if new_articles:
-        done += process_batch(new_articles, args, state, site, force_digest=False)
+        new_done, new_filtered = process_batch(new_articles, args, state, site, force_digest=False, min_date=args.since)
+        done += new_done
+        filtered += new_filtered
 
-    expected = len(missing_digests) + len(new_articles)
+    expected = len(missing_digests) + len(new_articles) - filtered
     if done != expected:
         print(f"Refresh incomplete: {done}/{expected} article(s) generated.", file=sys.stderr)
         return 1

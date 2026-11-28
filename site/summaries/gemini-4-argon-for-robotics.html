@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>面向机器人领域的 Gemini 4 Argon — 总结与译文</title>
+<style>
+    :root,
+    :root[data-theme="light"] {
+      --bg: #f6f7fb;
+      --bg-subtle: #edf0f7;
+      --card: #ffffff;
+      --ink: #141926;
+      --muted: #525d73;
+      --line: #d9e0ee;
+      --accent: #1d4ed8;
+      --accent2: #0f766e;
+      --accent3: #b45309;
+      --accent4: #6d28d9;
+      --accent5: #be123c;
+      --hl: #fef08a;
+      --hl-ink: #422006;
+      --hl2: #ccfbf1;
+      --hl2-ink: #115e59;
+      --hl3: #ede9fe;
+      --hl3-ink: #4c1d95;
+      --tint-blue: #eff6ff;
+      --tint-teal: #f0fdfa;
+      --tint-amber: #fffbeb;
+      --tint-violet: #f5f3ff;
+      --tint-rose: #fff1f2;
+      --band-bg: #151c2e;
+      --band-card: #1f2940;
+      --band-ink: #f4f7fc;
+      --band-muted: #b6c2da;
+      --band-line: #32415f;
+      --table-head: #eef2fa;
+      --table-stripe: #f9fafd;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --code-bg: #eef2f9;
+      --code-ink: #1e293b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c101a;
+        --bg-subtle: #121826;
+        --card: #151c2c;
+        --ink: #e8eef9;
+        --muted: #9aa7c0;
+        --line: #27324a;
+        --accent: #60a5fa;
+        --accent2: #2dd4bf;
+        --accent3: #fbbf24;
+        --accent4: #c084fc;
+        --accent5: #fb7185;
+        --hl: #3b2f0b;
+        --hl-ink: #fde68a;
+        --hl2: #0f2f2e;
+        --hl2-ink: #99f6e4;
+        --hl3: #2a1b45;
+        --hl3-ink: #ddd6fe;
+        --tint-blue: #111d33;
+        --tint-teal: #0e2426;
+        --tint-amber: #241b0c;
+        --tint-violet: #1d1530;
+        --tint-rose: #29131d;
+        --band-bg: #0f1626;
+        --band-card: #182238;
+        --band-ink: #f1f5fe;
+        --band-muted: #a8b5cf;
+        --band-line: #2c3a58;
+        --table-head: #192236;
+        --table-stripe: #121928;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        --code-bg: #1c2538;
+        --code-ink: #dbeafe;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c101a;
+      --bg-subtle: #121826;
+      --card: #151c2c;
+      --ink: #e8eef9;
+      --muted: #9aa7c0;
+      --line: #27324a;
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fbbf24;
+      --accent4: #c084fc;
+      --accent5: #fb7185;
+      --hl: #3b2f0b;
+      --hl-ink: #fde68a;
+      --hl2: #0f2f2e;
+      --hl2-ink: #99f6e4;
+      --hl3: #2a1b45;
+      --hl3-ink: #ddd6fe;
+      --tint-blue: #111d33;
+      --tint-teal: #0e2426;
+      --tint-amber: #241b0c;
+      --tint-violet: #1d1530;
+      --tint-rose: #29131d;
+      --band-bg: #0f1626;
+      --band-card: #182238;
+      --band-ink: #f1f5fe;
+      --band-muted: #a8b5cf;
+      --band-line: #2c3a58;
+      --table-head: #192236;
+      --table-stripe: #121928;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --code-bg: #1c2538;
+      --code-ink: #dbeafe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 0.12em 0.42em;
+      border-radius: 5px;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 0.08em 0.38em;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 0.08em 0.38em;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hl3 {
+      background: var(--hl3);
+      color: var(--hl3-ink);
+      padding: 0.08em 0.38em;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .em-num {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .em-gain {
+      color: var(--accent2);
+      font-weight: 700;
+    }
+
+    .em-warn {
+      color: var(--accent5);
+      font-weight: 700;
+    }
+
+    /* 1. Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--tint-blue) 0%, var(--card) 55%, var(--tint-violet) 100%);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 18px;
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--accent);
+    }
+
+    .pill-cat {
+      color: var(--accent4);
+      border-color: var(--accent4);
+      background: var(--tint-violet);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .orig-title {
+      margin: 8px 0 22px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .thesis-box {
+      background: var(--card);
+      border-left: 4px solid var(--accent2);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .thesis-label {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent2);
+      margin-bottom: 4px;
+    }
+
+    .thesis-box p {
+      margin: 0;
+      font-size: 1.04rem;
+      line-height: 1.65;
+    }
+
+    /* 2. Key Metrics Strip */
+    .metrics-band {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .metric-tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    .metric-tile.m-gain::before { background: var(--accent2); }
+    .metric-tile.m-speed::before { background: var(--accent3); }
+    .metric-tile.m-scale::before { background: var(--accent4); }
+
+    .metric-val {
+      font-size: 1.72rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-tile.m-gain .metric-val { color: var(--accent2); }
+    .metric-tile.m-speed .metric-val { color: var(--accent3); }
+    .metric-tile.m-scale .metric-val { color: var(--accent4); }
+
+    .metric-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .metric-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Section Headings */
+    .sec-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      margin: 0 0 12px;
+      font-size: 1.42rem;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    .sec-lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+
+    /* 3. Matrix Table Section */
+    .matrix-section {
+      margin-bottom: 36px;
+      padding: 26px 26px 22px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 680px;
+    }
+
+    table.data-table th {
+      text-align: left;
+      background: var(--table-head);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--line);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .domain-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag-ctrl { background: var(--tint-blue); color: var(--accent); border: 1px solid var(--accent); }
+    .tag-sim { background: var(--tint-teal); color: var(--accent2); border: 1px solid var(--accent2); }
+    .tag-phy { background: var(--tint-amber); color: var(--accent3); border: 1px solid var(--accent3); }
+    .tag-res { background: var(--tint-violet); color: var(--accent4); border: 1px solid var(--accent4); }
+
+    .table-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .insight-line {
+      margin: 0;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.93rem;
+    }
+
+    /* 4. Split Two-Column Section */
+    .split-section {
+      margin-bottom: 36px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .split-pane {
+      border-radius: 14px;
+      padding: 22px 24px;
+      border: 1px solid var(--line);
+    }
+
+    .pane-blue {
+      background: var(--tint-blue);
+      border-left: 5px solid var(--accent);
+    }
+
+    .pane-teal {
+      background: var(--tint-teal);
+      border-left: 5px solid var(--accent2);
+    }
+
+    .split-pane h3 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: var(--ink);
+    }
+
+    .split-list {
+      margin: 0 0 14px;
+      padding-left: 18px;
+    }
+
+    .split-list li {
+      margin-bottom: 9px;
+      font-size: 0.94rem;
+    }
+
+    .pane-takeaway {
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.9rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* 5. Pipeline & Understanding Section */
+    .pipeline-section {
+      margin-bottom: 36px;
+      padding: 28px 26px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 15px 14px;
+      position: relative;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent4);
+      color: var(--card);
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .flow-step h4 {
+      margin: 0 0 5px;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .flow-step p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .detail-strips {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .detail-strip {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent3);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .detail-strip.d-rose { border-top-color: var(--accent5); }
+    .detail-strip.d-violet { border-top-color: var(--accent4); }
+
+    .detail-strip h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .detail-strip p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* 6. Dark Contrast Band: Access & Ecosystem */
+    .dark-band {
+      background: var(--band-bg);
+      color: var(--band-ink);
+      border: 1px solid var(--band-line);
+      border-radius: 18px;
+      padding: 28px 28px 24px;
+      margin-bottom: 36px;
+    }
+
+    .dark-band .sec-kicker {
+      color: var(--accent2);
+    }
+
+    .dark-band .sec-title {
+      color: var(--band-ink);
+    }
+
+    .dark-band .sec-lead {
+      color: var(--band-muted);
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 16px;
+    }
+
+    .platform-item {
+      background: var(--band-card);
+      border: 1px solid var(--band-line);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .platform-item h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--band-ink);
+    }
+
+    .platform-item p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--band-muted);
+      line-height: 1.55;
+    }
+
+    .dark-band code {
+      background: var(--band-bg);
+      color: var(--accent2);
+      border: 1px solid var(--band-line);
+    }
+
+    .dark-footnote {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--band-muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--band-line);
+    }
+
+    /* 7. Mosaic Takeaways */
+    .takeaways-section {
+      margin-bottom: 48px;
+    }
+
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .mosaic-card {
+      border-radius: 14px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mosaic-card.mc-1 { border-left: 5px solid var(--accent); background: var(--tint-blue); }
+    .mosaic-card.mc-2 { border-left: 5px solid var(--accent2); background: var(--tint-teal); }
+    .mosaic-card.mc-3 { border-left: 5px solid var(--accent3); background: var(--tint-amber); }
+    .mosaic-card.mc-4 { border-left: 5px solid var(--accent4); background: var(--tint-violet); }
+
+    .mosaic-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .mc-1 .mosaic-tag { color: var(--accent); }
+    .mc-2 .mosaic-tag { color: var(--accent2); }
+    .mc-3 .mosaic-tag { color: var(--accent3); }
+    .mc-4 .mosaic-tag { color: var(--accent4); }
+
+    .mosaic-card h3 {
+      margin: 0;
+      font-size: 1.04rem;
+      color: var(--ink);
+    }
+
+    .mosaic-card p {
+      margin: 0;
+      font-size: 0.91rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* 8. Full Translation Section */
+    #translation {
+      max-width: 780px;
+      margin: 0 auto;
+      padding-top: 40px;
+      border-top: 2px solid var(--line);
+    }
+
+    #translation > h2 {
+      margin: 0 0 22px;
+      font-size: 1.68rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .share-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 22px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .share-strip span {
+      padding: 2px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-subtle);
+    }
+
+    #translation h3 {
+      margin: 34px 0 12px;
+      font-size: 1.32rem;
+      color: var(--ink);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    #translation h4 {
+      margin: 24px 0 8px;
+      font-size: 1.08rem;
+      color: var(--accent);
+    }
+
+    #translation p {
+      margin: 0 0 15px;
+      font-size: 1rem;
+      line-height: 1.82;
+      color: var(--ink);
+    }
+
+    #translation ul {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+
+    #translation li {
+      margin-bottom: 9px;
+      line-height: 1.75;
+    }
+
+    .prompt-marker {
+      display: inline-block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px 10px;
+      margin: 2px 0 14px;
+    }
+
+    .source-figure {
+      margin: 26px 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    .source-figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .source-figure figcaption {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+      text-align: left;
+      padding: 0 4px;
+    }
+
+    .footer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 32px 0 24px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .footer-tags span {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .related-item {
+      margin: 0 0 24px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        padding: 24px 20px;
+      }
+      .metrics-band,
+      .flow-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-grid,
+      .detail-strips,
+      .platform-grid,
+      .mosaic-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .metrics-band,
+      .flow-steps {
+        grid-template-columns: 1fr;
+      }
+      .matrix-section,
+      .pipeline-section,
+      .dark-band {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://developers.googleblog.com/gemini-4-argon-for-robotics" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<main class="page">
+<!-- 1. Hero -->
+<header class="hero">
+<div class="meta-row">
+<span class="pill">Google DeepMind</span>
+<span class="pill pill-cat">Models</span>
+<span>Oct 2026</span>
+<a href="https://developers.googleblog.com/gemini-4-argon-for-robotics" rel="noopener noreferrer" target="_blank">查看原文链接 ↗</a>
+</div>
+<h1>面向机器人领域的 Gemini 4 Argon</h1>
+<p class="orig-title">Gemini 4 Argon for Robotics</p>
+<div class="thesis-box">
+<span class="thesis-label">一句话总括</span>
+<p>Google DeepMind 展示通用物理推理模型 <strong>Gemini 4 Argon</strong> 如何用一套原生推理能力，把三维空间理解、物理仿真建模、视频精细标注与真机闭环控制串成完整研发链路，并实证了<span class="hl2">仿真合成数据可直接大幅拉升真实机器人 VLA 策略表现</span>。</p>
+</div>
+</header>
+<!-- 2. Horizontal Metrics Strip -->
+<section aria-label="核心实测数据" class="metrics-band">
+<div class="metric-tile">
+<div class="metric-val">87%</div>
+<div class="metric-label">ERQA 纯推理基准得分</div>
+<div class="metric-sub">测试三维物理与空间解题能力，超越其他所有前沿模型。</div>
+</div>
+<div class="metric-tile m-gain">
+<div class="metric-val">56% → 75%</div>
+<div class="metric-label">真实机器人 VLA 成功率</div>
+<div class="metric-sub">单张照片构建仿真孪生并增强数据后，真机成功率跃升 19 个百分点。</div>
+</div>
+<div class="metric-tile m-speed">
+<div class="metric-val">35s → 24s</div>
+<div class="metric-label">真机任务完成耗时</div>
+<div class="metric-sub">仿真闭环增强策略不仅更稳，执行时间也缩短 11 秒。</div>
+</div>
+<div class="metric-tile m-scale">
+<div class="metric-val">4,500+</div>
+<div class="metric-label">自主采集域随机化回合</div>
+<div class="metric-sub">由模型自动生成闭环运动规划器，在 MuJoCo 孪生中批量产出。</div>
+</div>
+</section>
+<!-- 3. Full Capability Matrix Table -->
+<section class="matrix-section">
+<div class="sec-kicker">全生命周期能力版图</div>
+<h2 class="sec-title">四大核心领域与 12 类工作流：覆盖从建模到自演进的机器人全栈</h2>
+<p class="sec-lead">Argon 并非单一控制策略，而是能跨越多视角视频、三维几何、接触力学与代码的通用物理推理底座。下表汇总原文展示的全部 12 项代表性场景及其可验证参数。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>所属领域</th>
+<th>代表性任务</th>
+<th>机器人 / 仿真平台</th>
+<th>原文披露的关键指标与机制（含单位与范围）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="domain-tag tag-ctrl">机器人控制</span></td>
+<td>Spot 移动操作（踩踏板丢易拉罐）</td>
+<td>Boston Dynamics Spot® + MuJoCo</td>
+<td><span class="em-num">12-DoF</span> 四足 + <span class="em-num">6-DoF</span> 机械臂；先建铰接式脚踏垃圾桶数字孪生练习，再上真机执行。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-ctrl">机器人控制</span></td>
+<td>零样本机械臂控制</td>
+<td>简易机械臂</td>
+<td>结合视觉坐标框架与动作基元，通过多轮推理扶正倒地马克杯并放入揉皱纸巾。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-ctrl">机器人控制</span></td>
+<td>Omni 世界模型闭环控制</td>
+<td>Gemini Omni World Model</td>
+<td>将散落的 5 块拼字方块（G/R/A/N/O）排成 <code>A-R-G-O-N</code>；按时间戳写提示词并检查关键帧迭代纠偏。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-sim">Real2Sim</span></td>
+<td>机器人视角转仿真</td>
+<td>灵巧手遥操作数据 + 仿真环境</td>
+<td>通过迭代视觉推理循环调优资产与场景，使仿真画面与接触事件对齐真实录屏。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-sim">Real2Sim</span></td>
+<td>第一人称人类视频转仿真</td>
+<td>MuJoCo 接触物理 + 人形机器人</td>
+<td>凹面容器用复合凸分解网格替代粗略包围盒；重定向至 <span class="em-num">76-DoF</span> 双臂人形与 <span class="em-num">22-DoF</span> 五指手。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-sim">Real2Sim</span></td>
+<td>纸笔手绘草图转仿真</td>
+<td>Apollo 2 + <code>mujoco_warp</code> + Blender 4.5</td>
+<td>合成 <span class="em-num">76-DoF</span> 全身五指抛球轨迹，闭环物理验证 <span class="hl2">6/6 目标全数击倒</span>，并导出 Cycles 渲染。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-phy">物理理解</span></td>
+<td>事后标注与数据质量控制</td>
+<td>双臂 ALOHA 2 折纸狐狸视频</td>
+<td>对 <span class="em-num">136 秒</span> 俯拍视频输出 4 级标注：目标 G1、<span class="em-num">6</span> 个 G2 子任务、<span class="em-num">17</span> 个 G3 原子基元及 QC 降权。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-phy">物理理解</span></td>
+<td>12 球天平找异常球</td>
+<td>双臂 Franka FR3 + MuJoCo</td>
+<td>搭建罗伯瓦尔双盘天平与 12 颗同外观台球，纯双目视觉闭环在 <span class="hl">3 次称量内</span> 判别偏重/偏轻并分拣。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-phy">物理理解</span></td>
+<td>通用价值函数与进度估计</td>
+<td>人类 UMI 双臂分拣圆环数据集</td>
+<td>检查头戴与双夹爪同步相机在接触转换前后的画面，将 <span class="em-num">60 秒</span> 轨迹拆为 <span class="em-num">28</span> 段正/中/负斜率片段。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-res">研究与自改进</span></td>
+<td>仿真数据提升真机 VLA</td>
+<td>真实桌面 + 校准 MuJoCo 孪生</td>
+<td>单张 RGB 照片起手，采集 <span class="em-num">4,500+</span> 回合；真机成功率 <span class="em-gain">56% → 75%</span>，耗时 <span class="em-gain">35s → 24s</span>。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-res">研究与自改进</span></td>
+<td>视觉抓取放置自我改进</td>
+<td>简易 6-DoF 机械臂</td>
+<td>通过硬件试错与自我反思，同步迭代提升执行速度与放置精度。</td>
+</tr>
+<tr>
+<td><span class="domain-tag tag-res">研究与自改进</span></td>
+<td>单提示词复现机器人论文</td>
+<td>MuJoCo WebAssembly + 无头 Chromium</td>
+<td>将 DeepLoco（7 网络分层）、HUSKY（<span class="em-num">50 Hz</span> PPO）、Whole-Body MPC（Web Worker iLQR）移植到浏览器独立实验并自动验证。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：表中所有数字、自由度（DoF）、时长、频率与成功率均直接取自 Google DeepMind 原文；DoF 指机械自由度。</p>
+<p class="insight-line"><strong>核心结论：</strong>这改变了“大模型只能做高层任务规划”的旧认知——当语言推理与物理代码生成深度融合后，模型已能直接介入底层仿真搭建、接触校验与策略数据生产。</p>
+</section>
+<!-- 4. Two-Column Contrast Split -->
+<section class="split-section">
+<div class="sec-kicker">控制闭环与仿真重建</div>
+<h2 class="sec-title">先在孪生里练熟，再用视觉闭环纠偏：控制与 Real2Sim 的双重破局</h2>
+<div class="split-grid">
+<div class="split-pane pane-blue">
+<h3>控制不再靠“一锤子静态指令”</h3>
+<ul class="split-list">
+<li><strong>先仿真后真机：</strong>面对需要腿臂协同的踩踏板扔易拉罐任务，Argon 先在 MuJoCo 建出可动垃圾桶模型练手，再部署到 18 自由度的 Spot 真机。</li>
+<li><strong>多轮视觉坐标推理：</strong>即便没有专项微调，也能借助视觉坐标框架和动作基元，分步骤完成扶正水杯和收纳纸巾。</li>
+<li><strong>世界模型闭环驾驶：</strong>在 Gemini Omni World Model 中，Argon 不再只给一句总指令，而是边写带时间戳的动作提示词，边看中间关键帧不断修正。</li>
+</ul>
+<p class="pane-takeaway">洞见：把“观察—反思—改写动作”做成闭环，大幅拉高了通用模型处理长程空间操作的上限。</p>
+</div>
+<div class="split-pane pane-teal">
+<h3>三种零散输入，都能直通物理级仿真</h3>
+<ul class="split-list">
+<li><strong>真机遥操作视频：</strong>反复比对仿真画面与真实接触事件，自动校准物体外观与触碰力学。</li>
+<li><strong>第一人称人类视频：</strong>识别关键物体并用复合凸分解网格精确建模凹面容器，再把人手轨迹映射到 76-DoF 人形机器人的 22-DoF 五指手上。</li>
+<li><strong>随手画的纸笔草图：</strong>拍下抛球击倒 3-2-1 纸箱堆的草图，即可自动搭建 GPU 加速的 <code>mujoco_warp</code> 场景、验算 <span class="hl2">6/6 击倒</span> 并渲染成片。</li>
+</ul>
+<p class="pane-takeaway">洞见：Real2Sim 过去最耗人工的资产建模、接触对齐与轨迹重定向，正在压缩成端到端的自动推理流程。</p>
+</div>
+</div>
+</section>
+<!-- 5. Pipeline & Physical Understanding -->
+<section class="pipeline-section">
+<div class="sec-kicker">物理理解与数据飞轮</div>
+<h2 class="sec-title">从“看懂每一次失误”到“单图撬动真机飞跃”，形成低成本自演进闭环</h2>
+<p class="sec-lead">真正让机器人策略变强的关键，不只是能操控硬件，而是能精确评估动作质量，并把评估转化为高质量训练数据。原文中的 VLA 改进实验清晰展示了这一飞轮：</p>
+<div class="flow-steps">
+<div class="flow-step">
+<div class="step-badge">1</div>
+<h4>单张桌面照片起步</h4>
+<p>只需真实工作台的一张 RGB 照片，无需昂贵三维扫描或人工建模。</p>
+</div>
+<div class="flow-step">
+<div class="step-badge">2</div>
+<h4>自主构建仿真孪生</h4>
+<p>自动搭建经过物理校准的 MuJoCo 环境，并自主定义新的操作任务。</p>
+</div>
+<div class="flow-step">
+<div class="step-badge">3</div>
+<h4>批量合成 4,500+ 回合</h4>
+<p>合成闭环运动规划器，大规模采集带域随机化的仿真演示数据。</p>
+</div>
+<div class="flow-step">
+<div class="step-badge">4</div>
+<h4>反哺真机显著提效</h4>
+<p>真实机器人 VLA 成功率由 <span class="em-gain">56% 升至 75%</span>，耗由 <span class="em-gain">35s 降至 24s</span>。</p>
+</div>
+</div>
+<div class="detail-strips">
+<div class="detail-strip">
+<h4>抓出“停顿与手滑”的 4 级标注</h4>
+<p>在 136 秒 ALOHA 2 折纸视频中，拆出 G1 目标、6 个语义子任务与 17 个接触级原子基元。QC 模块会在抓取不稳或重试阶段拉平进度，防止脏数据污染策略。</p>
+</div>
+<div class="detail-strip d-rose">
+<h4>密集价值函数与多视角物理判断</h4>
+<p>在 60 秒 UMI 数据中同步检查三路相机，把轨迹细分为 28 段带正负斜率的进度曲线；在 12 球谜题中仅靠双目 RGB 视觉，3 次称量内定位异常球。</p>
+</div>
+<div class="detail-strip d-violet">
+<h4>单提示词复现控制顶会论文</h4>
+<p>直接读论文与权重，将 DeepLoco、HUSKY（50 Hz PPO）与 Whole-Body MPC 移植为可独立运行的 MuJoCo WebAssembly 网页实验，并在无头 Chromium 中跑通验证。</p>
+</div>
+</div>
+<p class="insight-line"><strong>核心结论：</strong>当模型既能充当“严苛质检员”（过滤笨拙操作、输出密集进度奖励），又能充当“仿真数据工厂”与“论文复现工程师”时，机器人研发的边际人力成本将出现阶梯式下降。</p>
+</section>
+<!-- 6. Dark Contrast Band: Developer Access -->
+<section class="dark-band">
+<div class="sec-kicker">平台开放与接入方式</div>
+<h2 class="sec-title">已登陆 Google 三大开发入口，原生支持 API 与多智能体编排</h2>
+<p class="sec-lead">Gemini 4 Argon 并非停留在演示阶段的概念模型，现已开放实际调用权限，面向个人探索、生产 API 集成与复杂智能体工作流。</p>
+<div class="platform-grid">
+<div class="platform-item">
+<h3>Google AI Studio</h3>
+<p>向 Google AI Ultra 订阅用户开放，适合快速验证多模态物理理解与提示词交互。</p>
+</div>
+<div class="platform-item">
+<h3>Gemini API</h3>
+<p>在 AI Studio 付费层可用。在 Interactions API 中调用 <code>gemini-4-argon</code>，<code>google-genai</code> 系列 SDK 提供首日支持。</p>
+</div>
+<div class="platform-item">
+<h3>Google Antigravity</h3>
+<p>向 Google AI Ultra 订阅用户开放。选中 <code>gemini-4-argon</code> 作为活动模型，即可驱动复杂规划、<code>/goal</code> 任务及多智能体编排。</p>
+</div>
+</div>
+<p class="dark-footnote">说明：原文在 12 个案例下均标出了代表性提示词入口（Prompt），但抓取到的正文文本仅包含案例概述与指标，未展开具体提示词全文；以上总结严格基于原文已披露事实。</p>
+</section>
+<!-- 7. Mosaic Takeaways -->
+<section class="takeaways-section">
+<div class="sec-kicker">总结提炼</div>
+<h2 class="sec-title">最值得带走的 4 条洞见</h2>
+<div class="mosaic-grid">
+<div class="mosaic-card mc-1">
+<span class="mosaic-tag">范式变化</span>
+<h3>物理推理正在成为具身智能的通用“粘合剂”</h3>
+<p>ERQA 87% 的纯推理成绩背后，是模型同时读懂三维几何、接触力学与可执行代码的能力。它不再只做语义理解，而是能直接把想法变成可运行的仿真与控制程序。</p>
+</div>
+<div class="mosaic-card mc-2">
+<span class="mosaic-tag">数据回报</span>
+<h3>“单图建仿真 + 批量合成”已跑通真机正向收益</h3>
+<p>4,500+ 仿真回合将真机 VLA 成功率推高 19 个百分点、速度提升近三分之一。这表明自动化 Real2Sim 已经能产出真正跨越虚实鸿沟的训练燃料。</p>
+</div>
+<div class="mosaic-card mc-3">
+<span class="mosaic-tag">数据治理</span>
+<h3>精细化事后标注与 QC，决定了机器人数据能有多干净</h3>
+<p>机器人操作中充斥停顿、滑脱与反复尝试。Argon 能输出接触级动作切分、负斜率进度评估并自动对失误段降权，大幅降低了高质量数据清洗门槛。</p>
+</div>
+<div class="mosaic-card mc-4">
+<span class="mosaic-tag">研发提速</span>
+<h3>仿真建模与论文复现正从“按周计”迈向“单提示词级”</h3>
+<p>无论是把纸笔草图转成带物理验证的 76-DoF 抛球轨迹，还是将经典控制论文一键移植进 MuJoCo WebAssembly，原型验证周期都在被大幅压缩。</p>
+</div>
+</div>
+</section>
+<!-- 8. Full Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="argon__robotics__hero" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/argon__robotics__hero.original.png"/></figure>
+<div aria-label="分享渠道" class="share-strip">
+<span>Facebook</span>
+<span>Twitter</span>
+<span>LinkedIn</span>
+<span>Mail</span>
+</div>
+<p>Gemini 4 Argon 在物理理解、代码生成和视觉语义推理方面实现了跨越式进步。它为机器人技术栈解锁了全新工作流，并加速了迈向物理 AGI（physical AGI）的进程。</p>
+<p>这种能力跃升在具身推理（Embodied Reasoning，简称 ERQA）基准测试中清晰可见。该基准用于检验模型在三维环境中理解和解决物理及空间问题的能力。仅凭借纯推理，Argon 就取得了 87% 的高分，超越了其他所有前沿模型。</p>
+<figure class="source-figure" data-source-image="1"><img alt="gemini-4-argon__benchmark__robotics" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/gemini-4-argon__benchmark__robotics.original.jpg"/></figure>
+<p>作为一款通用的物理推理模型，Argon 可以应用于机器人的整个生命周期。在本文中，我们分享了 Argon 在四大关键领域的代表性提示词应用：</p>
+<ul>
+<li><strong>机器人控制（Robot control）→</strong> 借助 MuJoCo 练习实现移动操作、零样本机器人控制，以及对视频世界模型的闭环引导。</li>
+<li><strong>Real2Sim →</strong> 从机器人相机画面、第一人称视角（egocentric）人类视频或手绘纸笔草图中，重建经过物理校准的仿真孪生环境。</li>
+<li><strong>物理理解（Physical understanding）→</strong> 智能体式多模态事后标注，涵盖对灵巧操作的细致理解、密集价值函数以及任务进度估计。</li>
+<li><strong>研究与自我改进（Research and self-improvement）→</strong> 通过仿真改进机器人动作策略，并在硬件上进行迭代式自我改进。</li>
+</ul>
+<h3>用 Argon 解锁机器人控制</h3>
+<h4>1. Spot 移动操作：借助 MuJoCo 练习向垃圾桶投放物品</h4>
+<p>Argon 控制一台 Boston Dynamics Spot® 四足机器人（12 自由度四足 + 6 自由度机械臂）学习一项新技能：踩下脚踏式垃圾桶的踏板，并把汽水罐扔进去。在真正踩下物理踏板并将汽水罐投入敞开的垃圾桶之前，Argon 会先在 MuJoCo 中创建一个铰接式脚踏垃圾桶数字孪生，用于提前练习动作。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>2. 零样本控制</h4>
+<p>Argon 控制一台简易机械臂，将倒下的马克杯扶正，并把揉皱的餐巾纸放进杯中。Argon 借助视觉坐标框架和动作基元，通过多轮推理逐步完成这项任务。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>3. Omni 控制</h4>
+<p>Argon 在 Gemini Omni World Model 中引导机器人，将散落的五块拼字游戏（Scrabble）字母块（G、R、A、N、O）整齐排成一行，拼出 A - R - G - O - N。Argon 不会只给出一条静态指令，而是在闭环视觉反馈中进行引导。它会编写带时间戳的动作提示词，检查中间推演过程的关键帧，并持续优化后续提示词。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h3>用 Argon 解锁 Real2Sim</h3>
+<h4>1. 机器人视角转仿真</h4>
+<p>Argon 观察一段真实的机器人遥操作（teleoperation）回合视频，并据此构建数字孪生环境。它会获取或创建仿真资产，使这些物体在外观以及与灵巧手接触时的物理表现上，都贴近真实物体。在迭代式视觉推理循环中，Argon 会不断微调资产与场景，让仿真的视觉效果和接触事件与真实录制数据保持一致。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>2. 人类视角转仿真</h4>
+<p>输入一段人类执行操作任务的第一人称视角视频后，Argon 会识别出与任务相关的物体。针对凹面容器，它会用复合凸分解网格（compound convex-decomposed meshes）替代粗糙的包围盒。随后，它在 MuJoCo 接触物理环境中，将人类手部轨迹重定向到一个配备 22 自由度五指灵巧手的 76 自由度双臂人形机器人上。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>3. 草图转仿真</h4>
+<p>借助 Argon，开发者只需拍下一张粗糙的纸笔手绘草图——画面内容是一台 Apollo 2 人形机器人沿抛物线弧度掷球，以击倒桌面上按 3-2-1 叠放的盒子——Argon 就能自动搭建由 GPU 加速的 <code>mujoco_warp</code> 场景。接着，它会合成一条保持平衡的 76 自由度全身及五指投掷轨迹，在闭环物理仿真中验证 6/6 目标全数击倒，并导出 Blender 4.5 Cycles 渲染结果。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h3>用 Argon 解锁物理理解</h3>
+<h4>1. 事后标注与数据质量</h4>
+<p>Argon 对灵巧操作具有精准的物理理解，能够基于视频提供细致的动作切分与文本标注。它能够识别出停顿、抓取不稳和失手等低质量操作片段。针对一段长达 136 秒、双臂 ALOHA 2 机器人将方形纸张折叠成折纸狐狸的俯拍视频，Argon 生成了一套与时间对齐的四级事后标注体系：回合目标（Episode Goal，G1）、6 个连续的语义子任务（Semantic Subtasks，G2）、17 个接触级原子动作基元（Atomic Primitives，G3），以及自动化的质量控制（QC）重加权机制——在出现失手和重试时，该机制会让任务进度曲线保持平直。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>2. 找出异常球</h4>
+<p>为了用机器人复现经典的 12 球天平谜题，Argon 构建了一个双臂 Franka FR3 的 MuJoCo 环境。其中包含 12 颗外观完全相同的台球（有一颗暗中偏重或偏轻）以及一架铰接式罗伯瓦尔（Roberval）双盘天平。随后，Argon 编写了一个纯视觉闭环求解程序：利用双目 RGB 相机对小球进行三角测量定位，在每次称量后通过视觉读取天平倾角，并在 3 次称量内将异常球分拣至偏重（红色）或偏轻（蓝色）托盘中。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>3. 价值函数</h4>
+<p>Argon 可以作为机器人任务的通用价值函数。在人类 UMI 数据集的一段 60 秒双臂分拣圆环回合评测中，Argon 会围绕接触状态转换时刻，迭代检查同步采集的头部、左夹爪和右夹爪相机画面。据此，它生成密集的价值函数与任务进度预测，并将整条轨迹分解为 28 个具有正向、中性和负向进度斜率的片段。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h3>用 Argon 解锁研究与自我改进</h3>
+<h4>1. 借助仿真改进动作策略</h4>
+<p>Argon 能够在仿真环境中生成新数据，从而提升通用视觉-语言-动作（VLA）模型的表现。仅凭真实桌面的一张 RGB 照片，Argon 就能自主搭建经过校准的 MuJoCo 仿真孪生、定义新任务，并合成闭环运动生成器，在仿真中采集 4,500+ 个域随机化（domain-randomized）回合数据。这些数据将真实物理机器人的任务成功率从 56% 提升至 75%，并将完成耗时从 35 秒缩短至 24 秒。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>2. 视觉抓取放置的自我改进</h4>
+<p>在一台简易 6 自由度机械臂上，Argon 通过反复试错与自我反思，在抓取与放置任务上不断迭代，同步提升了执行速度与放置精度。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h4>3. 单提示词在 MuJoCo WebAssembly 中复现机器人论文</h4>
+<p>每篇论文只需一条提示词，Argon 就能阅读机器人控制论文原稿及已发布的模型权重。它能将物理模型和闭环控制器——从 DeepLoco 中的 7 网络分层运动控制、HUSKY 中的 50 Hz PPO 策略网络，到 Whole-Body MPC 中的 Web Worker iLQR——移植为自包含的 MuJoCo WebAssembly 浏览器实验环境，并在无头 Chromium（headless Chromium）中完成验证。</p>
+<div class="prompt-marker">提示词（Prompt）：</div>
+<h3>借助 Argon 推进具身智能</h3>
+<p>Argon 将编程、视觉感知、物理仿真与具身机器人控制融为一体。通过在多视角视频、三维几何、接触力学以及本体感受遥测数据（proprioceptive telemetry）上进行原生推理，Argon 不仅能看懂场景中有什么物体，更能理解它们如何与智能体发生物理交互，从而完成全身性的灵巧操作任务。Gemini 4 Argon 是加速迈向物理 AGI 道路上的重要里程碑。通过打造这一核心智能，我们的目标是让机器人能够与人类并肩协作，共同攻克复杂挑战。</p>
+<h3>开始使用</h3>
+<p>你今天就可以在 Google 的多个开发者平台上开始使用 Gemini 4 Argon 进行构建：</p>
+<ul>
+<li><strong>Google AI Studio：</strong>向 Google AI Ultra 订阅用户开放。</li>
+<li><strong>Gemini API：</strong>在 AI Studio 的 Gemini API 付费层可用。可在 Interactions API 中使用 <code>gemini-4-argon</code>，<code>google-genai</code> 系列 SDK 提供首日支持。</li>
+<li><strong>Google Antigravity：</strong>向 Google AI Ultra 订阅用户开放。要开始构建，只需在 Google Antigravity 中选择 Gemini 4 Argon（<code>gemini-4-argon</code>）作为当前活动模型，即可用于复杂规划、<code>/goal</code> 运行以及多智能体编排。</li>
+</ul>
+<div aria-label="栏目分类" class="footer-tags">
+<span>案例研究（Case Studies）</span>
+<span>公告（Announcements）</span>
+<span>学习（Learn）</span>
+<span>探索（Explore）</span>
+<span>解决问题（Solve）</span>
+</div>
+<figure class="source-figure" data-source-image="2"><img alt="From Files to Cited Answers in One API Call: Managed Ingestion and SearchDocuments in Agent Retrieval" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/header_en_1600x900.2e16d0ba.fill-800x400.jpg"/></figure>
+<p class="related-item">从文件到单次 API 调用即可获得带引用的回答：Agent Retrieval 中的托管摄取与 SearchDocuments</p>
+<figure class="source-figure" data-source-image="3"><img alt="Accelerating development for massive Git repositories" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/ABFS-Header-Meta.2e16d0ba.fill-800x400.png"/></figure>
+<p class="related-item">加速超大规模 Git 仓库的开发</p>
+<figure class="source-figure" data-source-image="4"><img alt="Did the user ask for this? Securing AI agents against intent hijacking with Semantic governance policies" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/intent-hijacking-header-fullname-b.2e16d0ba.fill-800x400.png"/></figure>
+<p class="related-item">这是用户要求的吗？使用 Semantic 治理策略保护 AI 智能体免受意图劫持</p>
+</section>
+</main>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>从谱图到结构：使用 Google Antigravity 的 Mass Spec Skills 鉴定分子</title>
+<style>
+    :root,
+    :root[data-theme="light"] {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --card: #ffffff;
+      --ink: #16202a;
+      --ink-soft: #384654;
+      --muted: #5c6c7c;
+      --line: #d9e1ea;
+      --line-strong: #b9c6d4;
+
+      /* 4 distinct semantic accents */
+      --accent: #0f62fe;      /* Data & Science (Cobalt) */
+      --accent2: #0e8a5f;     /* Breakthrough & Verification (Emerald) */
+      --accent3: #c85a17;     /* Limits & Caveats (Burnt Amber) */
+      --accent4: #6b46c1;     /* Architecture & Strategy (Violet) */
+
+      --tint-accent: #edf4ff;
+      --tint-accent2: #eaf7f1;
+      --tint-accent3: #fdf2ea;
+      --tint-accent4: #f3effc;
+
+      --hl: #fff1b8;
+      --hl-ink: #2b2100;
+      --hl2: #d8f5e8;
+      --hl2-ink: #083d29;
+
+      --table-head: #e9eff6;
+      --table-stripe: #f8fafc;
+      --quote-bg: #f1f5f9;
+
+      --dark-surface: #131c28;
+      --dark-card: #1b2738;
+      --dark-ink: #edf3fa;
+      --dark-muted: #9eb0c4;
+      --dark-line: #2d3e54;
+      --dark-bar-track: #26364a;
+
+      --shadow: 0 10px 28px rgba(15, 28, 46, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c1118;
+        --surface: #131a24;
+        --surface-alt: #182230;
+        --card: #151e2b;
+        --ink: #e8eef6;
+        --ink-soft: #c5d1df;
+        --muted: #8ea0b5;
+        --line: #253345;
+        --line-strong: #374b63;
+
+        --accent: #68a4ff;
+        --accent2: #41d39d;
+        --accent3: #f59e56;
+        --accent4: #b292ff;
+
+        --tint-accent: #132238;
+        --tint-accent2: #102821;
+        --tint-accent3: #2a1d14;
+        --tint-accent4: #1f1933;
+
+        --hl: #3d3110;
+        --hl-ink: #ffe58f;
+        --hl2: #113528;
+        --hl2-ink: #7ae9bd;
+
+        --table-head: #1b2736;
+        --table-stripe: #121a25;
+        --quote-bg: #16202e;
+
+        --dark-surface: #0a0f16;
+        --dark-card: #131c28;
+        --dark-ink: #edf3fa;
+        --dark-muted: #94a7bd;
+        --dark-line: #263549;
+        --dark-bar-track: #1f2d40;
+
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c1118;
+      --surface: #131a24;
+      --surface-alt: #182230;
+      --card: #151e2b;
+      --ink: #e8eef6;
+      --ink-soft: #c5d1df;
+      --muted: #8ea0b5;
+      --line: #253345;
+      --line-strong: #374b63;
+
+      --accent: #68a4ff;
+      --accent2: #41d39d;
+      --accent3: #f59e56;
+      --accent4: #b292ff;
+
+      --tint-accent: #132238;
+      --tint-accent2: #102821;
+      --tint-accent3: #2a1d14;
+      --tint-accent4: #1f1933;
+
+      --hl: #3d3110;
+      --hl-ink: #ffe58f;
+      --hl2: #113528;
+      --hl2-ink: #7ae9bd;
+
+      --table-head: #1b2736;
+      --table-stripe: #121a25;
+      --quote-bg: #16202e;
+
+      --dark-surface: #0a0f16;
+      --dark-card: #131c28;
+      --dark-ink: #edf3fa;
+      --dark-muted: #94a7bd;
+      --dark-line: #263549;
+      --dark-bar-track: #1f2d40;
+
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Highlight tokens */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .k-accent { color: var(--accent); font-weight: 700; }
+    .k-accent2 { color: var(--accent2); font-weight: 700; }
+    .k-accent3 { color: var(--accent3); font-weight: 700; }
+    .k-accent4 { color: var(--accent4); font-weight: 700; }
+
+    /* 1. HERO */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-science {
+      background: var(--tint-accent);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .pill-source {
+      background: var(--tint-accent4);
+      color: var(--accent4);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .en-title {
+      margin: 0 0 24px;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .one-liner {
+      background: var(--tint-accent);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 16px 20px;
+    }
+
+    .one-liner-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .one-liner p {
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.7;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* 2. METRIC BAND */
+    .metric-band {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .metric-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .metric-tile.m-amber::before { background: var(--accent3); }
+    .metric-tile.m-green::before { background: var(--accent2); }
+    .metric-tile.m-blue::before { background: var(--accent); }
+    .metric-tile.m-violet::before { background: var(--accent4); }
+
+    .metric-val {
+      font-size: 1.72rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .m-amber .metric-val { color: var(--accent3); }
+    .m-green .metric-val { color: var(--accent2); }
+    .m-blue .metric-val { color: var(--accent); }
+    .m-violet .metric-val { color: var(--accent4); }
+
+    .metric-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .metric-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* Common section heading inside summary */
+    .sec-kicker {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      margin: 0 0 14px;
+      font-size: 1.38rem;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .sec-insight {
+      margin: 16px 0 0;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line-strong);
+      font-size: 0.96rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* 3. SPLIT CONTEXT SECTION */
+    .split-section {
+      margin-bottom: 28px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .split-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 22px 24px;
+    }
+
+    .split-panel.p-problem {
+      border-left: 4px solid var(--accent3);
+      background: var(--tint-accent3);
+    }
+
+    .split-panel.p-solution {
+      border-left: 4px solid var(--accent);
+      background: var(--tint-accent);
+    }
+
+    .split-panel h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+
+    .split-panel p {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+    }
+
+    .split-panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 4. WORKFLOW PIPELINE BAND */
+    .pipeline-band {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .step-node {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 16px 16px 14px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--tint-accent4);
+      color: var(--accent4);
+      border: 1px solid var(--accent4);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .step-tool {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--tint-accent);
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    /* 5. CASE STUDY TABLE SECTION */
+    .case-section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+
+    .case-lead {
+      margin: 0 0 18px;
+      font-size: 0.97rem;
+      color: var(--ink-soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--table-head);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line-strong);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-pass {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--tint-accent2);
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+    }
+
+    .badge-fail {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--tint-accent3);
+      color: var(--accent3);
+      border: 1px solid var(--accent3);
+    }
+
+    .table-footnote {
+      margin: 10px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* 6. DARK BENCHMARK SHOWCASE */
+    .dark-bench {
+      background: var(--dark-surface);
+      color: var(--dark-ink);
+      border: 1px solid var(--dark-line);
+      border-radius: var(--radius);
+      padding: 30px 32px;
+      margin-bottom: 28px;
+    }
+
+    .dark-bench .sec-title {
+      color: var(--dark-ink);
+    }
+
+    .dark-bench .bench-intro {
+      color: var(--dark-muted);
+      margin: 0 0 20px;
+      font-size: 0.96rem;
+    }
+
+    .dark-bench .table-wrap {
+      border-color: var(--dark-line);
+      margin-bottom: 20px;
+    }
+
+    .dark-bench table.data-table th {
+      background: var(--dark-card);
+      color: var(--dark-ink);
+      border-bottom-color: var(--dark-line);
+    }
+
+    .dark-bench table.data-table td {
+      background: var(--dark-surface);
+      color: var(--dark-ink);
+      border-bottom-color: var(--dark-line);
+    }
+
+    .dark-bench table.data-table tbody tr:nth-child(even) td {
+      background: var(--dark-card);
+    }
+
+    .token-bars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .token-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-line);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .token-model {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--dark-ink);
+      margin-bottom: 4px;
+    }
+
+    .token-drop {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--accent2);
+      margin-bottom: 8px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--dark-bar-track);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent2);
+    }
+
+    .bar-flash { width: 92%; }
+    .bar-argon { width: 58%; }
+    .bar-carbon { width: 26%; }
+
+    .token-note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--dark-muted);
+      line-height: 1.5;
+    }
+
+    .dark-bench .sec-insight {
+      color: var(--dark-ink);
+      border-top-color: var(--dark-line);
+    }
+
+    /* 7. BOUNDARY & ACCESS STRIP */
+    .boundary-band {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .limit-box {
+      background: var(--tint-accent3);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent3);
+      border-radius: var(--radius-sm);
+      padding: 22px 24px;
+    }
+
+    .access-box {
+      background: var(--tint-accent2);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent2);
+      border-radius: var(--radius-sm);
+      padding: 22px 24px;
+    }
+
+    .limit-box h3,
+    .access-box h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+
+    .compact-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-soft);
+      font-size: 0.93rem;
+    }
+
+    .compact-list li {
+      margin-bottom: 8px;
+    }
+
+    .compact-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 8. MOSAIC TAKEAWAYS */
+    .takeaways-section {
+      margin-bottom: 44px;
+    }
+
+    .takeaways-mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .takeaway-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 20px 22px;
+      border-top: 4px solid var(--accent);
+    }
+
+    .takeaway-tile.t2 { border-top-color: var(--accent2); }
+    .takeaway-tile.t3 { border-top-color: var(--accent3); }
+    .takeaway-tile.t4 { border-top-color: var(--accent4); }
+
+    .takeaway-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .t1 .takeaway-tag { color: var(--accent); }
+    .t2 .takeaway-tag { color: var(--accent2); }
+    .t3 .takeaway-tag { color: var(--accent3); }
+    .t4 .takeaway-tag { color: var(--accent4); }
+
+    .takeaway-tile h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+
+    .takeaway-tile p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    /* 9. FULL TRANSLATION SECTION */
+    #translation {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 40px 44px 48px;
+      box-shadow: var(--shadow);
+    }
+
+    .translation-inner {
+      max-width: 74ch;
+      margin: 0 auto;
+    }
+
+    #translation h2 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      color: var(--ink);
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .authors-line {
+      margin: 14px 0 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    #translation h3 {
+      margin: 34px 0 14px;
+      font-size: 1.28rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 1.01rem;
+      line-height: 1.85;
+      color: var(--ink-soft);
+    }
+
+    #translation .lead-para {
+      font-size: 1.08rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    #translation blockquote {
+      margin: 26px 0;
+      padding: 18px 22px;
+      background: var(--quote-bg);
+      border-left: 4px solid var(--accent4);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    #translation blockquote p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      line-height: 1.8;
+    }
+
+    .source-figure {
+      margin: 28px 0;
+      padding: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+
+    .source-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    .source-figure figcaption {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 0.9rem;
+      line-height: 1.68;
+      color: var(--muted);
+    }
+
+    .ack-contributors {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .metric-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-grid,
+      .pipeline-grid,
+      .token-bars,
+      .boundary-band,
+      .takeaways-mosaic {
+        grid-template-columns: 1fr;
+      }
+      .hero,
+      .pipeline-band,
+      .case-section,
+      .dark-bench,
+      #translation {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .metric-band {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+  <style id="airs-source-image-theme-style">
+    .source-figure .source-image-dark {
+      display: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .source-figure .source-image-light {
+        display: none;
+      }
+      :root:not([data-theme="light"]) .source-figure .source-image-dark {
+        display: block;
+      }
+    }
+    :root[data-theme="dark"] .source-figure .source-image-light {
+      display: none;
+    }
+    :root[data-theme="dark"] .source-figure .source-image-dark {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-light {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-dark {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page-shell">
+<!-- 1. HERO -->
+<header class="hero">
+<div class="meta-row">
+<span class="pill pill-science">Science</span>
+<span class="pill pill-source">Google DeepMind</span>
+<span>2026 年 11 月 24 日</span>
+<span>·</span>
+<a href="https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity" rel="noopener" target="_blank">原文链接</a>
+</div>
+<h1>从谱图到结构：使用 Google Antigravity 的 Mass Spec Skills 鉴定分子</h1>
+<p class="en-title">From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity</p>
+<div class="one-liner">
+<span class="one-liner-label">一句话总括</span>
+<p>Google DeepMind 将成熟开源质谱工具封装成可组合的领域技能（Mass Spec Skills），让 Gemini 智能体不仅能替化学家完成端到端结构解析与化学机理消歧，还能让轻量级模型在公开谱库检索任务上以<span class="hl2">约 97% 的准确率</span>追平前沿模型。</p>
+</div>
+</header>
+<!-- 2. KEY METRICS BAND -->
+<section aria-label="核心数据一览" class="metric-band">
+<div class="metric-tile m-amber">
+<div class="metric-val">~5% / 10%</div>
+<div class="metric-label">传统谱库平均注释率</div>
+<p class="metric-note">扩库十年后仍仅注释约 5% 谱图（人体样本约 10%），其余称为质谱“暗物质”。</p>
+</div>
+<div class="metric-tile m-green">
+<div class="metric-val">约 97%</div>
+<div class="metric-label">配齐技能后精确匹配率</div>
+<p class="metric-note">100 组 MoNA 基准谱图中，Flash、Argon、Carbon 三款模型全部跃升至约 97%。</p>
+</div>
+<div class="metric-tile m-blue">
+<div class="metric-val">最高省近 4×</div>
+<div class="metric-label">单次生成 Token 降幅</div>
+<p class="metric-note">调用现成技能替代临时写脚本：Flash 省近 4 倍，Argon 省一半，Carbon 省近 1/5。</p>
+</div>
+<div class="metric-tile m-violet">
+<div class="metric-val">10,000 人</div>
+<div class="metric-label">科研免费高配额名额</div>
+<p class="metric-note">向科学家免费提供 6 个月 Google Antigravity 最高使用层级，滚动开放申请。</p>
+</div>
+</section>
+<!-- 3. TWO-COLUMN CONTEXT -->
+<section class="split-section">
+<span class="sec-kicker k-accent3">问题背景与架构选择</span>
+<h2 class="sec-title">为什么传统谱库卡在 5%，而纯靠大模型同样解不出分子结构</h2>
+<div class="split-grid">
+<div class="split-panel p-problem">
+<h3>质谱“暗物质”的现实瓶颈</h3>
+<p>一滴血液、土壤或植物提取液就能测出数万个小分子信号。串联质谱（MS/MS）虽然能给出碎片质量，却不会直接画出分子结构。</p>
+<p>即便参考谱库扩充了十年，标准比对平均仍只能注释<span class="hl">约 5%</span> 的谱图（人体样本为 10%）。很多分子早已收录在公共化学数据库中，只是缺乏实测参考谱，人工逐一推断根本追不上单次研究上千张谱图的产出速度。</p>
+</div>
+<div class="split-panel p-solution">
+<h3>通用推理 + 专用化学工具的必要性</h3>
+<p>仅靠语言模型看峰表无法胜任结构鉴定。基准测试证实，断网且无技能时，三款 Gemini 模型的准确率全部<span class="hl">低于 4%</span>。</p>
+<p>分子碎片匹配需要极高精度的质量计算、百万级化合物库检索和断键路径模拟。Mass Spec Skills 把 Gemini 的化学推理与分析化学界信赖的开源工具绑定，让研究者用自然语言就能驱动完整流程，并获得可审计的化学证据报告。</p>
+</div>
+</div>
+<p class="sec-insight">这改变了我们对科研 AI 的认知：在硬科学领域，瓶颈往往不是模型“懂不懂化学”，而是它能否可靠地调用经过验证的计算工具。</p>
+</section>
+<!-- 4. WORKFLOW PIPELINE -->
+<section class="pipeline-band">
+<span class="sec-kicker k-accent4">模块化技能流水线</span>
+<h2 class="sec-title">将分析化学家的六步手工流程封装成自然语言可调度的技能</h2>
+<p>研究者只需用普通语言说明任务和仪器容差，Antigravity 即可自动串联全流程，也可以单独运行其中任意一步完成日常去噪、注释或异构体对比。</p>
+<div class="pipeline-grid">
+<div class="step-node">
+<div class="step-head">
+<span class="step-num">1</span>
+<h3 class="step-title">前体识别与去噪</h3>
+</div>
+<span class="step-tool">matchms</span>
+<p class="step-desc">将负离子前体峰 m/z 395.1387 转为中性质量 396.1459 Da，滤除原始谱图中超过 1,700 个低强度背景噪声尖峰。</p>
+</div>
+<div class="step-node">
+<div class="step-head">
+<span class="step-num">2</span>
+<h3 class="step-title">公开参考谱库检索</h3>
+</div>
+<span class="step-tool">GNPS · MoNA</span>
+<p class="step-desc">按用户或仪器容差用余弦相似度比对实验参考谱库；无高置信匹配时自动转入分子式推断与结构检索。</p>
+</div>
+<div class="step-node">
+<div class="step-head">
+<span class="step-num">3</span>
+<h3 class="step-title">精确元素组成推断</h3>
+</div>
+<span class="step-tool">SIRIUS</span>
+<p class="step-desc">结合 10 种候选元素与碎裂树打分，以 −1.5 ppm 误差定出 C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O（得分 37.86，大幅领先次席 28.33）。</p>
+</div>
+<div class="step-node">
+<div class="step-head">
+<span class="step-num">4</span>
+<h3 class="step-title">碎片与中性丢失归属</h3>
+</div>
+<span class="step-tool">MAGMa · MetFrag</span>
+<p class="step-desc">解释 19 个预处理峰中的 14 个（占碎片总强度 97.7%），通过连续 HCl 与 HNCO 丢失锁定氯原子和脲基在同一侧。</p>
+</div>
+<div class="step-node">
+<div class="step-head">
+<span class="step-num">5</span>
+<h3 class="step-title">反应机理打破平局</h3>
+</div>
+<span class="step-tool">Gemini 化学推理</span>
+<p class="step-desc">当 PubChem 头部异构体覆盖率完全相同时，逐一核验键连接与官能团能否合理解释主要断键路径，排除假阳性。</p>
+</div>
+<div class="step-node">
+<div class="step-head">
+<span class="step-num">6</span>
+<h3 class="step-title">结构校验与可视化</h3>
+</div>
+<span class="step-tool">RDKit</span>
+<p class="step-desc">验证胜出分子的化学合法性、精确质量与分子式，绘制二维分子结构图并高亮产生主导碎片对的中心断裂键。</p>
+</div>
+</div>
+<p class="sec-insight">工具模块化带来了双重价值：既能一键跑通端到端解析，也把过去耗费数天至数月的文献排查与人工验证压缩到数小时。</p>
+</section>
+<!-- 5. CASE STUDY TABLE -->
+<section class="case-section">
+<span class="sec-kicker k-accent">端到端负离子案例拆解</span>
+<h2 class="sec-title">覆盖率同为 97.7% 时，化学机理推理才是揪出真分子的关键</h2>
+<p class="case-lead">负离子模式参考库少、碎裂机理复杂，一向比正离子更难注释。在关闭谱库检索的测试中，系统对前体峰 <span class="hl">m/z 395.1387</span>（1,761 个原始峰滤至 19 个峰）检索了 PubChem 中全部 <span class="hl">845 个</span> C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O 异构体。三个顶尖候选分子的谱图覆盖率一模一样，仅靠质量打分根本分不出胜负。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>候选分子（PubChem CID）</th>
+<th>MAGMa 峰匹配与强度覆盖</th>
+<th>关键连接与官能团特征</th>
+<th>与实测碎裂证据的契合度</th>
+<th>总断键罚分（越低越优）</th>
+<th>最终判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>真实分子（Rank 1）</strong><br/>CID 137835447</td>
+<td>14 / 19 峰<br/><strong class="k-accent2">97.7%</strong> 碎片总强度</td>
+<td>中心不对称<strong>脲键（urea）</strong>；碳连嘧啶环；氯苯-吡唑侧链</td>
+<td>脲 C−N 键直接断裂为 m/z 162.1037 与 232.0283 互补两半；闭合 HCl/HNCO 丢失环吻合；无需破芳香环即可生成低质量碎片（m/z 93.0463–119.0611）；次级碎片 m/z 206.0485 与 126.0114 在 5 个脲基位置异构体中唯一锁定它。</td>
+<td><strong class="k-accent2">26.0</strong></td>
+<td><span class="badge-pass">验证胜出</span></td>
+</tr>
+<tr>
+<td><strong>次席异构体（Rank 2）</strong><br/>CID 55558151</td>
+<td>14 / 19 峰<br/><strong>97.7%</strong> 碎片总强度</td>
+<td>中心哌啶环反向连接，脲键变为<strong>酰胺键（amide）</strong>；氮连嘧啶环</td>
+<td>断裂需切开 C−C 键；氮连嘧啶缺少相连碳原子，不破芳香环就无法形成 [C<sub>5</sub>H<sub>5</sub>N<sub>2</sub>]<sup>−</sup>（m/z 93.0463）。</td>
+<td><strong class="k-accent3">49.0</strong></td>
+<td><span class="badge-fail">机理排除</span></td>
+</tr>
+<tr>
+<td><strong>高分误匹配异构体</strong><br/>CID 154638626（稠合三唑并苯并氮杂䓬醇）</td>
+<td>14 / 19 峰<br/><strong>97.7%</strong> 碎片总强度</td>
+<td>缺少脲键；含有<strong>仲醇</strong>基团</td>
+<td>没有生成 HNCO 丢失的路径；且在仲醇应出现的脱水峰位置（m/z 377.1281 与 214.0178）只有基线噪声。</td>
+<td>未列示</td>
+<td><span class="badge-fail">机理排除</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-footnote">数据范围：负离子串联质谱实例（前体 [M−H]<sup>−</sup> m/z 395.1387，分子式 C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O）。总断键罚分（sum bond-break score）越低表示碎裂代价越低。</p>
+<p class="sec-insight">这说明“纯数据打分”在化学领域存在天花板：只有让 AI 像分析化学家一样检验诊断性中性丢失和断键合理性，才能主动剔除高分假阳性。</p>
+</section>
+<!-- 6. DARK BENCHMARK SHOWCASE -->
+<section class="dark-bench">
+<span class="sec-kicker k-accent2">100 组公开谱库基准评测</span>
+<h2 class="sec-title">给模型配上 Mass Spec Skills 后，轻量级 Flash 追平两大前沿模型</h2>
+<p class="bench-intro">团队从 MoNA 的 Enamine REAL MS/MS 集合中抽取 100 种同时收录于 PubChem 的化合物（过滤掉几乎未碎裂的谱图），每张谱图运行 3 次尝试（单次限时 1 小时，超时记 0%）。对比三种配置在三款模型上的表现后，差距一目了然。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>评测配置</th>
+<th>Gemini 3.8 Flash（轻量）</th>
+<th>Gemini 4 Argon（前沿）</th>
+<th>Gemini 4 Carbon（前沿）</th>
+<th>核心失败原因 / 表现特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 无联网、无技能</strong></td>
+<td><strong class="k-accent3">&lt; 4%</strong></td>
+<td><strong class="k-accent3">&lt; 4%</strong></td>
+<td><strong class="k-accent3">&lt; 4%</strong></td>
+<td>仅靠原始峰表硬推结构几乎完全失败，且单次消耗的 token 最多。</td>
+</tr>
+<tr>
+<td><strong>② 仅开放联网检索</strong></td>
+<td>漏掉 <strong class="k-accent3">&gt; 3/4</strong> 谱图</td>
+<td>漏掉 <strong class="k-accent3">1/4 至 1/3</strong> 谱图</td>
+<td>漏掉 <strong class="k-accent3">1/4 至 1/3</strong> 谱图</td>
+<td>临时从零手写检索脚本，遇到前体窗口、加合离子和噪声峰极易出错，调试耗费大量 token。</td>
+</tr>
+<tr>
+<td><strong>③ 联网 + Mass Spec Skills</strong></td>
+<td><strong class="k-accent2">约 97%</strong></td>
+<td><strong class="k-accent2">约 97%</strong></td>
+<td><strong class="k-accent2">约 97%</strong></td>
+<td>直接调用经过验证的技能，三款模型精确匹配与验证率全部拉齐到约 97%。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div aria-label="引入技能后各模型单次尝试 Token 降幅" class="token-bars">
+<div class="token-card">
+<div class="token-model">Gemini 3.8 Flash（轻量）</div>
+<div class="token-drop">减少近 4 倍</div>
+<div class="bar-track"><div class="bar-fill bar-flash"></div></div>
+<p class="token-note">收益最大：摆脱反复试错和编写脆弱 API 脚本，以极低推理成本跑出前沿级准确率。</p>
+</div>
+<div class="token-card">
+<div class="token-model">Gemini 4 Argon（前沿）</div>
+<div class="token-drop">减少一半</div>
+<div class="bar-track"><div class="bar-fill bar-argon"></div></div>
+<p class="token-note">相比基准配置（Argon 仅联网 1.0×），单次尝试生成 token 直接腰斩。</p>
+</div>
+<div class="token-card">
+<div class="token-model">Gemini 4 Carbon（前沿）</div>
+<div class="token-drop">减少近五分之一</div>
+<div class="bar-track"><div class="bar-fill bar-carbon"></div></div>
+<p class="token-note">即便是最强模型，借助标准化工具依然能进一步压缩冗余推理开销。</p>
+</div>
+</div>
+<p class="sec-insight">这条结果颠覆了“科研任务必须堆最大模型”的直觉：高质量领域技能既抹平了轻量模型与前沿模型的准确率鸿沟，又把单次推理成本压到更低。</p>
+</section>
+<!-- 7. BOUNDARIES & ACCESS -->
+<section class="boundary-band">
+<div class="limit-box">
+<span class="sec-kicker k-accent3">诚实的能力边界</span>
+<h3>哪些问题 LC-MS/MS 与智能体仍然回答不了</h3>
+<ul class="compact-list">
+<li><strong>物理测量上限：</strong>镜像异构体（对映体）和部分极近异构体的碎裂方式几乎一致，仅凭 LC-MS/MS 谱图无法区分，必须依赖色谱保留时间、离子迁移率或核磁共振（NMR）。</li>
+<li><strong>全新未知分子：</strong>许多尚未收录于任何数据库的天然产物无法被直接检索确认。此时 Antigravity 的定位是给出带分子式预测、峰归属和注释表的“高起点草稿”，把科学判断权留给化学家。</li>
+</ul>
+</div>
+<div class="access-box">
+<span class="sec-kicker k-accent2">开放获取与科研支持</span>
+<h3>现已上线 Antigravity，同步开放万人免费配额</h3>
+<ul class="compact-list">
+<li><strong>即装即用：</strong>下载 Google Antigravity 应用并安装 Mass Spec 插件即可使用；企业用户可通过“Use Business Account”使用 Google Cloud 凭据登录。</li>
+<li><strong>科研资助计划：</strong>面向 <strong class="k-accent2">10,000 名科学家</strong>免费提供 <strong class="k-accent2">6 个月</strong> Antigravity 最高使用层级（滚动审核接入，现已开放申请）。</li>
+</ul>
+</div>
+</section>
+<!-- 8. MOSAIC TAKEAWAYS -->
+<section class="takeaways-section">
+<span class="sec-kicker k-accent4">全文综合</span>
+<h2 class="sec-title">最值得带走的 4 条洞见</h2>
+<div class="takeaways-mosaic">
+<article class="takeaway-tile t1">
+<span class="takeaway-tag">洞见 01 · 工具胜过裸奔</span>
+<h3>科研智能体的胜负手是“标准化技能”，不只是基座参数</h3>
+<p>同样是联网检索，让模型临时写脚本会漏掉 1/4 到 3/4 以上目标；换成社区验证过的标准化技能后，轻量模型也能飙到约 97% 准确率并省下近 4 倍 token。</p>
+</article>
+<article class="takeaway-tile t2">
+<span class="takeaway-tag">洞见 02 · 机理破平局</span>
+<h3>大模型真正的化学价值体现在“规则打平后的推理”</h3>
+<p>在 845 个异构体中，多个候选分子的谱图覆盖率同为 97.7%。语言模型结合中性丢失闭环、脱水峰缺失与断键罚分做化学核验，补上了纯算法打分的盲区。</p>
+</article>
+<article class="takeaway-tile t3">
+<span class="takeaway-tag">洞见 03 · 破壁而非黑箱</span>
+<h3>可审计证据链比“直接吐答案”更适合科学发现</h3>
+<p>系统把每一步去噪、公式评分、碎片映射和键断裂都写成透明报告。它没有替科学家做最终拍板，而是把原本数周的繁琐排查压缩到几小时，同时降低了代码和生信门槛。</p>
+</article>
+<article class="takeaway-tile t4">
+<span class="takeaway-tag">洞见 04 · 规模化前景</span>
+<h3>从单张谱图走向全代谢组学，正在撬动 95% 的质谱“暗物质”</h3>
+<p>一旦这种“大模型 + 智能体 + 领域技能”的组合扩展到整套代谢组学数据集，人类健康、环境监测和天然产物药物筛选都将迎来数量级的注释提速。</p>
+</article>
+</div>
+</section>
+<!-- 9. FULL TRANSLATION -->
+<section id="translation">
+<div class="translation-inner">
+<h2>完整译文</h2>
+<p class="authors-line">作者：Robert Brunck、Stefan Ganscha、Swaroop Guntupalli、Dariusz Lasecki、Gabriella Marfani、Jack Mason、Hussain Masoom、Rose Mirshafian、Eliseo Papa 和 Zoi Tsangalidou</p>
+<p class="lead-para">Mass Spec Skills 是我们与分析化学家合作、依托社区开发工具打造的一套技能。它让使用 Google Antigravity 的科学家能够解析串联质谱、系统呈现化学证据，即便运行轻量级模型，也能达到前沿级别的检索准确率。</p>
+<p>每一份血液、土壤或植物组织样本中，都含有种类繁多的小分子。它们包括营养物质、激素、药物及其代谢产物、污染物，以及具有治疗潜力的生物活性化合物。现代质谱仪仅从一滴样本提取液中，就能检测到数以万计的分子信号。仪器会测量带电分子的质量，并在串联质谱（tandem mass spectrometry，MS/MS）中进一步测量这些分子碎裂后产生的碎片质量。</p>
+<p>然而，这些测量结果并不会直接揭示分子结构。研究者无法立刻判断是哪种化合物产生了特定信号，也难以将其与生物学功能或下游应用联系起来。</p>
+<p>小分子的多样性至今大部分仍是未知领域。要全面绘制这张版图，研究者需要能够大规模地将质谱图转化为分子结构的方法。目前的标准做法，是将每张实测谱图与已知分子的参考谱图进行比对。但即便参考谱库持续扩充了十年，谱库检索平均也只能注释约 5% 的实测谱图，人体样本中的比例也只有 10%。其余无法注释的部分，被称为质谱学的“暗物质”。</p>
+<p>产生这些未注释信号的分子中，其实有许多早已收录在公共化学数据库里。只是它们的质谱图从未被记录下来，因此没有现成的参考谱可供比对。要解析这些分子，就必须直接根据观测到的碎片离子来推断其结构。</p>
+<p>分析化学家已经摸索出一套经过充分验证的分步流程，用来从串联质谱（MS/MS）中逐步缩小候选结构范围：先检索参考谱库，再确定分子式并从化学数据库拉取候选结构，最后拿每个候选结构去逐一核对实测碎片峰。</p>
+<p>每一步对应的工具早已存在，而且都是公开可用的。但要对每一张谱图走完这套完整流程，即便领域专家也得耗费大量时间。单次研究往往就会产出数千张谱图，人工分析根本跟不上节奏，结果绝大多数信号只能停留在未注释状态。</p>
+<p>今天，我们正式发布面向 Google Antigravity 的 Mass Spec Skills。这套领域技能把 Gemini 的化学推理能力，与代用户运行成熟质谱工具、查询公共化学数据库的能力结合在了一起。Antigravity 会调用这些技能、整合输出结果并进行化学推理，把完整的证据链条清晰地呈现给化学家审阅。</p>
+<p>对于已经收录在数据库中的分子，鉴定速度会大幅加快。对于尚未被发现的新分子，智能体同样能帮上忙：它会缩小分子式范围，标出有碎片证据支持的局部结构，为完整的结构解析指明方向。语言模型单靠自己做不到这些，因为把碎片匹配到具体结构，离不开精密的质量计算、在数百万化合物库中检索，以及对化学键断裂方式的模拟。把 Gemini 的推理能力与专用化学工具结合起来，正好把这些步骤融进了同一个工作流。</p>
+<blockquote>
+<p>“Antigravity 与 Mass Spec Skills 有望重塑我们基于天然产物的药物发现流程。它能大幅加快从复杂植物提取物中鉴定生物活性化合物的速度。哪怕面对高度复杂的分子结构，它的预测准确率依然非常惊人（在我们的大多数评估中超过 90%），而且还能给出详尽的 MS/MS 碎裂模式解析。这不仅能显著缩短化合物注释耗时，也能让我们更快、更有把握地优先推进有潜力的生物活性候选分子。”</p>
+</blockquote>
+<figure class="source-figure" data-source-image="0"><img alt="An infographic flowchart illustrating the four-step process of identifying a molecule from its spectrum: Prepare, Libraries, Formula to Structure, and Cross-check." class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/ZC6JSXIz2lVOvhwl/AGY_Mass-spec_fig-1__light.svg"/><img alt="An infographic flowchart illustrating the four-step process of identifying a molecule from its spectrum: Prepare, Libraries, Formula to Structure, and Cross-check." class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/s22C91WLRrNRVyLF/AGY_Mass-spec_fig-1__dark.svg"/>
+<figcaption>图 1. 如何从串联质谱鉴定一个分子：信号预处理、检索参考谱库、推断分子式并对候选结构排序，随后进行交叉检验与精炼。每一步均由基于成熟开源工具构建的 Mass Spec Skills 执行。</figcaption>
+</figure>
+<p>研究者只需用日常语言描述任务目标和仪器特定的质量容差，不必逐个去配置底层工具。智能体会自动挑选并串联相关技能，大大降低了不熟悉计算工具的科学家的上手门槛。仅凭一条提示词，智能体就能把一张未注释的串联质谱一路推进到候选化学结构和可审计的分析报告（图 2）。</p>
+<figure class="source-figure" data-source-image="1"><img alt="A user interface text input card containing a prompt to run structure elucidation on an MS2 spectrum file." class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/uA0uODt1WDAW73Tw/Antigravity__prompt_figure_02__light.svg"/><img alt="A user interface text input card containing a prompt to run structure elucidation on an MS2 spectrum file." class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/yrnv1csua3qQTBpH/Antigravity__prompt_figure_02__dark.svg"/>
+<figcaption>图 2. 智能体对原始记录进行预处理，确定分子式为 C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O，对照模拟碎片和中性丢失对 845 个 PubChem 同分异构体进行排序，并在首选候选结构旁汇总证据。同时，它还会生成一份详尽报告，将预测的碎片亚结构映射到 19 个信号峰中的 14 个（占碎片总强度的 97.7%）。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="2"><img alt="A screenshot of a dark-mode chemical analysis interface showing an MS2 mass spectrometry structure elucidation report, featuring molecular structures, an annotated spectrum plot, and data tables." decoding="async" height="914" loading="lazy" src="https://lh3.googleusercontent.com/05L6anjVe9-5UuaQUuZcHq4gTVgYtSp_vzPsKnDPJG6yA2wDwbxG1TzDyscUw59HefkHA06VguB-NmGKIiYlFiltIJEUIwIMfatFqhbWKxKZHpYwfA=w1440" width="1440"/></figure>
+<p>该工作流的每一个阶段也可以单独运行，用来处理各种日常小型任务，从清理充满噪声的原始记录，到注释谱峰或比较候选异构体：</p>
+<figure class="source-figure" data-source-image="3"><img alt='a Gemini prompt box containing the prompt "Clean this spectrum." with a "Carbon" dropdown selector and a microphone icon.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/hfHGXtlfSy-wGvAq/Antigravity__prompt-carousel__16x9__light_01.svg"/><img alt='a Gemini prompt box containing the prompt "Clean this spectrum." with a "Carbon" dropdown selector and a microphone icon.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/UvDO7poyLUAzBN3j/Antigravity__prompt-carousel__16x9__dark_01.svg"/>
+<figcaption><strong>识别前体离子并去除基线噪声：</strong>智能体将负离子模式下的前体峰 m/z 395.1387（[M−H]<sup>−</sup>）换算为 396.1459 Da 的中性分子质量。随后借助可配置强度阈值的 matchms，从原始记录中剔除 1,700 多个低强度背景噪声尖峰，留下干净的碎片信号谱供后续结构分析使用。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="4"><img alt='A Gemini prompt box containing the prompt "Search reference libraries for this spectrum."' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/MjC0_dNBw38OqMfQ/Antigravity__prompt-carousel__16x9__light_02.svg"/><img alt='A Gemini prompt box containing the prompt "Search reference libraries for this spectrum."' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/kMpth7ODLgqJY0Ry/Antigravity__prompt-carousel__16x9__dark_02.svg"/>
+<figcaption><strong>检索公共参考谱库排查已知化合物：</strong>智能体按照用户指定或与仪器匹配的质量容差，查询实验 MS/MS 参考谱库（GNPS 和 MoNA），并通过余弦相似度对去噪后的碎片峰打分。在这个案例中，检索未返回高置信度的谱库匹配结果，促使智能体自动转入分子式预测和化学数据库检索。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="5"><img alt='A Gemini prompt box displaying the prompt "Predict the molecular formula for this spectrum." with a "Carbon" dropdown button and a microphone icon.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/tMXd-snp1ssBu6qj/Antigravity__prompt-carousel__16x9__light_03.svg"/><img alt='A Gemini prompt box displaying the prompt "Predict the molecular formula for this spectrum." with a "Carbon" dropdown button and a microphone icon.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/nQmugcM4jwOtgnWN/Antigravity__prompt-carousel__16x9__dark_03.svg"/>
+<figcaption><strong>锁定精确的元素组成：</strong>结合中性分子质量和覆盖十种候选元素的 SIRIUS 碎裂树打分，智能体以 −1.5 ppm 的质量误差锁定含氯分子式 C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O（得分 37.86，遥遥领先于第二名的 28.33），并确认主要碎片的分子式之和正好等于完整分子。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="6"><img alt='A text input field containing the prompt "Annotate the peaks in this LC-MS/MS spectrum." with a "Carbon" dropdown, a plus icon, and a microphone icon at the bottom.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/V2JqvRZ8F3Zz9gs-/Antigravity__prompt-carousel__16x9__light_04.svg"/><img alt='A text input field containing the prompt "Annotate the peaks in this LC-MS/MS spectrum." with a "Carbon" dropdown, a plus icon, and a microphone icon at the bottom.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/XmfwMx2RYUbH0scL/Antigravity__prompt-carousel__16x9__dark_04.svg"/>
+<figcaption><strong>归属碎片峰与诊断性中性丢失：</strong>借助 MAGMa、MetFrag 以及成对中性丢失查找，智能体解释了 97.7% 的碎片总强度（匹配 19 个预处理峰中的 14 个）。它通过连续的氯化氢（HCl）和异氰酸（HNCO）中性丢失将实测峰关联起来，从而确定氯原子和脲基位于分子的同一半侧。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="7"><img alt='A text input box displaying the prompt "Compare the evidence of two structure candidates." with options for "Carbon" and a microphone icon.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/PAE8mYmvn9In6hMb/Antigravity__prompt-carousel__16x9__light_05.svg"/><img alt='A text input box displaying the prompt "Compare the evidence of two structure candidates." with options for "Carbon" and a microphone icon.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/9jUT9vQWmF_iY8DN/Antigravity__prompt-carousel__16x9__dark_05.svg"/>
+<figcaption><strong>用反应化学机理打破同分平局：</strong>当 PubChem 中的多个顶尖异构体解释了完全相同比例的预处理谱图（19 个峰中的 14 个，占碎片总强度的 97.7%）时，智能体会检验它们的化学键连接方式和官能团是否符合实测碎裂路径。它据此排除了缺少中心脲键的候选结构，并挑出能合理解释主要断键的首选分子。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="8"><img alt='A Gemini prompt box containing the text "Visualise the predicted structure." with a plus icon, an "Argon" dropdown menu, and a microphone icon at the bottom.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/xPwvb6zuVcAWEkif/Antigravity__prompt-carousel__16x9__light_06.svg"/><img alt='A Gemini prompt box containing the text "Visualise the predicted structure." with a plus icon, an "Argon" dropdown menu, and a microphone icon at the bottom.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/zCTgfjW-vBCY-Hvf/Antigravity__prompt-carousel__16x9__dark_06.svg"/>
+<figcaption><strong>校验最终分子及其断裂位点：</strong>智能体调用 RDKit 验证胜出结构在化学上是否合理，核对其精确质量和分子式，然后绘制二维分子结构图，并高亮标出产生主导碎片对的中心断裂键。</figcaption>
+</figure>
+<blockquote>
+<p>“Antigravity 和 Mass Spec Skills 让我们处理 MS/MS 数据的能力实现了一次巨大飞跃。借助智能体 AI 挖掘现有知识并形成从头结构预测，原本需要数天甚至数月分析与文献调研的复杂过程，如今被压缩到了几小时。在天然产物领域，化学家立刻就拥有了一件利器，可以根据目标代谢物类别对数据特征排定优先级，从而打造更智能、大幅提速的药物发现工作流。”</p>
+</blockquote>
+<h3>从原始谱图到分子结构的端到端解析</h3>
+<p>为了看清各项化学证据在实战中如何严丝合缝地拼合在一起，我们来看图 2 端到端运行中的那张负离子串联质谱（前体离子 [M−H]<sup>−</sup> 位于 m/z 395.1387；图 3）。</p>
+<figure class="source-figure" data-source-image="9"><img alt="A screenshot of the Google Antigravity interface for mass spectrometry structure elucidation, showing detailed MS2 spectrum graphs and analyzed neutral losses in response to a user prompt." decoding="async" height="914" loading="lazy" src="https://lh3.googleusercontent.com/tfASjYIZzUxSNgnsX6ckv9WJemi0esg5LI4MzkFhF5qY3odc2K_JuSDfjSvyf-A9RmBBdz8FdPfI4EPzNu9_uFds_5kX6z-AbC9l7wLANdjKDAHGeg=w1440" width="1440"/>
+<figcaption>图 3. 上图：负离子串联质谱（[M−H]<sup>−</sup> 前体峰位于 m/z 395.1387；1,761 个原始峰经滤波保留 19 个预处理峰），涉及已知中性丢失峰对的信号峰以红色高亮标出，其中包括由中心脲键断裂生成的两个互补半体：m/z 162.1037（45.1%）和 m/z 232.0283（6.8%）。下图：放大展示的碎片区（m/z 85–245），标有文献记载的中性丢失路径，呈现了从 m/z 232.0283 出发（经 m/z 196.0511 和 m/z 189.0238 至 m/z 153.0453）的闭合 HCl 与 HNCO 丢失环路，以及次级的 NH<sub>3</sub> 和 H<sub>2</sub> 丢失。</figcaption>
+</figure>
+<p>传统上，负离子谱图比正离子记录难注释得多。原因在于参考谱库资源有限，而且碎裂机理的研究也不够充分。在禁用谱库查询的条件下，智能体使用 SIRIUS 确定了分子式 C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O。在碎裂树中，该分子干脆地断裂为两个互补半体：m/z 162.1037（[C<sub>9</sub>H<sub>12</sub>N<sub>3</sub>]<sup>−</sup>）和 m/z 232.0283（[C<sub>11</sub>H<sub>7</sub>ClN<sub>3</sub>O]<sup>−</sup>），二者的分子式相加正好还原出完整前体。从 m/z 232.0283 这一半出发，HCl 和异氰酸（HNCO）以两种先后顺序连续发生中性丢失，形成一个闭合环路，明确指向中心存在脲键连接。</p>
+<p>确定了分子式和这些碎裂线索后，智能体从 PubChem 检索出全部 845 个 C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O 异构体并逐一评分。多个高分候选分子——包括一个稠合三唑并苯并氮杂䓬醇异构体（CID 154638626）——都解释了 19 个预处理峰中的 14 个，覆盖 97.7% 的碎片总强度。于是，由 Gemini 驱动的智能体进一步检验它们在化学上是否与实测丢失路径相符。该三唑并苯并氮杂䓬醇异构体缺少脲键，根本没有丢失 HNCO 的路径；此外，尽管它带有一个仲醇基团，但在预期出现脱水丢失的质量位置（m/z 377.1281 和 m/z 214.0178）上，谱图里只有基线噪声。接着，智能体从 845 个异构体中筛选出含有中心脲键、且能断裂为上述两个实测半体的结构，一举排除了排在第二名的酰胺类近亲异构体（CID 55558151；图 4），把候选名单收窄到五个脲基位置异构体。最终，来自氯苯-吡唑一侧的次级碎片（m/z 206.0485 和 m/z 126.0114）精准锁定了真实分子（CID 137835447）。经过验证的真实结构与两个被排除的非脲类异构体，在谱图上覆盖了完全相同的 97.7% 碎片总强度，因此区分它们必须靠检验各自的碎裂路径。</p>
+<figure class="source-figure" data-source-image="10"><img alt="Google Antigravity interface displaying a side-by-side molecular structure comparison of two chemical candidates with highlighted differences." decoding="async" height="914" loading="lazy" src="https://lh3.googleusercontent.com/bjGvBMiAMrU7RQH0n5TI8wfeFZwO-b9Zmu0202SqJBFPZrv_3Ab2EUh3B2isXEHI5DVorSZhXIQ-U1353UO5dzrkes3M9v-4nvfXJpJQsDGW3i2kPA=w1440" width="1440"/>
+<figcaption>图 4. C<sub>20</sub>H<sub>21</sub>ClN<sub>6</sub>O 排名前二的候选异构体并排对比。二者在 MAGMa 中均匹配 19 个预处理峰中的 14 个（占碎片总强度的 97.7%），区别在于中心哌啶环的连接方向相反。左图：经验证的第一名结构（CID 137835447），其不对称脲键的 C−N 键可直接断裂为 m/z 162.1037 和 m/z 232.0283，且碳连嘧啶无需破坏芳香环即可生成低质量碎片（m/z 93.0463–119.0611）（总断键罚分 26.0）。右图：第二名候选结构（CID 55558151），哌啶环反向连接使脲键变成了酰胺键（需要断裂 C−C 键），同时氮连嘧啶没有相连的碳原子，无法在不破坏芳香环的情况下形成 [C<sub>5</sub>H<sub>5</sub>N<sub>2</sub>]<sup>−</sup>（m/z 93.0463）（总断键罚分 49.0；数值越低代表断键惩罚越小）。</figcaption>
+</figure>
+<p>谱图覆盖率衡量的只是候选分子仅凭质量匹配到了多少峰强度，并不会检验它的官能团和键连接方式在化学上能否合理生成这些碎片。像分析化学家那样，用诊断性中性丢失和断键机理逐一核验候选结构，让 Antigravity 得以自主剔除高分误匹配，并最终确认正确结构。</p>
+<h3>轻量模型也能实现可靠的谱库鉴定与验证</h3>
+<p>即便某个化合物的参考谱图早已存放在公共谱库里，想把它准确找出来并完成验证，也远不是给 AI 智能体接通互联网那么简单。为了评估 Antigravity 在端到端鉴定与验证上的可靠性，我们从 MoNA 的 Enamine REAL MS/MS 数据集中抽取了 100 种化合物（其结构也均收录于 PubChem），并事先过滤掉了碎裂不足的记录（例如几乎没有碎裂的完整前体离子或二聚体）。</p>
+<p>我们对比了三种配置：（1）不联网、无技能的 Antigravity（测试模型仅凭峰表能推演出什么）；（2）拥有用户授权联网权限的 Antigravity，可代用户查询公共谱库与数据库；（3）在同样联网权限基础上加载 Mass Spec Skills 的 Antigravity。我们在三款模型上分别运行了测试：轻量级的 Gemini 3.8 Flash，以及两款前沿模型 Gemini 4 Argon 和 Gemini 4 Carbon。</p>
+<p>在无联网、无技能的情况下，三款模型的准确率全部低于 4%。这证实了模型无法仅靠峰表可靠地推断分子结构。开放受限的联网权限后，智能体确实能去查询在线谱库，但临时从零编写的检索脚本在处理前体质量窗口、加合离子和噪声峰时非常脆弱。这导致两款前沿模型漏掉了四分之一到三分之一的谱图，而轻量级模型更是漏掉了超过四分之三。</p>
+<p>加入 Mass Spec Skills 之后，三款模型在约 97% 的尝试中都成功鉴定并验证出了精确的分子结构，轻量级模型的准确率追平了前沿模型（图 5a）。</p>
+<p>领域技能还大幅削减了 token 成本和计算投入。在无联网无技能时，模型为了从原始峰表硬推结构，每次尝试消耗的 token 最多；仅开放联网时，模型依然要把大量 token 花在临时拼凑 API 查询和调试一次性脚本上。配上 Mass Spec Skills 后，Antigravity 中的智能体直接调用经过验证的现成技能，让每款模型的单次尝试生成 token 数都明显下降：Flash 减少了近四倍，Argon 减少了一半，Carbon 减少了近五分之一（图 5b）。</p>
+<figure class="source-figure" data-source-image="11"><img alt='A bar chart comparing exact-match accuracy (%) across three AI models—Gemini 3.8 Flash, Gemini 4 Argon, and Gemini 4 Carbon—under three conditions: "No internet, no skills" (extremely low), "Internet" (moderate to high), and "Internet + skills" (consistently near 100%).' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/IsxadwTjRmxuf9LN/AGY_Mass-spec_fig-7__light.svg"/><img alt='A bar chart comparing exact-match accuracy (%) across three AI models—Gemini 3.8 Flash, Gemini 4 Argon, and Gemini 4 Carbon—under three conditions: "No internet, no skills" (extremely low), "Internet" (moderate to high), and "Internet + skills" (consistently near 100%).' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/FjACnUOCWdBPOhF5/AGY_Mass-spec_fig-7__dark.svg"/>
+<figcaption>图 5a. 100 张公开参考谱库基准谱图上的精确匹配鉴定准确率（每张谱图测试三次），对比了单独运行 Antigravity（无联网、无技能）、仅联网以及联网加 Mass Spec Skills 三种配置（展示均值及 95% 置信区间）。运行时间超过一小时预算的尝试记为失败（0% 准确率）；已排除临时性的基础设施与配额故障。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="12"><img alt='A bar chart showing the relative generated tokens for three Gemini models (3.8 Flash, 4 Argon, and 4 Carbon) under three configurations: "No internet, no skills" (grey, resulting in the highest relative tokens), "Internet" (light blue, moderate tokens), and "Internet + skills" (blue, resulting in the fewest tokens).' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/2aj6bbgSOGsnalbJ/AGY_Mass-spec_fig-8__light.svg"/><img alt='A bar chart showing the relative generated tokens for three Gemini models (3.8 Flash, 4 Argon, and 4 Carbon) under three configurations: "No internet, no skills" (grey, resulting in the highest relative tokens), "Internet" (light blue, moderate tokens), and "Internet + skills" (blue, resulting in the fewest tokens).' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/6U_Qu8EI0ypc3ApI/AGY_Mass-spec_fig-8__dark.svg"/>
+<figcaption>图 5b. 同一批基准测试中每次尝试生成的 token 数，以仅联网配置下的 Gemini 4 Argon 为基准（虚线位于 1.0×；展示均值及 95% 置信区间，已排除临时性的基础设施与配额故障）。</figcaption>
+</figure>
+<blockquote>
+<p>“最近我一直在试用配备了 Mass Spec Skills 的 Antigravity，体验非常惊艳。它把门槛拉得很低，哪怕用户没有编程经验、不精通专业领域工具，甚至没有生物化学背景，也能上手开展高级分析。它也远远不只是一款自动化软件工具。将 Gemini、AI 智能体和 Mass Spec Skills 结合在一起，构成了一个‘黄金铁三角’，用起来就像雇佣了一支虚拟科研团队——它释放了巨大潜力，让任何推动科学发现的人都能快速搭建和测试定制工作流、提出新思路、攻克棘手难题。”</p>
+</blockquote>
+<h3>协作式化学分析助手</h3>
+<p>Antigravity 的 Mass Spec Skills 把学界信赖的质谱分析工具与透明的智能体推理结合起来。它接手了谱图解析中耗时费力的基础工作，同时把需要科学判断的关键决策权牢牢留在化学家手中。</p>
+<p>不过，有些问题单靠一张 LC-MS/MS 谱图根本无法回答，例如镜像对称的分子以及部分结构极其相近的异构体。这些分子的碎裂方式几乎一模一样，要区分它们，必须借助色谱保留时间、离子迁移率或核磁共振（NMR）等其他测量手段。</p>
+<p>对于真正全新的未知分子（包括许多天然产物），由于它们尚未被任何现有数据库收录，Antigravity 无法凭空检索或独立确认其结构。尽管如此，它仍能给出预测分子式、谱峰归属和详尽注释表，为化学家提供一个扎实的研究起点。</p>
+<p>将自动化谱图解析从单张谱图扩展到完整的代谢组学研究，有望帮助研究者在人类健康、环境科学和天然产物发现领域，识别出更多未知小分子。</p>
+<h3>致谢</h3>
+<p>Mass Spec Skills 今日已在 Google Antigravity 上线。下载 Antigravity App 并安装 Mass Spec 插件，即可开始使用这些技能。</p>
+<p>企业用户今天也可以在 Antigravity 上直接体验 Mass Spec Skills：只需选择“Use Business Account”，并使用您的 Google Cloud 凭据登录应用即可。</p>
+<p>为进一步加快科研步伐，我们将向 10,000 名科学家免费提供为期 6 个月的 Google Antigravity 最高使用层级（按滚动方式分批接入，具体视资格审核、容量与遴选情况而定）。目前申请通道已正式开放。</p>
+<p class="ack-contributors">感谢 Joao Madeira Araujo、Andrew Campbell、Valentin De Bortoli、Antoine Dedieu、Arnaud Doucet、Julian Eisenschlos、Romu Elie、Doug Fritz、Gena Hong、Dan Horgan、Victoria Johnston、Anna Koivuniemi、Ira Korshunova、Agata Laydon、Vlad Mnih、Filip Radlinski、Sukhdeep Singh、Artem Sobolev、Lexi Walker 以及 Biocompatibility 团队的贡献。</p>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
