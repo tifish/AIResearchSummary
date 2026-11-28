@@ -1,7 +1,8 @@
 """Render pages through Browser MCP's connected, logged-in daily browser.
 
-Only this fetch's background tab is operated on or closed. No browser launch,
-profile, debug port, global MCP configuration, or shared daemon shutdown.
+Automatically launches Microsoft Edge if no browser process is running. Only
+this fetch's background tab is operated on or closed; never changes profile,
+debug port, global MCP configuration, or shuts down the browser or daemon.
 """
 from __future__ import annotations
 

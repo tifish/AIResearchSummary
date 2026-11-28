@@ -12,7 +12,7 @@
 python -m pip install -r requirements.txt
 ```
 
-在日常已登录的 Chrome 中安装并连接 **Browser MCP 扩展**，保持浏览器和扩展连接可用。脚本直接启动自己的 `npx --yes @browsermcp/mcp@2.5.0` stdio 客户端，不修改全局 MCP 配置；首次使用 npx 需要联网下载该固定版本。
+在日常已登录的 Edge / Chrome 中安装并连接 **Browser MCP 扩展**，保持浏览器和扩展连接可用。如果抓取时检测到本机未启动任何浏览器进程，脚本会自动以默认配置后台最小化启动 **Microsoft Edge** 并等待 Browser MCP 扩展连上（可通过 `AIRS_AUTO_LAUNCH_EDGE=0` 关闭、`AIRS_EDGE_BIN` 指定路径）。脚本直接启动自己的 `npx --yes @browsermcp/mcp@2.5.0` stdio 客户端，不修改全局 MCP 配置；首次使用 npx 需要联网下载该固定版本。
 
 抓取分两步：
 

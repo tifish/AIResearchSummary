@@ -103,6 +103,69 @@ class LifecycleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.goto(url)
 
+    def test_is_browser_running_ignores_webview2_and_detects_edge(self):
+        webview_only = subprocess.CompletedProcess(
+            ['tasklist'], 0, stdout='"msedgewebview2.exe","1234","Console","1","10,000 K"\n', stderr=''
+        )
+        with_edge = subprocess.CompletedProcess(
+            ['tasklist'], 0, stdout='"msedgewebview2.exe","1234","Console","1","10,000 K"\n"msedge.exe","5678","Console","1","80,000 K"\n', stderr=''
+        )
+        with patch.object(browser.sys, 'platform', 'win32'):
+            with patch.object(browser.subprocess, 'run', return_value=webview_only):
+                self.assertFalse(browser._is_browser_running())
+            with patch.object(browser.subprocess, 'run', return_value=with_edge):
+                self.assertTrue(browser._is_browser_running())
+
+    def test_ensure_edge_running_launches_only_when_no_browser_running(self):
+        with patch.object(browser, '_auto_launch_enabled', return_value=True), \
+             patch.object(browser, '_is_browser_running', return_value=False), \
+             patch.object(browser, '_launch_edge', return_value=True) as launch:
+            self.assertTrue(browser.ensure_edge_running())
+            launch.assert_called_once()
+
+        with patch.object(browser, '_auto_launch_enabled', return_value=True), \
+             patch.object(browser, '_is_browser_running', return_value=True), \
+             patch.object(browser, '_launch_edge', return_value=True) as launch:
+            self.assertFalse(browser.ensure_edge_running())
+            launch.assert_not_called()
+
+        with patch.object(browser, '_auto_launch_enabled', return_value=False), \
+             patch.object(browser, '_is_browser_running', return_value=False), \
+             patch.object(browser, '_launch_edge', return_value=True) as launch:
+            self.assertFalse(browser.ensure_edge_running())
+            launch.assert_not_called()
+
+    def test_browser_page_retries_after_auto_launching_edge(self):
+        client = Mock()
+        client.launched_browser = False
+        client.call.side_effect = [
+            RuntimeError('Browser MCP command failed: tab'),
+            RuntimeError('Browser MCP command failed: tab'),
+            '✓ tab new about:blank — tab 202',
+            '✓ tab close 202',
+        ]
+        with patch.object(browser, 'MCPClient', return_value=client), \
+             patch.object(browser, 'ensure_edge_running', return_value=True) as ensure, \
+             patch.object(browser.time, 'sleep'):
+            with browser.BrowserPage() as p:
+                self.assertEqual(p.tab, '202')
+        ensure.assert_called_once()
+        self.assertEqual(client.call.call_count, 4)
+        client.close.assert_called_once()
+
+    def test_browser_page_does_not_retry_when_browser_already_running(self):
+        client = Mock()
+        client.launched_browser = False
+        client.call.side_effect = RuntimeError('Browser MCP command failed: tab')
+        with patch.object(browser, 'MCPClient', return_value=client), \
+             patch.object(browser, 'ensure_edge_running', return_value=False) as ensure:
+            with self.assertRaisesRegex(RuntimeError, 'tab'):
+                with browser.BrowserPage():
+                    pass
+        ensure.assert_called_once()
+        self.assertEqual(client.call.call_count, 1)
+        client.close.assert_called_once()
+
 
 class PaginationTests(unittest.TestCase):
     def test_date_stop_is_primary_and_does_not_click_again(self):

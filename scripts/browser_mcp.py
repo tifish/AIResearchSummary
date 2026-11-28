@@ -9,10 +9,14 @@ import asyncio
 import atexit
 import base64
 from concurrent.futures import Future
+import csv
 import json
+import os
 import queue
 import re
 import shutil
+import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -20,8 +24,103 @@ import warnings
 
 MCP_PACKAGE = "@browsermcp/mcp@2.5.0"
 CHUNK_SIZE = 4000
+EDGE_CONNECT_WAIT_SECONDS = 30.0
+EDGE_RETRY_POLL_SECONDS = 1.0
+_BROWSER_PROCESS_NAMES = frozenset({
+    "msedge.exe",
+    "chrome.exe",
+    "brave.exe",
+    "vivaldi.exe",
+    "opera.exe",
+    "arc.exe",
+})
 _PAGES = set()
 _LOCK = threading.RLock()
+
+
+def _auto_launch_enabled() -> bool:
+    raw = os.environ.get("AIRS_AUTO_LAUNCH_EDGE", "1").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
+def _is_browser_running() -> bool:
+    """Return True if a supported Chromium browser process is already running."""
+    if sys.platform != "win32":
+        return True
+    try:
+        result = subprocess.run(
+            ["tasklist", "/FO", "CSV", "/NH"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return True
+    if result.returncode != 0:
+        return True
+    for row in csv.reader(result.stdout.splitlines()):
+        if row and row[0].strip().lower() in _BROWSER_PROCESS_NAMES:
+            return True
+    return False
+
+
+def _find_edge_executable() -> str | None:
+    override = os.environ.get("AIRS_EDGE_BIN", "").strip()
+    if override and os.path.isfile(override):
+        return override
+    on_path = shutil.which("msedge")
+    if on_path:
+        return on_path
+    if sys.platform == "win32":
+        candidates = [
+            os.path.join(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"), "Microsoft", "Edge", "Application", "msedge.exe"),
+            os.path.join(os.environ.get("PROGRAMFILES", r"C:\Program Files"), "Microsoft", "Edge", "Application", "msedge.exe"),
+            os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
+        ]
+        for path in candidates:
+            if path and os.path.isfile(path):
+                return path
+    return None
+
+
+def _launch_edge() -> bool:
+    edge_bin = _find_edge_executable()
+    if not edge_bin:
+        return False
+    kwargs = {
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+        "close_fds": True,
+    }
+    if sys.platform == "win32":
+        startupinfo = subprocess.STARTUPINFO()
+        startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startupinfo.wShowWindow = 7  # SW_SHOWMINNOACTIVE: start minimized without stealing focus
+        kwargs["startupinfo"] = startupinfo
+        kwargs["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen([edge_bin], **kwargs)
+    return True
+
+
+def ensure_edge_running() -> bool:
+    """Launch Microsoft Edge if no browser process is running.
+
+    Returns True when this call launched Edge, False if a browser was already
+    running, auto-launch is disabled, or Edge could not be found.
+    """
+    if not _auto_launch_enabled():
+        return False
+    with _LOCK:
+        if _is_browser_running():
+            return False
+        launched = _launch_edge()
+        if launched:
+            print("browser_mcp: no running browser detected; launched Microsoft Edge.", file=sys.stderr, flush=True)
+        return launched
 
 
 class MCPClient:
@@ -36,6 +135,7 @@ class MCPClient:
         self.requests = queue.Queue()
         self.ready = Future()
         self.closed = False
+        self.launched_browser = False
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
         try:
@@ -43,6 +143,7 @@ class MCPClient:
         except BaseException:
             self.close()
             raise
+        self.launched_browser = ensure_edge_running()
 
     def _run(self):
         failure = RuntimeError("Browser MCP client disconnected")
@@ -131,16 +232,34 @@ class BrowserPage:
         self.transfer_stats = None
         self._html_cache = None
 
+    def _open_task_tab(self) -> str:
+        launched = getattr(self.client, "launched_browser", False) is True
+        wait_seconds = float(os.environ.get("AIRS_EDGE_WAIT_SECONDS", str(EDGE_CONNECT_WAIT_SECONDS)))
+        deadline = time.monotonic() + max(0.0, wait_seconds)
+        while True:
+            try:
+                output = self.client.call("tab new about:blank")
+                match = re.search(r"— tab (\d+)", output)
+                if not match:
+                    raise RuntimeError("Browser MCP returned no task tab ID; check extension")
+                return match[1]
+            except RuntimeError:
+                if not launched:
+                    launched = ensure_edge_running()
+                    if launched:
+                        deadline = time.monotonic() + max(0.0, wait_seconds)
+                        continue
+                    raise
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(EDGE_RETRY_POLL_SECONDS)
+
     def __enter__(self):
         self.client = MCPClient(self.timeout_ms / 1000)
         with _LOCK:
             _PAGES.add(self)
         try:
-            output = self.client.call("tab new about:blank")
-            match = re.search(r"— tab (\d+)", output)
-            if not match:
-                raise RuntimeError("Browser MCP returned no task tab ID; check extension")
-            self.tab = match[1]
+            self.tab = self._open_task_tab()
             return self
         except BaseException:
             self.close()
