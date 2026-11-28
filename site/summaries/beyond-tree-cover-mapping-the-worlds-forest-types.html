@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>不止于树冠覆盖：绘制全球森林类型地图</title>
+<style>
+:root {
+  --bg: #f6f5f0;
+  --card: #ffffff;
+  --surface-alt: #ebf1ec;
+  --surface-warm: #faf3e6;
+  --surface-cool: #eaf3f9;
+  --surface-plum: #f4eef9;
+  --surface-deep: #112a22;
+  --deep-ink: #f2f7f4;
+  --deep-muted: #b5cbbd;
+  --deep-line: rgba(255, 255, 255, 0.16);
+  --deep-badge-bg: rgba(74, 222, 128, 0.16);
+  --deep-badge-ink: #86efac;
+  --ink: #18211c;
+  --muted: #4d5d54;
+  --line: #d4dfd7;
+  --table-head: #e2ece5;
+  --table-stripe: #f5f9f6;
+  --accent: #166534;
+  --accent2: #b45309;
+  --accent3: #0369a1;
+  --accent4: #7e22ce;
+  --hl: rgba(22, 101, 52, 0.12);
+  --hl2: rgba(180, 83, 9, 0.13);
+  --hl3: rgba(3, 105, 161, 0.12);
+  --hl4: rgba(126, 34, 206, 0.11);
+  --bar-track: #d7e3eb;
+  --shadow: 0 8px 24px rgba(17, 42, 34, 0.06);
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f5f0;
+  --card: #ffffff;
+  --surface-alt: #ebf1ec;
+  --surface-warm: #faf3e6;
+  --surface-cool: #eaf3f9;
+  --surface-plum: #f4eef9;
+  --surface-deep: #112a22;
+  --deep-ink: #f2f7f4;
+  --deep-muted: #b5cbbd;
+  --deep-line: rgba(255, 255, 255, 0.16);
+  --deep-badge-bg: rgba(74, 222, 128, 0.16);
+  --deep-badge-ink: #86efac;
+  --ink: #18211c;
+  --muted: #4d5d54;
+  --line: #d4dfd7;
+  --table-head: #e2ece5;
+  --table-stripe: #f5f9f6;
+  --accent: #166534;
+  --accent2: #b45309;
+  --accent3: #0369a1;
+  --accent4: #7e22ce;
+  --hl: rgba(22, 101, 52, 0.12);
+  --hl2: rgba(180, 83, 9, 0.13);
+  --hl3: rgba(3, 105, 161, 0.12);
+  --hl4: rgba(126, 34, 206, 0.11);
+  --bar-track: #d7e3eb;
+  --shadow: 0 8px 24px rgba(17, 42, 34, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1210;
+    --card: #131c18;
+    --surface-alt: #16231d;
+    --surface-warm: #211b13;
+    --surface-cool: #121e27;
+    --surface-plum: #1d1626;
+    --surface-deep: #091713;
+    --deep-ink: #edf5f0;
+    --deep-muted: #98b2a4;
+    --deep-line: rgba(255, 255, 255, 0.14);
+    --deep-badge-bg: rgba(74, 222, 128, 0.16);
+    --deep-badge-ink: #86efac;
+    --ink: #e5eee9;
+    --muted: #9bb0a4;
+    --line: #27372f;
+    --table-head: #1a2a22;
+    --table-stripe: #101815;
+    --accent: #4ade80;
+    --accent2: #fbbf24;
+    --accent3: #38bdf8;
+    --accent4: #c084fc;
+    --hl: rgba(74, 222, 128, 0.18);
+    --hl2: rgba(251, 191, 36, 0.18);
+    --hl3: rgba(56, 189, 248, 0.18);
+    --hl4: rgba(192, 132, 252, 0.18);
+    --bar-track: #1f3340;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c1210;
+  --card: #131c18;
+  --surface-alt: #16231d;
+  --surface-warm: #211b13;
+  --surface-cool: #121e27;
+  --surface-plum: #1d1626;
+  --surface-deep: #091713;
+  --deep-ink: #edf5f0;
+  --deep-muted: #98b2a4;
+  --deep-line: rgba(255, 255, 255, 0.14);
+  --deep-badge-bg: rgba(74, 222, 128, 0.16);
+  --deep-badge-ink: #86efac;
+  --ink: #e5eee9;
+  --muted: #9bb0a4;
+  --line: #27372f;
+  --table-head: #1a2a22;
+  --table-stripe: #101815;
+  --accent: #4ade80;
+  --accent2: #fbbf24;
+  --accent3: #38bdf8;
+  --accent4: #c084fc;
+  --hl: rgba(74, 222, 128, 0.18);
+  --hl2: rgba(251, 191, 36, 0.18);
+  --hl3: rgba(56, 189, 248, 0.18);
+  --hl4: rgba(192, 132, 252, 0.18);
+  --bar-track: #1f3340;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.72;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent3);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+}
+
+/* Hero */
+.hero {
+  background: var(--surface-deep);
+  color: var(--deep-ink);
+  border-radius: 20px;
+  padding: 36px 36px 32px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--deep-line);
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--deep-muted);
+  margin-bottom: 18px;
+}
+
+.hero-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--deep-badge-bg);
+  color: var(--deep-badge-ink);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hero-meta a {
+  color: var(--deep-badge-ink);
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+}
+
+.en-title {
+  margin: 0 0 22px;
+  font-size: clamp(15px, 2vw, 18px);
+  font-weight: 400;
+  color: var(--deep-muted);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.lede {
+  margin: 0;
+  padding: 16px 18px;
+  border-left: 4px solid var(--deep-badge-ink);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 0 12px 12px 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--deep-ink);
+}
+
+.lede strong {
+  color: var(--deep-badge-ink);
+}
+
+/* Highlights */
+.hl, .hl2, .hl3, .hl4 {
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.hl { background: var(--hl); color: var(--accent); }
+.hl2 { background: var(--hl2); color: var(--accent2); }
+.hl3 { background: var(--hl3); color: var(--accent3); }
+.hl4 { background: var(--hl4); color: var(--accent4); }
+
+/* Metrics Strip */
+.metrics-band {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 32px;
+}
+
+.metric-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 14px 14px 12px;
+}
+
+.metric-item.m-amber { border-top-color: var(--accent2); }
+.metric-item.m-blue { border-top-color: var(--accent3); }
+.metric-item.m-plum { border-top-color: var(--accent4); }
+
+.metric-val {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.metric-item.m-green .metric-val { color: var(--accent); }
+.metric-item.m-amber .metric-val { color: var(--accent2); }
+.metric-item.m-blue .metric-val { color: var(--accent3); }
+.metric-item.m-plum .metric-val { color: var(--accent4); }
+
+.metric-label {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Common section typography */
+.digest-sec {
+  margin: 0 0 30px;
+}
+
+.sec-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.k-green { background: var(--hl); color: var(--accent); }
+.k-amber { background: var(--hl2); color: var(--accent2); }
+.k-blue { background: var(--hl3); color: var(--accent3); }
+.k-plum { background: var(--hl4); color: var(--accent4); }
+
+.digest-sec h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.insight-foot {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.insight-foot strong {
+  color: var(--accent);
+}
+
+/* Section 1: Warm Left-Border Regulatory Callout */
+.sec-problem {
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent2);
+  border-radius: 14px;
+  padding: 24px 26px;
+}
+
+.eudr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.eudr-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.eudr-box h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--accent2);
+}
+
+.eudr-box p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+/* Section 2: Table Section */
+.sec-table {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: var(--shadow);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  text-align: left;
+}
+
+table.data-table caption {
+  caption-side: bottom;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--table-stripe);
+  border-top: 1px solid var(--line);
+}
+
+table.data-table thead th {
+  background: var(--table-head);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+table.data-table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+table.data-table tbody tr:nth-child(even) {
+  background: var(--table-stripe);
+}
+
+table.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cat-name {
+  font-weight: 700;
+  color: var(--ink);
+  display: block;
+}
+
+.cat-en {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.tag-nat { color: var(--accent); font-weight: 600; }
+.tag-man { color: var(--accent3); font-weight: 600; }
+.tag-farm { color: var(--accent2); font-weight: 600; }
+.tag-other { color: var(--muted); font-weight: 600; }
+
+/* Section 3: Asymmetric Split (Method + Accuracy) */
+.sec-method {
+  background: var(--surface-cool);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+}
+
+.split-2 {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 22px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.method-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.method-list li {
+  margin-bottom: 10px;
+}
+
+.val-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.val-panel h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--accent3);
+}
+
+.bar-row {
+  margin-bottom: 14px;
+}
+
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.bar-head strong {
+  color: var(--accent3);
+}
+
+.bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.bar-fill-95 {
+  width: 95%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.bar-fill-90 {
+  width: 90%;
+  height: 100%;
+  background: var(--accent3);
+  border-radius: 999px;
+}
+
+.val-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Section 4: Dual Contrast Panels (Probability Strategy) */
+.sec-prob {
+  padding: 6px 0;
+}
+
+.prob-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.prob-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  border-top: 4px solid var(--accent2);
+}
+
+.prob-card.p-research {
+  border-top-color: var(--accent4);
+}
+
+.prob-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.prob-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.prob-card p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Section 5: Evolution Timeline */
+.sec-timeline {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.tl-step {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  position: relative;
+}
+
+.tl-num {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background: var(--hl);
+  color: var(--accent);
+}
+
+.tl-step.step-2 .tl-num {
+  background: var(--hl3);
+  color: var(--accent3);
+}
+
+.tl-step.step-3 {
+  border-color: var(--accent);
+}
+
+.tl-step h3 {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+}
+
+.tl-step p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Section 6: Mosaic Takeaways */
+.sec-takeaways {
+  background: var(--surface-plum);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+}
+
+.takeaway-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.tk-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.tk-idx {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent4);
+  margin-bottom: 6px;
+}
+
+.tk-card h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+}
+
+.tk-card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+/* Divider before translation */
+.trans-divider {
+  border: none;
+  border-top: 2px solid var(--line);
+  margin: 44px 0 36px;
+}
+
+/* Full Translation Section */
+#translation {
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+#translation > h2 {
+  font-size: 28px;
+  margin: 0 0 22px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--accent);
+}
+
+#translation h3 {
+  font-size: 21px;
+  margin: 32px 0 12px;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+#translation p {
+  margin: 0 0 16px;
+  font-size: 16.5px;
+  line-height: 1.82;
+}
+
+.trans-byline {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.trans-deck {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--ink);
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  margin: 16px 0 24px;
+}
+
+#translation ul {
+  margin: 14px 0 22px;
+  padding-left: 22px;
+}
+
+#translation li {
+  margin-bottom: 10px;
+  font-size: 16px;
+  line-height: 1.78;
+}
+
+/* Source figures */
+.source-figure {
+  margin: 28px 0;
+  padding: 0;
+}
+
+.source-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.source-figure figcaption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .hero { padding: 24px 20px; }
+  .metrics-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eudr-grid,
+  .split-2,
+  .prob-grid,
+  .timeline,
+  .takeaway-grid {
+    grid-template-columns: 1fr;
+  }
+  .sec-problem,
+  .sec-table,
+  .sec-method,
+  .sec-timeline,
+  .sec-takeaways {
+    padding: 20px 18px;
+  }
+}
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+  <style id="airs-source-image-theme-style">
+    .source-figure .source-image-dark {
+      display: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .source-figure .source-image-light {
+        display: none;
+      }
+      :root:not([data-theme="light"]) .source-figure .source-image-dark {
+        display: block;
+      }
+    }
+    :root[data-theme="dark"] .source-figure .source-image-light {
+      display: none;
+    }
+    :root[data-theme="dark"] .source-figure .source-image-dark {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-light {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-dark {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+<header class="hero">
+<div class="hero-meta">
+<span class="hero-pill">Google DeepMind · Research</span>
+<span>2026-10-22</span>
+<span>合作机构：Google Research · WRI · IIASA</span>
+<a href="https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types" rel="noopener noreferrer" target="_blank">查看英文原文</a>
+</div>
+<h1>不止于树冠覆盖：绘制全球森林类型地图</h1>
+<p class="en-title">Beyond tree cover: mapping the world’s forest types</p>
+<p class="lede"><strong>一句话总括：</strong>Google DeepMind 联合多家研究机构发布全球 10 米分辨率森林类型地图 ForTy 2020 及 2017–2025 年动态时间序列，首次在全球尺度把遥感监测从“有没有树”推进到“是什么林、被什么替代”，并以开放数据支撑欧盟零毁林合规与天然林保护。</p>
+</header>
+<section aria-label="关键数据总览" class="metrics-band">
+<div class="metric-item m-green">
+<div class="metric-val">10×10 米</div>
+<div class="metric-label">覆盖全球陆地的单像素空间分辨率</div>
+</div>
+<div class="metric-item m-amber">
+<div class="metric-val">6 类</div>
+<div class="metric-label">基于联合国 FAO 标准的森林与用地分类</div>
+</div>
+<div class="metric-item m-blue">
+<div class="metric-val">约 170 万</div>
+<div class="metric-label">用于训练 ForTy 的全球标注点位数量</div>
+</div>
+<div class="metric-item m-green">
+<div class="metric-val">90% / 95%</div>
+<div class="metric-label">林型分类 / 林地与非林地验证准确率（9,000+ 点位）</div>
+</div>
+<div class="metric-item m-plum">
+<div class="metric-val">2017–2025</div>
+<div class="metric-label">逐年追踪林地替换的早期时间序列</div>
+</div>
+</section>
+<section class="digest-sec sec-problem">
+<span class="sec-kicker k-amber">问题与政策背景</span>
+<h2>只看“树冠覆盖”会漏掉毁林与隐蔽退化</h2>
+<p>从太空俯瞰，原始雨林、桉树人工林和油棕园都呈现为一片绿色。但三者的<span class="hl2">碳储量与生物多样性</span>差距悬殊。从未被砍伐的原始林，其生态价值远高于每十年或二十年轮伐一次的单一树种用材林。</p>
+<p>多数全球森林地图只回答“这里有没有树”，难以满足<span class="hl2">欧盟《零毁林产品法规》（EUDR）</span>的监管要求。企业和监管机构必须同时看清林地类型与采伐后的替代去向。</p>
+<div class="eudr-grid">
+<div class="eudr-box">
+<h3>禁令一：零毁林（林转农）</h3>
+<p>咖啡、可可、棕榈油等大宗商品，不得产自 2020 年为森林、此后被转化为农业用地的地块。</p>
+</div>
+<div class="eudr-box">
+<h3>禁令二：零森林退化（天然林转人工林）</h3>
+<p>家具等木制品不得来自“原始林转为人工种植林或速生人工林”的地块，也不得来自“天然再生林转为速生人工林”的地块。</p>
+</div>
+</div>
+<p class="insight-foot"><strong>核心洞见：</strong>这项需求改变了遥感 AI 的目标——仅仅统计绿色植被面积已经不够，AI 必须穿透“同样是绿地”的表象，识别生态退化与合规风险。</p>
+</section>
+<section class="digest-sec sec-table">
+<span class="sec-kicker k-green">分类体系</span>
+<h2>ForTy 按 FAO 标准将全球地表细分为六类</h2>
+<p>依托联合国粮农组织（FAO）定义，ForTy 2020 将全球每一块 <span class="hl">10×10 米</span>地表归入六种森林与土地利用类型，建立起面向 EUDR 的关键基准。</p>
+<div class="table-wrap">
+<table class="data-table">
+<caption>范围与依据：ForTy 2020 全球 10×10 米网格，采用联合国粮农组织（FAO）分类定义。</caption>
+<thead>
+<tr>
+<th>类别（中文 / 英文）</th>
+<th>核心定义与经营特征</th>
+<th>生态与保护定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="cat-name">原始林</span><span class="cat-en">Primary forest</span></td>
+<td>没有明显人类干扰痕迹的原生森林。</td>
+<td><span class="tag-nat">核心保护对象</span>：碳储量与生物多样性最高，严禁转为人工林。</td>
+</tr>
+<tr>
+<td><span class="cat-name">天然再生林</span><span class="cat-en">Naturally regenerating forest</span></td>
+<td>在采伐或火灾后依靠自然力量重新长出的森林。</td>
+<td><span class="tag-nat">天然林恢复</span>：EUDR 禁止其转为速生人工林。</td>
+</tr>
+<tr>
+<td><span class="cat-name">人工种植林</span><span class="cat-en">Planted forest</span></td>
+<td>由人工栽种或播种、并按长周期管理的森林。</td>
+<td><span class="tag-man">长周期人工林</span>：需与原始林及速生林区分。</td>
+</tr>
+<tr>
+<td><span class="cat-name">速生人工林</span><span class="cat-en">Plantation forest</span></td>
+<td>生长迅速、集约化管理的林场，常为单一树种，常每 10–20 年采伐。</td>
+<td><span class="tag-man">集约用材林</span>：取代天然林后仍呈绿色，易被传统地图漏判。</td>
+</tr>
+<tr>
+<td><span class="cat-name">经济林作物与农林复合系统</span><span class="cat-en">Tree crops and agroforestry</span></td>
+<td>种植油棕、橡胶、可可、果树等非木材作物的农林用地。</td>
+<td><span class="tag-farm">农业替代监测</span>：大宗商品合规核查重点。</td>
+</tr>
+<tr>
+<td><span class="cat-name">其他土地</span><span class="cat-en">Other land</span></td>
+<td>除上述五类之外的所有地类，如草地、耕地、城市与水体。</td>
+<td><span class="tag-other">非林地基准</span>：用于界定林地扩张或消失边界。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="insight-foot"><strong>核心洞见：</strong>精细六分类让全球碳汇评估与供应链监管首次共享同一套细粒度坐标，不再把高价值天然林与周期性林场混为一谈。</p>
+</section>
+<section class="digest-sec sec-method">
+<span class="sec-kicker k-blue">模型方法与权威验证</span>
+<h2>AlphaEarth 嵌入特征与 170 万样本支撑 90% 分类精度</h2>
+<div class="split-2">
+<div>
+<p>训练 ForTy 的难点在于，森林类别往往取决于<span class="hl3">土地如何使用</span>，而不只是单张影像上的外观。</p>
+<ul class="method-list">
+<li><strong>海量标注集：</strong>构建约 <span class="hl3">170 万个</span>标注点位，融合专家调查、国家与区域数据集，以及针对模型薄弱区域的专项复核。</li>
+<li><strong>遥感定制架构：</strong>采用面向遥感数据特性的定制模型，以 <span class="hl3">AlphaEarth Foundations 嵌入特征</span>为核心输入。</li>
+<li><strong>捕捉时序线索：</strong>嵌入特征把每个 10 米像素的多年卫星观测压缩为紧凑表征，使模型能识别种植排列、生长周期与采伐节奏。</li>
+</ul>
+</div>
+<div class="val-panel">
+<h3>全球 9,000+ 随机点位双专家验证结果</h3>
+<div class="bar-row">
+<div class="bar-head">
+<span>森林 vs 非森林区分准确率</span>
+<strong>95%</strong>
+</div>
+<div class="bar-track"><div class="bar-fill-95"></div></div>
+</div>
+<div class="bar-row">
+<div class="bar-head">
+<span>具体森林类型分类准确率</span>
+<strong>90%</strong>
+</div>
+<div class="bar-track"><div class="bar-fill-90"></div></div>
+</div>
+<p class="val-note">验证方式：Google 与 IIASA、WRI 合作，在全球随机抽取 9,000 多个点位。每个点位由两名受训专家对照高分辨率影像与多年卫星记录独立判定真实地类。ForTy 整体表现优于其他全球森林地图。</p>
+</div>
+</div>
+<p class="insight-foot"><strong>核心洞见：</strong>引入多年卫星嵌入特征后，遥感 AI 突破了“静态看图”的瓶颈，能够通过季节律动和经营周期反推人类活动历史。</p>
+</section>
+<section class="digest-sec sec-prob">
+<span class="sec-kicker k-plum">工程可用性</span>
+<h2>输出各类别概率而非单一硬标签，适配不同精度权衡</h2>
+<p>全球森林保护并非千篇一律。ForTy 不对像素强行给出非黑即白的硬标签，而是输出<span class="hl4">每个类别的概率得分</span>，让用户按区域特征与业务风险自由调整阈值。</p>
+<div class="prob-grid">
+<div class="prob-card">
+<span class="prob-badge k-amber">EUDR 合规审查 · 严控风险</span>
+<h3>设定高置信度阈值</h3>
+<p>企业在评估供应链毁林风险时，可设置严格阈值，仅采纳模型高度确信的像素，从而规避监管合规风险。</p>
+</div>
+<div class="prob-card p-research">
+<span class="prob-badge k-plum">宏观科研估算 · 还原全貌</span>
+<h3>利用完整概率分布</h3>
+<p>估算森林总面积的研究人员可保留完整概率谱，减少单一阈值截断偏差，更全面把握潜在地表格局。</p>
+</div>
+</div>
+<p class="insight-foot"><strong>核心洞见：</strong>把“判定阈值”留给下游用户，说明实用化科学 AI 的关键不只是追求更高平均分，更在于保留不确定性以支撑真实决策。</p>
+</section>
+<section class="digest-sec sec-timeline">
+<span class="sec-kicker k-green">演进脉络与开放生态</span>
+<h2>从 2020 静态基线迈向 2017–2025 年度变化追踪</h2>
+<p>天然林被砍伐后若迅速改种速生人工林，地表很快就会重现绿色，常规树冠覆盖图往往无从察觉。ForTy 将同样的方法拓展至 <span class="hl">2017–2025 年</span>逐年追踪，让隐蔽的林地替代与自然再生清晰可见。</p>
+<div class="timeline">
+<div class="tl-step">
+<span class="tl-num">阶段 01</span>
+<h3>传统全球树冠覆盖图</h3>
+<p>仅判断是否有树，无法区分天然林、人工林与经济作物，容易漏掉“砍天然林种人工林”的隐蔽退化。</p>
+</div>
+<div class="tl-step step-2">
+<span class="tl-num">阶段 02 · 去年发布</span>
+<h3>Natural Forests of the World 2020</h3>
+<p>10 米分辨率，回答单一二元问题：2020 年这块地是否为天然林，为 EUDR 提供起步基线。</p>
+</div>
+<div class="tl-step step-3">
+<span class="tl-num">阶段 03 · 本次发布</span>
+<h3>ForTy 2020 + 2017–2025 时间序列</h3>
+<p>10 米分辨率 6 分类，逐年追踪森林消失、再生与替代去向。已以开放许可免费登陆 Google Earth Engine。</p>
+</div>
+</div>
+<p class="insight-foot"><strong>核心洞见：</strong>作为 AI for Nature 与 Google Earth AI 的最新成果，免费开放的 10 米级逐年数据将帮助各国政府、企业、环保组织与科学家构建无毁林供应链并定向投放森林金融。</p>
+</section>
+<section class="digest-sec sec-takeaways">
+<span class="sec-kicker k-plum">全文综合</span>
+<h2>最值得带走的 4 条洞见</h2>
+<div class="takeaway-grid">
+<div class="tk-card">
+<div class="tk-idx">01 · 生态认知</div>
+<h3>“一片绿”掩盖了巨大的生态鸿沟</h3>
+<p>原始林、速生用材林与油棕园在碳汇和生物多样性上截然不同，森林治理必须从“保绿地”升级为“保天然林”。</p>
+</div>
+<div class="tk-card">
+<div class="tk-idx">02 · 技术范式</div>
+<h3>时空嵌入让遥感 AI 读懂土地历史</h3>
+<p>基于 AlphaEarth Foundations 压缩多年观测，模型能捕捉轮伐周期与种植结构，将全球 10 米级森林类型分类精度推至 90%。</p>
+</div>
+<div class="tk-card">
+<div class="tk-idx">03 · 落地设计</div>
+<h3>概率输出打通了合规与科研两类场景</h3>
+<p>放弃一刀切的硬标签，让企业能设高阈值严防 EUDR 违规，也让科研人员能用完整概率谱精准测算森林面积。</p>
+</div>
+<div class="tk-card">
+<div class="tk-idx">04 · 行动抓手</div>
+<h3>开放 2017–2025 时间序列补齐动态问责</h3>
+<p>数据已在 Google Earth Engine 开放免费获取，首次在全球 10 米尺度让“天然林被何种用地替代”有据可查。</p>
+</div>
+</div>
+</section>
+<hr class="trans-divider"/>
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="A close-up of a 3D voxel-style world map focusing on the blocky terrain of South America." decoding="async" height="810" loading="lazy" src="https://lh3.googleusercontent.com/WGEFKF0mS4Mon9B5jZmraPj5UVTfZ0HtW0VXaLS0Ijm67blWFirP4Opi5IX6QLWEbq9MSQituskRlxKgUpGfD8-C6kIbe7etM9bTbvLg3rmG5gTkwc4=w1440-h810-n-nu" width="1440"/></figure>
+<p class="trans-byline">作者：Maxim Neumann、Charlotte Stanton</p>
+<p class="trans-deck">全新的 10 米分辨率地图清晰展示了全球哪些森林属于天然林、人工林或农林作物，以及它们如何随时间演变。</p>
+<p>保护地球森林，始于一个简单的问题：我们眼前究竟是哪种森林？从太空看去，一片古老雨林、一片桉树人工林和一片油棕种植园，可能都只是相似的绿色斑块。然而，它们所蕴含的碳储量和生物多样性却天差地别。把它们区分开来，并掌握每一块林地随时间的变化，能让我们看清哪些保护措施正在奏效，以及哪些地区的天然林正被改造成人工林场和农田。</p>
+<p>今天，Google DeepMind 和 Google Research 联合世界资源研究所（WRI）以及国际应用系统分析研究所（IIASA），正式发布 Forest Typology（ForTy）2020。这是一幅覆盖全球的地图，将地球上每一块 10×10 米的土地划分为六种截然不同的森林与土地利用类型，为欧盟零毁林法规提供了关键基线。与此同时，我们还分享了一套早期时间序列数据，逐年追踪这些森林在 2017 年至 2025 年间的变化，包括天然林在哪些地方被人工林或农田取代。用户首次可以在全球范围内以 10 米精度逐年查看：森林不仅在哪里消失了，更看清了是什么取而代之——是速生用材林、经济林作物农场，还是其他土地。</p>
+<h3>为什么只看“树冠覆盖”还不够</h3>
+<p>所有森林都能储存碳。合起来看，森林也是全球大多数陆生植物和动物的家园。不过，一片森林的生态价值还取决于它的历史。一片从未被砍伐过的原始林，其碳储量和生物多样性远高于每十年或二十年采伐一次的单一树种用材林。</p>
+<p>大多数全球地图只能显示地表是否存在树木。这对致力于保护天然林的人士构成了挑战。以欧盟《零毁林产品法规》（EUDR）为例，该法规要求咖啡、可可或棕榈油等产品，不得产自 2020 年时为森林、此后被转化为农业用地的土地。同样，家具等木制品也必须不存在森林退化问题：它们不能产自此后被改为速生人工林或人工种植林的原始林，也不能产自此后被改为速生人工林的天然再生林。因此，企业和监管机构需要知道的不仅仅是哪里有树，还包括这些树构成了何种森林（原始林还是再生林、人工种植林还是速生人工林、森林还是农场），以及采伐之后是什么取代了这片森林。</p>
+<p>去年，我们联合发布了 Natural Forests of the World 2020，这是一幅 10 米分辨率的全球地图，将天然林与所有其他树冠覆盖区分开来。它提供了一个起点，帮助企业和监管机构落实欧盟零毁林法规，也支持大宗商品生产商履行不转化天然林的承诺。那幅地图对地球上的每一块土地只回答了一个问题：它在 2020 年是不是天然林？ForTy 则更进一步。它能显示那里具体存在哪类森林——从原始林、用材林场到经济林作物，并借助新的时间序列呈现这些森林如何逐年变化。</p>
+<h3>ForTy 如何对全球森林进行分类</h3>
+<p>具体而言，ForTy 依据联合国粮农组织（FAO）的定义，将土地划分为六个类别：</p>
+<ul>
+<li><strong>原始林（Primary forest）：</strong>没有明显人类干扰痕迹的原生森林。</li>
+<li><strong>天然再生林（Naturally regenerating forest）：</strong>例如在采伐或火灾之后，依靠自然力量重新生长起来的森林。</li>
+<li><strong>人工种植林（Planted forest）：</strong>由人工栽种或播种、并按长周期经营管理的森林。</li>
+<li><strong>速生人工林（Plantation forest）：</strong>生长迅速、集约化管理的林场，通常为单一树种。</li>
+<li><strong>经济林作物与农林复合系统（Tree crops and agroforestry）：</strong>种植非木材产品的农林用地，如油棕、橡胶、可可或果树。</li>
+<li><strong>其他土地（Other land）：</strong>其余所有地类，包括草地、耕地、城市与水体。</li>
+</ul>
+<figure class="source-figure" data-source-image="1"><img alt="World map illustrating global forest typology categorized by primary, naturally regenerating, planted, and plantation forests, and agroforestry." decoding="async" height="810" loading="lazy" src="https://lh3.googleusercontent.com/wAQ6wnzu6Lr-VMuS6ielTWpKEcpB2PkjN0XTdby80-NtefdPj9-ZKCrVPk-CSPuZ6GN8B4sScphV7sUd9dwrgprBrijy8wj3Z9fIv7eg2QAcMUMGPA=w1440-h810-n-nu" width="1440"/>
+<figcaption>2020 年森林类型地图。每种颜色代表每平方公里内最主要的森林或土地类型。欢迎前往我们的 Earth Engine 应用，以 10 米分辨率探索详情。</figcaption>
+</figure>
+<p>训练 ForTy 模型充满挑战，因为这些类别在很大程度上取决于土地如何被利用，而不仅仅是表面看起来什么样。为了让模型学会分辨其中差异，我们构建了一个大规模森林类型样本集，包含约 170 万个标注点位。这些样本来自专家调查、国家与区域数据集，以及针对模型识别困难区域的专项复核。该模型采用了针对遥感数据难题设计的定制架构，并以 AlphaEarth Foundations 嵌入特征（embeddings）作为关键输入。这种嵌入特征把每个 10 米像素多年的卫星观测信息浓缩为紧凑的数据摘要，使模型能够捕捉种植排列、生长周期和采伐节奏等细微线索。</p>
+<figure class="source-figure" data-source-image="2"><img alt="Five satellite images showing different types of forest categories: naturally regenerating, primary, planted, plantation, and tree crops/agroforestry." class="source-image source-image-light" decoding="async" height="810" loading="lazy" src="https://lh3.googleusercontent.com/l0vzsdd-HHJUPQaQCHx4yzAOG-ULvQ20EM0HypoHdYpj-LMesy8I_dHhGwGtxjY1mRfa44OkiD_An7SgiHHXfaKQhgelgfZcdHWd9aPLGg_0wGyshw=w1440-h810-n-nu" width="1440"/><img alt="Five satellite images showing different types of forest categories: naturally regenerating, primary, planted, plantation, and tree crops/agroforestry." class="source-image source-image-dark" decoding="async" height="810" loading="lazy" src="https://lh3.googleusercontent.com/DXeFT7pXdtFFuJZZ1J5faBxrXdkh8D4RXX3LZy592ZkN1hySD6Kr6WkqrcaE5dkj4IVAx1UPOPZlrB8ZfYxNNuSIqmZaLHrSWLHCijYHp0qWx481ulk=w1440-h810-n-nu" width="1440"/>
+<figcaption>从高空俯瞰，五类森林与经济林作物看起来十分相似。ForTy 能够识别它们在结构和季节变化模式上的细微差异，并在全球地图数据库中准确归类。影像版权 © Google Earth、Maxar Technologies、Airbus。</figcaption>
+</figure>
+<h3>让地图经受检验</h3>
+<p>一幅地图只有赢得人们信任，才真正有价值。为此，我们与 IIASA 和 WRI 合作，在全球随机选取了 9,000 多个点位对 ForTy 进行验证。在每个点位上，两名受过专业训练的专家都会研判高分辨率影像与多年卫星记录，以确定当地真实的土地类型。结果显示，ForTy 识别正确森林类型的准确率达到 90%，区分森林与非森林的准确率达到 95%，表现优于其他全球森林地图。</p>
+<p>除了准确率之外，我们也深知全球生态保护不能一刀切。ForTy 不会只对某一块土地给出“是或否”的单一标签，而是为每个类别提供概率得分。这使得用户能够结合区域背景与具体应用场景的精度权衡，灵活调整分类结果。例如，一家依据 EUDR 评估毁林风险的企业，可以设定严格阈值，只采纳模型高度确信的像素，从而规避监管风险。另一方面，估算森林总面积的研究人员则可以利用完整的概率分布，更全面地把握地表潜在格局。</p>
+<h3>从单一时间快照，到一段变化历程</h3>
+<p>单一年份的地图是有用的基线，但森林始终处于变化之中。我们新发布的早期时间序列将类似方法应用于 2017 年至 2025 年的每一年。它不仅展示了森林在哪里消失、在哪里恢复，还揭示了究竟发生了哪种变化——例如一片天然林变成了速生用材林，或者一块弃耕地正缓慢自然再生为森林。</p>
+<p>做出这种区分至关重要，因为许多最关键的变化很难直接从太空看出来。当一片天然林遭到采伐并重新栽种为人工林时，地表很快又会恢复绿色，常规的树冠覆盖地图可能根本察觉不到这种变化。ForTy 的时间序列让这些隐蔽的变迁无所遁形，无论是损失还是增长都一目了然。</p>
+<h3>未来展望</h3>
+<p>Forest Typology 2020 地图（相关研究已发表于 Scientific Data）及这套全新时间序列，现已采用开放许可，在 Google Earth Engine 上免费提供。我们希望各国政府、企业、环保组织和科学家能够借助这些数据，建设零毁林供应链，将森林金融引导至真正需要的地方，并守护最珍贵的天然林。在接下来的几个月里，我们将继续与合作伙伴及用户一起完善这套时间序列，也非常期待听到大家的使用反馈。ForTy 是我们 AI for Nature 研究组合的一部分，该系列研究涵盖绘制森林流失驱动因素地图、预测毁林风险、构建全球物种分布模型以及野外生物多样性监测。ForTy 也是 Google Earth AI 的最新成员——这是 Google 推出的地理空间模型与数据集集合，旨在助力应对地球面临的最严峻环境挑战。</p>
+<h3>致谢</h3>
+<p>这项工作由 Google DeepMind 和 Google Research 与世界资源研究所（WRI）及国际应用系统分析研究所（IIASA）共同完成。我们衷心感谢合作作者 Anton Raichuk、Peter Potapov、Myroslava Lesiv、Matthew Overlan、Mélanie Rey、Ravindran Rajakumar、Michelangelo Conserva、Radost Stanimirova、Michelle Sims、Sarah Carter、Elizabeth Goldman、Yuchang Jiang、Linus Scheibenreif、Ivelina Georgieva、Maria Shchepashchenko、Steffen Fritz、Nicholas Clinton、Dan Morris 和 Drew Purves，同时感谢帮助我们不断改进地图的受信任测试人员。</p>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

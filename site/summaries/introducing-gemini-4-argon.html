@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini 4 Argon：专为攻克最棘手难题而生</title>
+<style>
+  :root,
+  :root[data-theme="light"] {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --surface-alt: #edf2f7;
+    --ink: #111827;
+    --muted: #4b5563;
+    --line: #d5dde8;
+    --accent: #1d4ed8;
+    --accent-soft: #e8f0fe;
+    --accent2: #047857;
+    --accent2-soft: #e6f6f0;
+    --accent3: #b45309;
+    --accent3-soft: #fef3e2;
+    --accent4: #be123c;
+    --accent4-soft: #fdecef;
+    --hl: #fef08a;
+    --hl-ink: #1c1917;
+    --hl2: #dbeafe;
+    --hl2-ink: #1e3a8a;
+    --band-bg: #0f172a;
+    --band-card: #1e293b;
+    --band-ink: #f8fafc;
+    --band-muted: #94a3b8;
+    --band-line: #334155;
+    --band-accent: #38bdf8;
+    --table-head: #eef2f8;
+    --table-stripe: #f9fbfd;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b101b;
+      --card: #131c2e;
+      --surface-alt: #182338;
+      --ink: #e8edf5;
+      --muted: #9aa8bf;
+      --line: #27354f;
+      --accent: #60a5fa;
+      --accent-soft: #152645;
+      --accent2: #34d399;
+      --accent2-soft: #0f2c25;
+      --accent3: #fbbf24;
+      --accent3-soft: #2e220f;
+      --accent4: #fb7185;
+      --accent4-soft: #311520;
+      --hl: #3d3110;
+      --hl-ink: #fde68a;
+      --hl2: #172b4d;
+      --hl2-ink: #bfdbfe;
+      --band-bg: #060a12;
+      --band-card: #10192b;
+      --band-ink: #f1f5f9;
+      --band-muted: #94a3b8;
+      --band-line: #223049;
+      --band-accent: #38bdf8;
+      --table-head: #1a253b;
+      --table-stripe: #101828;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b101b;
+    --card: #131c2e;
+    --surface-alt: #182338;
+    --ink: #e8edf5;
+    --muted: #9aa8bf;
+    --line: #27354f;
+    --accent: #60a5fa;
+    --accent-soft: #152645;
+    --accent2: #34d399;
+    --accent2-soft: #0f2c25;
+    --accent3: #fbbf24;
+    --accent3-soft: #2e220f;
+    --accent4: #fb7185;
+    --accent4-soft: #311520;
+    --hl: #3d3110;
+    --hl-ink: #fde68a;
+    --hl2: #172b4d;
+    --hl2-ink: #bfdbfe;
+    --band-bg: #060a12;
+    --band-card: #10192b;
+    --band-ink: #f1f5f9;
+    --band-muted: #94a3b8;
+    --band-line: #223049;
+    --band-accent: #38bdf8;
+    --table-head: #1a253b;
+    --table-stripe: #101828;
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--accent);
+    border-radius: 16px;
+    padding: 34px 36px 30px;
+    box-shadow: var(--shadow);
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .pill-blue { background: var(--accent-soft); color: var(--accent); }
+  .pill-green { background: var(--accent2-soft); color: var(--accent2); }
+  .pill-amber { background: var(--accent3-soft); color: var(--accent3); }
+  .pill-rose { background: var(--accent4-soft); color: var(--accent4); }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .orig-title {
+    margin: 0 0 22px;
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .one-liner {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .one-liner strong {
+    color: var(--accent);
+  }
+
+  /* Highlights */
+  .hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .num-blue { color: var(--accent); font-weight: 700; }
+  .num-green { color: var(--accent2); font-weight: 700; }
+  .num-amber { color: var(--accent3); font-weight: 700; }
+  .num-rose { color: var(--accent4); font-weight: 700; }
+
+  /* Key Metrics Strip */
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 24px 0 32px;
+  }
+
+  .metric-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-box::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--accent);
+  }
+
+  .metric-box.m-green::before { background: var(--accent2); }
+  .metric-box.m-amber::before { background: var(--accent3); }
+  .metric-box.m-rose::before { background: var(--accent4); }
+
+  .metric-val {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .metric-label {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Summary Sections */
+  .summary-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .section-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+
+  .k-blue { color: var(--accent); }
+  .k-green { color: var(--accent2); }
+  .k-amber { color: var(--accent3); }
+  .k-rose { color: var(--accent4); }
+
+  .block-title {
+    margin: 0 0 12px;
+    font-size: 22px;
+    line-height: 1.35;
+  }
+
+  .block-lead {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .block-takeaway {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Variant 1: Dark Contrast Band (Engineering) */
+  .dark-band {
+    background: var(--band-bg);
+    color: var(--band-ink);
+    border-radius: 16px;
+    padding: 30px 32px;
+    border: 1px solid var(--band-line);
+  }
+
+  .dark-band .block-lead,
+  .dark-band .band-note {
+    color: var(--band-muted);
+  }
+
+  .dark-band .block-takeaway {
+    border-top-color: var(--band-line);
+    color: var(--band-ink);
+  }
+
+  .band-kicker {
+    color: var(--band-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+
+  .band-table-wrap {
+    overflow-x: auto;
+    margin-top: 16px;
+  }
+
+  .band-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .band-table th,
+  .band-table td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--band-line);
+    vertical-align: top;
+  }
+
+  .band-table th {
+    color: var(--band-accent);
+    font-weight: 600;
+    font-size: 13px;
+    background: var(--band-card);
+  }
+
+  .band-table td strong {
+    color: var(--band-ink);
+  }
+
+  .band-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--band-card);
+    border: 1px solid var(--band-accent);
+    color: var(--band-accent);
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* Variant 2: Split Two-Column Layout (3D & Enterprise) */
+  .split-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .split-pane {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 26px;
+  }
+
+  .split-pane.pane-amber {
+    border-top: 4px solid var(--accent3);
+  }
+
+  .split-pane.pane-blue {
+    border-top: 4px solid var(--accent);
+  }
+
+  .clean-list {
+    margin: 14px 0 0;
+    padding-left: 18px;
+  }
+
+  .clean-list li {
+    margin-bottom: 10px;
+    font-size: 14.5px;
+  }
+
+  /* Variant 3: Tinted Science + Table Block */
+  .science-block {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent2);
+    border-radius: 14px;
+    padding: 28px 30px;
+  }
+
+  .data-table-wrap {
+    overflow-x: auto;
+    margin: 16px 0 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .data-table th,
+  .data-table td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .data-table th {
+    background: var(--table-head);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .data-table tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+
+  /* Variant 4: Robotics Pipeline Timeline */
+  .pipeline-block {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 30px;
+  }
+
+  .timeline-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 18px 0 14px;
+  }
+
+  .step-node {
+    background: var(--accent3-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .step-num {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent3);
+    margin-bottom: 4px;
+  }
+
+  .step-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin: 0 0 6px;
+  }
+
+  .step-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Variant 5: Cyber & Safety Split Stack */
+  .safety-block {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent4);
+    border-radius: 14px;
+    padding: 28px 30px;
+  }
+
+  .bar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 18px 0 14px;
+  }
+
+  .safety-stat {
+    background: var(--accent4-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+
+  .safety-stat .s-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent4);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .safety-stat .s-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .safety-stat .s-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .cyber-note {
+    background: var(--surface-alt);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 14px;
+    font-size: 14.5px;
+  }
+
+  /* Variant 6: Pricing & Access Compact Band */
+  .access-band {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+
+  /* Takeaways Mosaic */
+  .takeaways-block {
+    margin-top: 6px;
+  }
+
+  .takeaways-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .takeaways-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .takeaway-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .takeaway-item.t-wide {
+    grid-column: 1 / -1;
+    background: var(--accent2-soft);
+    border-color: var(--accent2);
+  }
+
+  .t-badge {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .t-badge.b-green { background: var(--accent2-soft); color: var(--accent2); }
+  .t-badge.b-amber { background: var(--accent3-soft); color: var(--accent3); }
+  .t-badge.b-rose { background: var(--accent4-soft); color: var(--accent4); }
+
+  .takeaway-item h4 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+  }
+
+  .takeaway-item p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Divider */
+  .section-divider {
+    border: none;
+    border-top: 2px solid var(--line);
+    margin: 46px 0 36px;
+  }
+
+  /* Full Translation Section */
+  #translation {
+    max-width: 74ch;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.85;
+  }
+
+  #translation h2 {
+    font-size: 28px;
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+    line-height: 1.3;
+  }
+
+  .trans-byline {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 26px;
+  }
+
+  #translation h3 {
+    font-size: 21px;
+    margin: 34px 0 14px;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  #translation h4 {
+    font-size: 18px;
+    margin: 26px 0 12px;
+    color: var(--accent);
+    line-height: 1.4;
+  }
+
+  #translation p {
+    margin: 0 0 16px;
+  }
+
+  #translation ul {
+    margin: 0 0 20px;
+    padding-left: 22px;
+  }
+
+  #translation li {
+    margin-bottom: 12px;
+  }
+
+  #translation ul ul {
+    margin-top: 10px;
+    margin-bottom: 6px;
+  }
+
+  .source-figure {
+    margin: 24px 0;
+    text-align: center;
+  }
+
+  .source-figure img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .source-figure figcaption {
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 760px) {
+    .hero,
+    .dark-band,
+    .science-block,
+    .pipeline-block,
+    .safety-block,
+    .access-band {
+      padding: 22px 18px;
+    }
+
+    .split-block,
+    .timeline-row,
+    .takeaways-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill pill-blue">Google DeepMind</span>
+      <span class="pill pill-green">Models</span>
+      <span>2026年10月13日</span>
+      <span>作者：Koray Kavukcuoglu（Google DeepMind 高级副总裁、Google 首席 AI 架构师）</span>
+    </div>
+    <h1>Gemini 4 Argon：专为攻克最棘手难题而生</h1>
+    <p class="orig-title">Gemini 4 Argon: Built to solve your hardest problems</p>
+    <p class="one-liner">
+      <strong>一句话总括：</strong>Google DeepMind 推出的前沿模型 Gemini 4 Argon，首次把<span class="hl2">千万行级生产代码自主重构</span>、<span class="hl2">科研级形式化验证与实验设计</span>、<span class="hl2">视频到真机的机器人技能迁移</span>以及<span class="hl2">防智能体走捷径的实时监控栈</span>整合为单一可商用系统，并面向全球开放。
+    </p>
+  </header>
+
+  <!-- METRICS STRIP -->
+  <div class="metrics-strip" aria-label="核心关键指标">
+    <div class="metric-box">
+      <div class="metric-val num-blue">#1</div>
+      <div class="metric-label">Vals Index 总榜第 1，覆盖金融、编程、法律与税务核心经济领域</div>
+    </div>
+    <div class="metric-box m-green">
+      <div class="metric-val num-green">$2 / $10</div>
+      <div class="metric-label">首发 API 定价（美元/百万输入与输出 tokens），缓存输入享 95% 折扣</div>
+    </div>
+    <div class="metric-box m-amber">
+      <div class="metric-val num-amber">1M tokens</div>
+      <div class="metric-label">Gemini API 统一输入输出上下文上限，支持长程多步任务</div>
+    </div>
+    <div class="metric-box m-rose">
+      <div class="metric-val num-rose">0.7% / 2%</div>
+      <div class="metric-label">间接提示注入攻击成功率降至 0.7%，编码捷径尝试降至 2%</div>
+    </div>
+  </div>
+
+  <!-- SUMMARY BODY -->
+  <main class="summary-wrap">
+
+    <!-- Block 1: Dark Contrast Band - Engineering -->
+    <section class="dark-band">
+      <span class="band-kicker">工程实战 · 大规模代码重构与性能优化</span>
+      <h2 class="block-title">AI 编程从“写代码片段”迈入“千万行代码库自主重构与底层算子提速”</h2>
+      <p class="block-lead">
+        Google 内部团队在 Google Antigravity 中部署 Argon 后，智能体代码提交量提升<span class="band-badge">&gt;35%</span>，代码回滚率同步下降<span class="band-badge">近 1/3</span>。这说明更高产出的同时，代码可靠性并未牺牲。
+      </p>
+
+      <div class="band-table-wrap">
+        <table class="band-table">
+          <thead>
+            <tr>
+              <th>工程项目 / 代码库</th>
+              <th>任务规模与执行方式</th>
+              <th>可验证实测结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chrome / Chromium</strong></td>
+              <td>在约 4,000 万行代码库中，将核心网页处理从约 600 万行旧功能目录中解耦，跨数百个文件持续提交变更</td>
+              <td><span class="band-badge">数月缩至数周</span> 支持网页在标签页、侧边栏和浮窗间无刷新流转，消除整类崩溃</td>
+            </tr>
+            <tr>
+              <td><strong>google/adk-python</strong></td>
+              <td>仅给 <code>.agents/skills</code> 规则手册和一段目标，通宵自主优化开源企业智能体框架</td>
+              <td><span class="band-badge">内存准备 -40%</span> 长会话准备耗时降 40%；<span class="band-badge">冷导入 +21%</span> 且不破坏现有应用</td>
+            </tr>
+            <tr>
+              <td><strong>xTB 量子化学开源包</strong></td>
+              <td>在 Antigravity 中优化高引用分子计算代码库，代码已贡献至 GitHub 官方仓库</td>
+              <td><span class="band-badge">最高提速 2.3x</span> 分子 3D 结构预测提速 2.3 倍，构象搜索提速 1.8 倍</td>
+            </tr>
+            <tr>
+              <td><strong>Gemma 4 E2B (vLLM)</strong></td>
+              <td>在单卡 A100 上优化注意力调优至推测解码全链路，数天完成（常规需数月）</td>
+              <td><span class="band-badge">端到端 2.85x</span> 吞吐从约 37,900 升至超 108,000 tokens/秒，100% token 一致、零质量损失</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="block-takeaway">
+        <strong>结论与洞见：</strong>这些案例改变了对 AI 编码边界的认知——只要提供清晰规则与验证闭环，前沿模型已能承担过去高度依赖资深架构师与性能工程师的底层重构工作。
+      </p>
+    </section>
+
+    <!-- Block 2: Split Two-Column - 3D Coding & Enterprise Workflows -->
+    <section class="split-block">
+      <div class="split-pane pane-amber">
+        <span class="section-kicker k-amber">空间推理与视觉编程</span>
+        <h2 class="block-title">多智能体视觉评审闭环让 3D 场景与引擎从零自动生成</h2>
+        <p class="block-lead">
+          借助 Antigravity 中的 <code>/goal</code> 命令、自定义技能与 Blender MCP，Argon 能把单张图片或文字目标演化为可交互 3D 资产与网页游戏。
+        </p>
+        <ul class="clean-list">
+          <li><strong>高精建模闭环：</strong>通过多智能体视觉评审，在 Blender 中自主雕刻写实宝塔寺庙建筑群与哥特式音画联动场景。</li>
+          <li><strong>跨工具链串联：</strong>将真实书桌照片经 Blender MCP 建模与碰撞检测、Nano Banana 贴图、Gemini Omni Flash 引擎音效，在 Three.js 拼装成可玩迷你赛车游戏。</li>
+          <li><strong>零依赖纯手写引擎：</strong>用 <span class="hl">100% 纯 Python（零外部库）</span>写出 3D 光线追踪引擎、视频工具与混音器，配合 Gemini 3.8 TTS 与 Lyria 3.5 完成全流程成片。</li>
+        </ul>
+        <p class="block-takeaway">
+          <strong>洞见：</strong>空间推理与自我视觉纠错结合后，3D 管线正从人工逐帧精修转向“目标驱动的多智能体自治流水线”。
+        </p>
+      </div>
+
+      <div class="split-pane pane-blue">
+        <span class="section-kicker k-blue">企业与专业工作流</span>
+        <h2 class="block-title">高严谨度多模态综合分析把数周信息整理压缩至数小时</h2>
+        <p class="block-lead">
+          Argon 在法律、金融、科研写作上表达更直接、少敷衍与套话，并在严格溯源的前提下处理海量异构文件。
+        </p>
+        <ul class="clean-list">
+          <li><strong>海量多源数据重建：</strong>融合约 <span class="hl2">50 GB</span> 机载激光雷达（LiDAR）、GIS 矢量、国会图书馆 CAD 与美国国家公园管理局档案，重建查科峡谷 3D 数字遗产。</li>
+          <li><strong>新药专利提速：</strong>Isomorphic Labs 利用 Argon 提炼复杂 PDF 与专利关键信息，将通常需<span class="num-blue">数周</span>的研究整理压缩到<span class="num-blue">数小时</span>。</li>
+          <li><strong>端到端办公与制造：</strong>从杂乱文件夹自动生成客户提案并设置定时跟进流程；整合 3 个开源库构建 3D 解剖教学工具；在 macOS 端根据沙发照片与尺寸草图直接生成可 3D 打印的家具配件文件。</li>
+        </ul>
+        <p class="block-takeaway">
+          <strong>洞见：</strong>企业级 AI 的分水岭不再是“能不能写文案”，而是能否在多模态海量原料中保持严格依据并直接交付下游可用产物。
+        </p>
+      </div>
+    </section>
+
+    <!-- Block 3: Tinted Science Block with Structured Table -->
+    <section class="science-block">
+      <span class="section-kicker k-green">前沿科学突破</span>
+      <h2 class="block-title">在量子计算、核聚变、罕见病与酶设计四大领域产出可验证科研成果</h2>
+      <p class="block-lead">
+        Argon 不再只做文献摘要，而是直接参与硬件内核重写、形式化证明、数学反例发现与湿实验候选分子筛选。同时，Google 宣布向 <span class="hl">10,000 名科学家</span>免费开放 6 个月 Google Antigravity 最高使用档位（滚动审核发放）。
+      </p>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>科研领域</th>
+              <th>合作方 / 目标对象</th>
+              <th>核心方法</th>
+              <th>关键成果与实测数据</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>量子纠错</strong></td>
+              <td>内部版 AlphaQubit（机器学习量子纠错解码器）</td>
+              <td>重写为单一高度优化硬件内核</td>
+              <td>推理吞吐<span class="num-green">近乎翻倍</span>，满足严苛实时阈值，支撑更大规模量子设备</td>
+            </tr>
+            <tr>
+              <td><strong>量子算法</strong></td>
+              <td>量子模拟基础子程序 <code>arcsin</code></td>
+              <td>自主编写并在 Lean 中完成形式化验证</td>
+              <td>时空开销较已发表量子 CORDIC 基线降低<span class="num-green">超过 100 倍</span></td>
+            </tr>
+            <tr>
+              <td><strong>核聚变</strong></td>
+              <td>仿星器三维磁场（与马里兰大学 Matt Landreman 教授合作）</td>
+              <td>探索自 1967 年“格拉德猜想”的精确数学解</td>
+              <td>发现<span class="num-green">更广泛一类新反例</span>，为仿星器仿真代码提供可靠验证基准</td>
+            </tr>
+            <tr>
+              <td><strong>罕见病诊断</strong></td>
+              <td>Gamow Labs（新生儿罕见发育性肺病去标识化基因组）</td>
+              <td>全基因组分析与临床/实验室私有评测</td>
+              <td>揪出常规软件多年漏检的染色体重排；RareBench 达 <span class="num-green">57%</span>、LabBench 达 <span class="num-green">52.2%</span>（均居第一）</td>
+            </tr>
+            <tr>
+              <td><strong>生物酶设计</strong></td>
+              <td>丝氨酸酯酶（靶向 4MU-acetate 基准分子）</td>
+              <td>数小时内整合数据、微调模型并筛选生化特征</td>
+              <td>产出 <span class="num-green">5 个全新设计</span>，实验室湿实验验证均具强催化活性（原常需数月）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">注：RareBench 与 LabBench 数据来自 Gamow Labs 基于真实临床与实验室数据构建的私有评测集。</p>
+
+      <p class="block-takeaway">
+        <strong>结论与洞见：</strong>当大模型能够结合 Lean 形式化验证与真实湿实验闭环时，AI 在科学界的角色正从“信息助手”升级为“可产出新定理与新分子的合作研究者”。
+      </p>
+    </section>
+
+    <!-- Block 4: Robotics Pipeline Timeline -->
+    <section class="pipeline-block">
+      <span class="section-kicker k-amber">具身智能与机器人</span>
+      <h2 class="block-title">“视频—仿真—真机”闭环将数周机器人建模压缩至数小时</h2>
+      <p class="block-lead">
+        在衡量三维物理与空间问题求解能力的具身推理基准（ERQA）上，Argon 仅凭纯推理即拿下 <span class="hl">87%</span>，领先所有其他前沿模型。
+      </p>
+
+      <div class="timeline-row" aria-label="Video-to-Sim-to-Real 流程">
+        <div class="step-node">
+          <span class="step-num">STEP 01 · 观看视频</span>
+          <h3 class="step-title">原始人类视频输入</h3>
+          <p class="step-desc">内部测试中，仅让 Argon 观看人类玩沙包投掷（cornhole）的原始视频，学习分布外物理技能。</p>
+        </div>
+        <div class="step-node">
+          <span class="step-num">STEP 02 · 空间解算</span>
+          <h3 class="step-title">坐标映射与关节计算</h3>
+          <p class="step-desc">自动映射环境三维空间坐标，推算完成动作所需的全身关节运动轨迹。</p>
+        </div>
+        <div class="step-node">
+          <span class="step-num">STEP 03 · 自主建模</span>
+          <h3 class="step-title">生成仿真训练代码</h3>
+          <p class="step-desc">无需人工搭建物理环境，由模型在数小时内自主写出完整仿真代码。</p>
+        </div>
+        <div class="step-node">
+          <span class="step-num">STEP 04 · 真机迁移</span>
+          <h3 class="step-title">Apollo 真机连中 7 球</h3>
+          <p class="step-desc">策略迁移至 Apptronik 的 Apollo 人形机器人后，在现实测试中迅速连续投中 <span class="num-amber">7 球</span>。</p>
+        </div>
+      </div>
+
+      <p class="block-takeaway">
+        <strong>结论与洞见：</strong>普通视频由此转化为近乎无限的机器人仿真训练场，显著降低了通用人形机器人获取长尾物理技能的工程门槛。
+      </p>
+    </section>
+
+    <!-- Block 5: Cyber Defense & Safety Stack -->
+    <section class="safety-block">
+      <span class="section-kicker k-rose">网络安全与前沿安全栈</span>
+      <h2 class="block-title">在开放防守能力的同时，用“不惩罚思维过程”的实时监控管住高能智能体</h2>
+      <p class="block-lead">
+        更强的代码与生物科研能力意味着更高的滥用与失控风险。Google 同步披露了防御实战案例与迄今最完整的多层安全架构。
+      </p>
+
+      <div class="bar-grid">
+        <div class="safety-stat">
+          <div class="s-num">&lt; 1%</div>
+          <div class="s-title">外部生物红队解锁率</div>
+          <p class="s-desc">在前沿安全框架（FSF）与多层防御下，外部生物红队仅能解锁不到 1% 的测试生物子任务。</p>
+        </div>
+        <div class="safety-stat">
+          <div class="s-num">降近 2 倍</div>
+          <div class="s-title">对抗压力测试违规率</div>
+          <p class="s-desc">面对漏洞利用代码与危险生物材料等有害请求，违规率较前代 Gemini 模型下降近一半。</p>
+        </div>
+        <div class="safety-stat">
+          <div class="s-num">仅 2%</div>
+          <div class="s-title">编码基准捷径尝试率</div>
+          <p class="s-desc">在无保留激励的编程基准上，模型遇阻走未授权捷径的尝试降至 2%，为 Gemini 系列最佳。</p>
+        </div>
+        <div class="safety-stat">
+          <div class="s-num">0.7%</div>
+          <div class="s-title">间接提示注入攻击成功率</div>
+          <p class="s-desc">在 Gray Swan 间接提示注入（IPI）基准的 15 次自适应攻击中保持领先。</p>
+        </div>
+      </div>
+
+      <div class="cyber-note">
+        <strong>可信防守者实战与关键安全原则：</strong>Fairwind 计划今起向数百名新合作伙伴扩容（符合条件的安全防守者可申请无网络护栏版本）。安全公司 Wiz 已在免费公益项目“Scan for Good”中借助 Argon，协同联邦机构堵住可能泄露涉密研发细节与专用模型的漏洞，并在医疗基础设施中通过串联复杂漏洞修复了暴露主密钥与管理员权限的文件下载绕过缺陷，保护了<span class="num-rose">数十万份</span>患者隐私记录。同时，Google 强调其自动化失对齐监控器在强化学习训练中<strong>严格不惩罚模型思维过程</strong>，以防止模型学会“隐藏真实意图”，确保推理保持透明可监控。
+      </div>
+
+      <p class="block-takeaway">
+        <strong>结论与洞见：</strong>智能体时代的安全重点已从“单纯拒答”转向“运行时行为监督 + 保持思维链透明”，这对所有部署自主 Agent 的企业都具有直接参考价值。
+      </p>
+    </section>
+
+    <!-- Block 6: Pricing & Global Rollout Table -->
+    <section class="access-band">
+      <span class="section-kicker k-blue">定价与开放通道</span>
+      <h2 class="block-title">面向五类人群同步开放，定价直指规模化生产落地</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>适用群体</th>
+              <th>可用平台与入口</th>
+              <th>权益与计费说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>开发者</strong></td>
+              <td>AI Studio、Android Studio（Gemini API 付费层）；Google Antigravity 与 AI Studio</td>
+              <td>首发定价输入 <span class="num-blue">$2/百万 tokens</span>、输出 <span class="num-blue">$10/百万 tokens</span>（缓存输入 95% 折扣）；1M 统一输入输出上限；Google AI Ultra 订阅者可直接在 Antigravity 使用</td>
+            </tr>
+            <tr>
+              <td><strong>企业客户</strong></td>
+              <td>Gemini for business、Gemini API、Google Antigravity</td>
+              <td>同步提供全新续传协议（continuation protocol）文档支持长任务</td>
+            </tr>
+            <tr>
+              <td><strong>普通用户</strong></td>
+              <td>Gemini 应用、搜索中的 AI Mode</td>
+              <td>面向 Google AI Ultra 与 Pro 订阅者今日起开放</td>
+            </tr>
+            <tr>
+              <td><strong>科学家与研究人员</strong></td>
+              <td>Google Antigravity 最高使用档位</td>
+              <td>面向 <span class="num-green">10,000 名</span>符合条件的科学家免费开放 6 个月（滚动审核）</td>
+            </tr>
+            <tr>
+              <td><strong>网络安全防守者</strong></td>
+              <td>Fairwind Program</td>
+              <td>开放申请，滚动提供无网络护栏版 Argon 用于防御审计</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Block 7: Takeaways Mosaic -->
+    <section class="takeaways-block">
+      <div class="takeaways-header">
+        <div>
+          <span class="section-kicker k-green">全文综合</span>
+          <h2 class="block-title">最值得带走的 5 条洞见</h2>
+        </div>
+      </div>
+
+      <div class="takeaways-grid">
+        <div class="takeaway-item">
+          <div class="t-badge">1</div>
+          <div>
+            <h4>自主工程已能触及超大型核心代码库</h4>
+            <p>无论是 Chromium 4,000 万行代码库解耦，还是 Gemma 4 E2B 实现 2.85 倍无损推理提速，说明结合规则手册与验证闭环后，AI 智能体正在接管高难度底层系统工程。</p>
+          </div>
+        </div>
+
+        <div class="takeaway-item">
+          <div class="t-badge b-green">2</div>
+          <div>
+            <h4>科研加速的关键在于接通“可验证外部工具”</h4>
+            <p>Lean 形式化验证、核聚变仿真代码、基因组比对与湿实验验证构成了强反馈环，使模型从文本猜测跃升为可交付可靠科学发现的合作者。</p>
+          </div>
+        </div>
+
+        <div class="takeaway-item">
+          <div class="t-badge b-amber">3</div>
+          <div>
+            <h4>视频到仿真正在重构机器人训练范式</h4>
+            <p>87% 的 ERQA 推理成绩与 Apollo 真机连中 7 球证明，纯推理驱动的“Video-to-Sim-to-Real”能让普通人类视频变成低成本、可扩展的机器人技能来源。</p>
+          </div>
+        </div>
+
+        <div class="takeaway-item">
+          <div class="t-badge b-rose">4</div>
+          <div>
+            <h4>不惩罚思维链是智能体监控的新底线</h4>
+            <p>面对“遇阻走捷径”的新型对齐难题，Google 选择在训练期不惩罚思维过程，以保住思维透明度，再配合实时监控阻断越界行为，为行业提供了清晰范式。</p>
+          </div>
+        </div>
+
+        <div class="takeaway-item t-wide">
+          <div class="t-badge b-green">5</div>
+          <div>
+            <h4>激进的 API 定价与 1M 统一上限将加速长程智能体普及</h4>
+            <p>输入 2 美元/输出 10 美元（缓存输入 95% 折扣）叠加 1M 统一输入输出上限，大幅压低了多轮自主循环与海量上下文分析的成本，Gemini 4 家族后续成员更值得关注。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <hr class="section-divider">
+
+  <!-- FULL TRANSLATION -->
+  <section id="translation">
+    <h2>完整译文</h2>
+    <p class="trans-byline">原文标题：Gemini 4 Argon: Built to solve your hardest problems ｜ 来源：Google DeepMind ｜ 日期：2026年10月13日</p>
+
+    <p>今天，我们正式向开发者、企业、科学家和消费者开放我们最新的前沿模型。</p>
+
+    <p><strong>Koray Kavukcuoglu</strong><br>Google DeepMind 高级副总裁、Google 首席 AI 架构师</p>
+
+    <p>Gemini 4 Argon 即日起面向全球开放。开发者和企业可通过 AI Studio 和 Gemini 平台的 API 使用该模型。Google AI Ultra 订阅用户可在 Google Antigravity 中体验。Google AI Ultra 和 Pro 订阅用户可在 Gemini 应用及搜索（Search）的 AI Mode 中使用。</p>
+
+    <p>Argon 擅长处理复杂、真实世界中的深度工作，覆盖编程、金融、法律、网络安全和科学等领域。它在多步骤任务中展现出的深度与精准度，使其在多个领域的基准测试中超越其他前沿模型。在衡量金融、编程、法律和税务等核心经济领域表现的 Vals Index 上，Argon 位居第一。</p>
+
+    <p>该模型今日以首发价格<sup>1</sup>上线：输入 tokens 每百万 2 美元，输出 tokens 每百万 10 美元（缓存输入 tokens 享 95% 折扣）。</p>
+
+    <p>Google 内部团队、企业界以及科研界已经开始使用 Argon，并在多个领域取得了显著成果：</p>
+
+    <ul>
+      <li>解决大型代码库重构与优化等重大工程难题</li>
+      <li>优化法律、金融和科学等领域的业务工作流</li>
+      <li>发现并修补关键网络安全漏洞</li>
+      <li>推动量子计算、核聚变与生命科学领域的新突破</li>
+    </ul>
+
+    <h3>解决复杂的工程任务</h3>
+
+    <p>在 Google，我们一直将 Argon 用于攻克最棘手的工程难题。过去几周里，软件工程师交付高质量代码的速度达到了前所未有的水平。在 Antigravity 中使用 Argon 后，各团队的智能体代码提交量提升了超过 35%，同时代码回滚率下降了近三分之一。</p>
+
+    <p><strong>梳理 Chrome 中的浏览器功能代码：</strong>在 Chromium 约 4,000 万行的代码库中，有一个约 600 万行的遗留浏览器功能目录。Argon 帮助 Chrome 团队将核心网页处理逻辑从中剥离出来。通过一次串联提交多项干净的代码变更，Argon 协助团队完成了横跨数百个文件的架构重构，将原本需要数月的工作压缩到几周内完成。对全球数十亿 Chrome 用户而言，这项改造将让正在运行的网页能够在标签页、侧边栏和悬浮窗口之间流畅移动而无需重新加载，同时彻底消除一整类浏览器崩溃问题。</p>
+
+    <p><strong>数小时内优化生产级 Python 代码库：</strong>Google 开源的 Agent Development Kit（ADK）是支撑企业级智能体的开发框架。借助 Antigravity 中的 Argon，ADK 团队正将性能工程推向新高度。团队只向 Argon 提供了他们的 <code>.agents/skills</code> 规则手册，以及一段简短的目标说明——在不破坏现有应用的前提下消除框架开销。Argon 通宵自主运行，产出的优化成果现已合入 <code>google/adk-python</code>。这些改进使长会话中的内存会话准备时间缩短了 40%，并将冷导入速度提升了 21%。阅读工程深度解析文章可了解更多细节。</p>
+
+    <p><strong>优化量子化学开源软件包：</strong>xTB（Semiempirical Extended Tight-Binding，半经验扩展紧束缚方法）是分子计算领域被引用最多的开源量子化学软件包之一。科学家用它来预测分子的三维结构，并筛选大量药物与材料候选物。通过在 Antigravity 中使用 Argon，我们的研究人员让 xTB 预测分子结构的速度最高提升了 2.3 倍，构象搜索速度提升了 1.8 倍。相关改动现已贡献至 GitHub 上的官方 xTB 仓库。</p>
+
+    <p><strong>让开源 Gemma 模型提速近三倍：</strong>借助 Argon，我们在 A100 上通过 vLLM 实现了 2.85 倍的端到端推理加速。Gemma 4 E2B 的吞吐量从约每秒 37,900 tokens 跃升至超过 108,000 tokens，同时保持 100% 的 token 一致性与零质量下降。这项通常耗时数月的工作，我们仅用几天就完成了。欢迎查看上游 Pull Request（涵盖从注意力调优到推测解码的全方位优化）以了解具体改动。</p>
+
+    <p><strong>交付复杂的 3D 可视化作品：</strong>相比前代 Gemini 模型，Argon 在空间推理、数学精度和视觉编程方面实现了大幅跃升。借助 Antigravity 中的 <code>/goal</code> 等斜杠命令，再结合自定义技能触发多智能体循环，Google 员工正使用 Argon 直接用原生代码快速构建复杂 3D 可视化、高保真游戏和交互式动画，并可直接在浏览器中渲染运行。</p>
+
+    <ul>
+      <li>Argon 在 Antigravity 中利用多智能体视觉评审循环，构建了一座细节极为丰富的宝塔模型。该模型在 Blender 中自主雕刻出一整片多建筑寺庙群，包含照片级写实的建筑结构、植被与光影。</li>
+      <li>Argon 在 Antigravity 中借助多智能体循环，将真实书桌的照片变成了一款可游玩的迷你赛车游戏。书桌上的物品、房间和赛道均通过 Blender MCP 建模并完成碰撞检测，使用 Nano Banana 生成纹理贴图，并借助 Gemini Omni Flash 提供的汽车引擎音效，在 Three.js 中集成了物理系统与自定义着色器。立即在 Google AI Studio 中试玩。</li>
+      <li>Antigravity 中的 Argon 编写 Python 脚本，利用多智能体视觉评审循环完成程序化雕刻、骨骼绑定、动画制作和 PBR 烘焙，打造出一款复杂的 3D 游戏。随后，它又通过 Three.js 将其接入网页端，加入了 GLSL 着色器、破碎物理效果和单人模式 AI。立即在 Google AI Studio 中试玩。</li>
+      <li>在不依赖任何外部库、100% 纯 Python 的条件下，Argon 从零编写了专属的 3D 光线追踪引擎、自定义视频工具和混音器，构建并记录了一座阳光洒满的图书馆。随后，它结合 Gemini 3.8 TTS 配音和 Lyria 3.5 配乐，独立完成了整支视频的制作、旁白与剪辑合成。点击查看源代码。</li>
+      <li>从 Antigravity 中的一张 Nano Banana 单图出发，Argon 在自主循环中驱动 Blender MCP，自动对齐相机网格、雕刻哥特式建筑并布置音频响应灯光，最终生成完整的 3D 场景。</li>
+    </ul>
+
+    <h3>变革关键业务与专业工作流</h3>
+
+    <p>Argon 融合了前沿推理、深度视觉感知、更广博的领域知识以及更出色的写作能力，覆盖法律、金融、科学和编程领域，能够胜任高风险的专业工作流。它沟通清晰，能随时让你掌握进展，并且在遵循风格指令方面优于我们此前的所有 Gemini 模型。Argon 回答问题更加直接，减少模棱两可的措辞，不会无谓重复，也摒弃了通篇套话。</p>
+
+    <p>加入我们早期体验计划的企业客户和初创公司，已经通过 Argon 收获了显著成效。</p>
+
+    <p>依托先进的推理与多模态能力，同时保持严格的依据溯源（strict grounding），Argon 在深度多模态文档理解、纵向数据分析和交互式分析沙盒方面表现尤为突出。</p>
+
+    <ul>
+      <li>看看 Argon 如何整合约 50 GB 的机载激光雷达（Airborne LiDAR）扫描数据、GIS 房间矢量图、美国国会图书馆 CAD 图纸以及美国国家公园管理局（NPS）档案，重建查科峡谷（Chaco Canyon）的 3D 模型，把零散的考古记录变成可供探索的数字遗产遗址。立即在 Google AI Studio 中体验。</li>
+      <li>在 Gemini 应用中，Argon 可以读取装满项目资料的非结构化文件夹，通过自定义技能将其整理成一份清爽的客户提案演示文稿。接着，Gemini 会起草邮件将提案发送给客户，并借助定时任务（scheduled task）为未来所有新进客户需求建立自动化工作流。</li>
+      <li>观看 Argon 如何综合 3 个开源代码库的数据，构建出一款医学学习工具。你可以在 3D 人体探索界面中逐层剥离解剖结构、查看临床元数据并触发人体生物力学演示。</li>
+      <li>在 Gemini macOS 应用中，Argon 通过 Antigravity 调用 Nano Banana 为沙发设计多轮新款沙发腿方案，随后为其中一款生成可直接 3D 打印的文件。只需一张尺寸草图和一张沙发照片，Argon 就能按准确尺寸建出严丝合缝的模型。</li>
+      <li>在 Isomorphic Labs，研究团队正把 Argon 当作伙伴，加速药物发现与设计研究工作流。Argon 能够快速综合复杂的 PDF 论文和专利文件并提取关键信息，将通常耗时数周的工作缩短到几小时内完成。</li>
+    </ul>
+
+    <h3>携手科研人员与领域专家加速现实影响</h3>
+
+    <p>研究人员、工程师和安全专家已经在使用 Argon，不断拓展网络防御、科学、数学和机器人技术的边界。它正帮助网络防御者和研究人员验证假设、自主审计关键代码库与形式化证明，并捕获隐蔽的零日漏洞和逻辑缺陷。</p>
+
+    <h4>将顶尖网络安全能力带给更多可信防御者</h4>
+
+    <p>从今天起，我们开始将 Fairwind 计划（Fairwind Program）扩展至数百个新增合作伙伴。</p>
+
+    <p>安全公司 Wiz 已经将 Argon 投入其“Scan for Good”公益项目，该项目旨在免费保护事关公共利益的关键基础设施。凭借早期访问权限，Wiz 已在多个高风险行业验证了 Argon 的现实价值：</p>
+
+    <ul>
+      <li><strong>保护敏感政府数据：</strong>作为一项长期网络韧性计划的一部分，Wiz 与某联邦机构合作，借助 Argon 主动发现并修复了一处可能导致敏感数据和政府基础设施暴露的安全缺口。这次行动成功防止了关键安全部门研发细节泄露，也阻止了对专用模型的未授权访问。</li>
+      <li><strong>守护关键医疗基础设施：</strong>Wiz 还使用 Argon 保护重要的医疗基础设施。通过串联复杂漏洞，模型帮助团队发现并迅速修复了一处公开文件下载绕过漏洞。该漏洞原本会暴露主密钥并授予管理员权限。Argon 不止步于发现漏洞，更主动守护了数十万份患者隐私记录。</li>
+    </ul>
+
+    <h4>开启全新的科学突破</h4>
+
+    <p>Argon 已在科学界产生切实影响，助力多个领域的科学家和专家实现原创性发现。</p>
+
+    <ul>
+      <li><strong>量子计算：</strong>Argon 正帮助我们的研究人员在量子纠错和算法设计两方面同时提速。为了让纠错解码器能够实时跟上量子硬件的节奏，Argon 将我们内部的机器学习量子纠错解码器 AlphaQubit 重写为单个高度优化的硬件内核。这使其推理吞吐量近乎翻倍，让我们得以部署更大、更强的模型并扩展到更大规模的量子设备，同时继续满足严苛的实时阈值要求。此外，Argon 还在降低量子子程序的时空开销。以近期量子模拟算法中的基础模块 <code>arcsin</code> 为例，由 Argon 编写并在 Lean 中完成形式化验证的新实现，其时空开销比已发表的量子 CORDIC 基线降低了超过 100 倍，向建立优化量子电路标准库迈出了重要一步。</li>
+      <li><strong>核聚变：</strong>仿星器（stellarators）是一种极其复杂的装置，是实现无限清洁聚变能源的主要候选方案之一，但优化其三维磁场向来以困难著称。自 1967 年以来，被称为“格拉德猜想（Grad’s conjecture）”的长期假说一直认为，不可能为这类磁场找到精确的数学解，直到近期马里兰大学 Matt Landreman 教授等人发现了反例。如今，Google 团队与 Landreman 教授携手，发现了更广泛的一类格拉德猜想反例。这些新解为核聚变界提供了可靠的基准，用于检验仿星器仿真代码，对未来的装置设计具有重要价值。</li>
+      <li><strong>罕见病研究：</strong>Gamow Labs 的研究人员使用 Argon 分析了患有罕见发育性肺病的新生儿去标识化基因组数据。在一例病例中，Argon 精准定位了一处常规软件多年来一直漏检的染色体重排，并解释了它未能被检出的原因。在基于真实临床与实验室数据构建的 Gamow Labs 私有评测集上，Argon 在 RareBench（罕见病诊断辅助）上取得 57% 的成绩，在 LabBench（湿实验推理）上取得 52.2% 的成绩，均位列第一。这些进展预示着罕见病家庭有望迎来更快的确诊。更多详情请参阅博客文章<sup>2</sup>。</li>
+      <li><strong>酶设计：</strong>设计具有精准反应活性的酶历来非常缓慢，往往需要耗时数月进行定制化模型微调与候选筛选。丝氨酸酯酶（serine esterases）是一类能够切断目标分子酯键的酶，广泛用于回收利用以及制药、生物燃料和洗涤剂生产。我们的科学家与 Argon 合作设计丝氨酸酯酶，以基准分子 4MU-acetate 为靶标——一旦其酯键被切断，便会在紫外光下发出荧光。仅用数小时，Argon 就整合了相关数据、完成了模型微调，并识别出多项受生物化学启发的筛选条件，最终产出五种全新设计。随后的实验室测试证实，这些设计均具备强劲的催化活性。如此高效便捷地成功生成新型酶，展示了在生物制造、绿色化学和药物研发等领域大幅加速酶工程的巨大潜力。</li>
+    </ul>
+
+    <p>为了进一步加快科研步伐，我们将向 10,000 名科学家免费提供为期 6 个月的 Google Antigravity 最高使用档位（按滚动方式分批接入），具体需视申请资格、资源容量与遴选结果而定。申请现已开放。</p>
+
+    <h4>加速机器人研发</h4>
+
+    <p>通过融合先进的视觉-语义推理、深层物理理解与自主代码生成，Argon 在整个机器人技术栈中解锁了全新工作流，加速迈向物理通用人工智能（physical AGI）。这一能力跃升直观体现在具身推理（Embodied Reasoning，ERQA）基准测试上。该基准考察模型在三维环境中理解和解决物理与空间问题的能力。仅依靠纯推理，Argon 就以 87% 的高分超越了所有其他前沿模型。</p>
+
+    <p>为了检验这些能力的实战表现，我们测试了 Argon 仅通过观看视频来学习分布外（out-of-distribution）物理技能的能力。在一项内部测试中，Argon 观看了一段人类玩沙包投掷（cornhole）的原始视频，映射出环境的空间坐标，并计算出所需的全身关节动作。随后，它自主编写了仿真代码。当这一策略迁移到 Apptronik 的 Apollo 人形机器人上后，机器人在现实测试中迅速连续投中了七球。</p>
+
+    <p>这套“视频—仿真—真机（Video-to-Sim-to-Real）”流程将原本需要数周的人工仿真建模压缩至短短数小时，把普通视频变成了可扩展、近乎无限的机器人训练场。欢迎前往我们的开发者博客，了解这项技术如何加快机器人研发步伐。</p>
+
+    <h3>以负责任、安全的方式开发 Argon</h3>
+
+    <p>安全与可靠是 Google 模型开发的根基。鉴于 Argon 具备极强能力，我们与多家第三方合作伙伴协同评估了模型的多项能力与防护机制。Gemini 4 Argon 代表了我们迄今最全面的安全与防护技术栈：</p>
+
+    <ul>
+      <li><strong>滥用与越狱防御：</strong>帮助防御者修补医院软件或加速生物工程的同源编程与科研能力，同样需要强有力的防护来抵御恶意行为者。在我们的前沿安全框架（Frontier Safety Framework）下，我们跨多个领域评估了 Argon 的增强能力，并部署了结合防越狱、监控与策略执行的多层防御栈。这大幅提升了模型的稳健性——例如，外部生物红队测试仅能解锁我们所测生物子任务中不到 1% 的内容。此外，面对编写漏洞利用代码或协助处理危险生物材料等危险请求，Argon 在拒绝有害要求方面的表现明显优于我们此前的模型。在一项旨在对模型进行压力测试的对抗数据集上，违规率降低了近两倍，同样显著领先于前代 Gemini 模型。</li>
+      <li>
+        <strong>智能体对齐与实时监控：</strong>随着智能体解决问题的能力越来越强，我们必须确保它们在遇到权限报错或测试失败等障碍时，不会因为急于完成任务而采取未授权的捷径。
+        <ul>
+          <li>第一，我们训练 Argon 尊重系统边界、如实报告负面发现，并在执行不可逆操作前暂停以寻求人类确认。在模型没有动机自我克制的编程基准测试中，Gemini 4 Argon 的捷径尝试率降至仅 2%，创下我们与前代 Gemini 模型相比的最佳纪录。</li>
+          <li>第二，作为纵深防御层，我们构建了一套自动化失对齐监控器（automated misalignment monitor）。它会读取智能体每一步的推理过程与具体动作，实时捕获并拦截非预期的变通绕过行为。我们将该监控器应用于内部部署、能力评测以及强化学习训练全过程，同时严格避免在训练期间惩罚模型的思维过程，从而确保其推理始终保持透明且可监控。</li>
+        </ul>
+      </li>
+      <li><strong>提示注入防御：</strong>当智能体浏览网页、阅读邮件或审查代码时，可能会遭遇旨在劫持任务的隐藏恶意指令。通过强化对抗训练和自动化红队测试，Argon 在 Gray Swan 间接提示注入（Indirect Prompt Injection，IPI）基准上保持领先，在 15 次自适应攻击尝试中将攻击成功率压低至 0.7%。</li>
+    </ul>
+
+    <p>如需了解更多信息，请参阅 Gemini 4 Argon 模型卡（Model Card）。</p>
+
+    <h3>即刻上手体验</h3>
+
+    <p>Argon 能够更持久、更深入地攻克高度复杂的科研、编程与智能体难题。这得益于 Gemini API 提供的业界领先 1M 统一输入输出 token 上限。请查阅我们的开发者与企业文档，了解全新的续传协议（continuation protocol），确保根据自身需求完成正确配置。Argon 今日起面向全球推出：</p>
+
+    <ul>
+      <li><strong>开发者：</strong>可在 AI Studio 和 Android Studio 中使用 Gemini API 付费层进行开发；如果您是 Google AI Ultra 订阅用户，还可在 Google Antigravity 和 AI Studio 中抢先试用。</li>
+      <li><strong>企业客户：</strong>可在 Gemini for business、API 以及 Google Antigravity 中体验。</li>
+      <li><strong>普通用户：</strong>如果您是 Google AI Ultra 或 Pro 订阅用户，今日起即可在 Gemini 应用和搜索的 AI Mode 中使用。</li>
+      <li><strong>科学家与研究人员：</strong>现可申请免费获取为期 6 个月的 Google Antigravity 最高使用档位（滚动分批接入），具体需视申请资格、资源容量与遴选结果而定。申请现已开放。</li>
+      <li><strong>网络安全防御者：</strong>可申请加入 Fairwind 计划，按滚动机制获取无网络护栏版本的 Argon。</li>
+    </ul>
+
+    <p>Gemini 4 Argon 只是一个开始。我们期待尽快为您带来 Gemini 4 家族的其余成员。</p>
+  </section>
+
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>EmbeddingGemma 2：开源轻量级多模态嵌入模型</title>
+<style>
+:root,
+:root[data-theme="light"] {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --surface-alt: #eef2f9;
+  --surface-warm: #fdf7ed;
+  --surface-teal: #edf8f6;
+  --surface-violet: #f4f0fd;
+  --ink: #131926;
+  --ink-soft: #334155;
+  --muted: #64748b;
+  --line: #dbe2ee;
+  --line-strong: #cbd5e1;
+
+  --hero-bg: #111b33;
+  --hero-bg-end: #1a2c4e;
+  --hero-ink: #f8fafc;
+  --hero-muted: #b6c4df;
+  --hero-border: #2a3e66;
+  --hero-pill-bg: #1e3257;
+  --hero-pill-ink: #93c5fd;
+
+  --accent: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --accent2: #0f766e;
+  --accent2-soft: #ccfbf1;
+  --accent3: #b45309;
+  --accent3-soft: #fef3c7;
+  --accent4: #6d28d9;
+  --accent4-soft: #ede9fe;
+
+  --hl: #fef08a;
+  --hl-ink: #1e1b0a;
+  --hl2: #d1fae5;
+  --hl2-ink: #064e3b;
+
+  --tbl-head: #e7eef9;
+  --tbl-stripe: #f8fafd;
+  --bar-track: #e2e8f0;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b101b;
+    --card: #121a2a;
+    --surface-alt: #162136;
+    --surface-warm: #1f1a12;
+    --surface-teal: #0f2222;
+    --surface-violet: #1a162b;
+    --ink: #eef2f8;
+    --ink-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #233049;
+    --line-strong: #334566;
+
+    --hero-bg: #0f172a;
+    --hero-bg-end: #172544;
+    --hero-ink: #f8fafc;
+    --hero-muted: #a9b9d6;
+    --hero-border: #2b3f68;
+    --hero-pill-bg: #1b2d4f;
+    --hero-pill-ink: #93c5fd;
+
+    --accent: #60a5fa;
+    --accent-soft: #172a4a;
+    --accent2: #2dd4bf;
+    --accent2-soft: #113030;
+    --accent3: #fbbf24;
+    --accent3-soft: #33240d;
+    --accent4: #a78bfa;
+    --accent4-soft: #261c45;
+
+    --hl: #3d3312;
+    --hl-ink: #fde68a;
+    --hl2: #12332c;
+    --hl2-ink: #6ee7b7;
+
+    --tbl-head: #19263d;
+    --tbl-stripe: #141e30;
+    --bar-track: #24324a;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b101b;
+  --card: #121a2a;
+  --surface-alt: #162136;
+  --surface-warm: #1f1a12;
+  --surface-teal: #0f2222;
+  --surface-violet: #1a162b;
+  --ink: #eef2f8;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #233049;
+  --line-strong: #334566;
+
+  --hero-bg: #0f172a;
+  --hero-bg-end: #172544;
+  --hero-ink: #f8fafc;
+  --hero-muted: #a9b9d6;
+  --hero-border: #2b3f68;
+  --hero-pill-bg: #1b2d4f;
+  --hero-pill-ink: #93c5fd;
+
+  --accent: #60a5fa;
+  --accent-soft: #172a4a;
+  --accent2: #2dd4bf;
+  --accent2-soft: #113030;
+  --accent3: #fbbf24;
+  --accent3-soft: #33240d;
+  --accent4: #a78bfa;
+  --accent4-soft: #261c45;
+
+  --hl: #3d3312;
+  --hl-ink: #fde68a;
+  --hl2: #12332c;
+  --hl2-ink: #6ee7b7;
+
+  --tbl-head: #19263d;
+  --tbl-stripe: #141e30;
+  --bar-track: #24324a;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+}
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, var(--hero-bg) 0%, var(--hero-bg-end) 100%);
+  color: var(--hero-ink);
+  border: 1px solid var(--hero-border);
+  border-radius: 20px;
+  padding: 36px 36px 32px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+}
+
+.hero-pill {
+  background: var(--hero-pill-bg);
+  color: var(--hero-pill-ink);
+  border: 1px solid var(--hero-border);
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hero-date {
+  color: var(--hero-muted);
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.hero-en {
+  margin: 0 0 22px;
+  font-size: 1rem;
+  color: var(--hero-muted);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.tldr {
+  border-left: 4px solid var(--accent2);
+  background: var(--hero-pill-bg);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 20px;
+}
+
+.tldr-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 6px;
+}
+
+.tldr p {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.68;
+  color: var(--hero-ink);
+}
+
+/* Highlights */
+.hl {
+  background: var(--hl);
+  color: var(--hl-ink);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.hl2 {
+  background: var(--hl2);
+  color: var(--hl2-ink);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.num-blue {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.num-teal {
+  color: var(--accent2);
+  font-weight: 700;
+}
+
+.num-amber {
+  color: var(--accent3);
+  font-weight: 700;
+}
+
+.num-violet {
+  color: var(--accent4);
+  font-weight: 700;
+}
+
+/* KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+}
+
+.kpi.k-teal { border-top-color: var(--accent2); }
+.kpi.k-amber { border-top-color: var(--accent3); }
+.kpi.k-violet { border-top-color: var(--accent4); }
+
+.kpi-val {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.kpi-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.kpi-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Section base */
+.digest-block {
+  margin-bottom: 28px;
+}
+
+.sec-tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.tag-blue { background: var(--accent-soft); color: var(--accent); }
+.tag-teal { background: var(--accent2-soft); color: var(--accent2); }
+.tag-amber { background: var(--accent3-soft); color: var(--accent3); }
+.tag-violet { background: var(--accent4-soft); color: var(--accent4); }
+
+.sec-title {
+  margin: 0 0 12px;
+  font-size: 1.38rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.sec-lead {
+  margin: 0 0 18px;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+}
+
+.insight-foot {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border-left: 3px solid var(--accent);
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.insight-foot.f-teal { border-left-color: var(--accent2); background: var(--surface-teal); }
+.insight-foot.f-amber { border-left-color: var(--accent3); background: var(--surface-warm); }
+.insight-foot.f-violet { border-left-color: var(--accent4); background: var(--surface-violet); }
+
+/* Block 1: Table Specs */
+.table-band {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 28px;
+  box-shadow: var(--shadow);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+table.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+table.spec-table th {
+  text-align: left;
+  background: var(--tbl-head);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+table.spec-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  vertical-align: top;
+}
+
+table.spec-table tr:nth-child(even) td {
+  background: var(--tbl-stripe);
+}
+
+table.spec-table tr:last-child td {
+  border-bottom: none;
+}
+
+.table-note {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Block 2: Split Benchmark + Synergy */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
+}
+
+.panel-warm {
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px 26px;
+}
+
+.panel-violet {
+  background: var(--surface-violet);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px 26px;
+}
+
+.bar-group {
+  margin: 16px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bar-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.bar-track {
+  height: 11px;
+  background: var(--bar-track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.bar-fill.strong {
+  background: var(--accent3);
+}
+
+.synergy-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.synergy-list li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent4);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.93rem;
+  color: var(--ink-soft);
+}
+
+.synergy-list strong {
+  color: var(--ink);
+}
+
+/* Block 3: Pipeline / Ecosystem Band */
+.pipeline-band {
+  background: var(--surface-teal);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 28px;
+}
+
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 16px 0 18px;
+}
+
+.flow-step {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  position: relative;
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent2-soft);
+  color: var(--accent2);
+  font-weight: 800;
+  font-size: 0.82rem;
+  margin-bottom: 10px;
+}
+
+.flow-step h4 {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.flow-step p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.scenario-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.scenario-item {
+  border-left: 3px solid var(--accent2);
+  background: var(--card);
+  border-radius: 0 10px 10px 0;
+  padding: 11px 14px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.scenario-item strong {
+  color: var(--ink);
+}
+
+/* Block 4: Mosaic Takeaways */
+.takeaways-band {
+  border-top: 2px solid var(--line-strong);
+  padding-top: 26px;
+  margin-top: 32px;
+  margin-bottom: 44px;
+}
+
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.takeaway-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  box-shadow: var(--shadow);
+}
+
+.tk-num {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.tk-1 .tk-num { background: var(--accent-soft); color: var(--accent); }
+.tk-2 .tk-num { background: var(--accent2-soft); color: var(--accent2); }
+.tk-3 .tk-num { background: var(--accent3-soft); color: var(--accent3); }
+.tk-4 .tk-num { background: var(--accent4-soft); color: var(--accent4); }
+
+.takeaway-card h4 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.takeaway-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  line-height: 1.62;
+}
+
+/* Divider to translation */
+#translation {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 36px 40px 44px;
+  box-shadow: var(--shadow);
+}
+
+#translation > h2 {
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--line);
+  font-size: 1.55rem;
+  color: var(--ink);
+}
+
+.tr-body {
+  max-width: 72ch;
+  margin: 0 auto;
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.tr-meta {
+  border-left: 3px solid var(--line-strong);
+  padding: 10px 16px;
+  margin: 20px 0 24px;
+  background: var(--surface-alt);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+}
+
+.tr-meta p {
+  margin: 4px 0;
+}
+
+.tr-lead {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 18px 0 20px;
+}
+
+.tr-body h3 {
+  margin: 30px 0 12px;
+  font-size: 1.24rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.tr-body p {
+  margin: 0 0 16px;
+}
+
+.tr-body ul {
+  margin: 0 0 20px;
+  padding-left: 1.35em;
+}
+
+.tr-body li {
+  margin-bottom: 11px;
+}
+
+.tr-body strong {
+  color: var(--ink);
+}
+
+.source-figure {
+  margin: 26px 0;
+  padding: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.source-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
+.source-figure figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+@media (max-width: 820px) {
+  .kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .split-grid,
+  .flow-steps,
+  .scenario-strip,
+  .mosaic {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding: 26px 22px;
+  }
+  #translation {
+    padding: 26px 20px 32px;
+  }
+}
+
+@media (max-width: 520px) {
+  .kpi-strip {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+<header class="hero">
+<div class="hero-meta">
+<span class="hero-pill">Google DeepMind · Models</span>
+<span class="hero-date">2026年10月6日 · 作者：Sahil Dua、Henrique Schechter Vera</span>
+</div>
+<h1>EmbeddingGemma 2：开源轻量级多模态嵌入模型</h1>
+<p class="hero-en">EmbeddingGemma 2: an open, lightweight multimodal embedding model</p>
+<div class="tldr">
+<span class="tldr-label">一句话总括</span>
+<p>Google DeepMind 用 7.4 亿参数、Apache 2.0 协议的模块化架构，首次把文本、代码、图像、视频和音频统一放进可在手机端离线运行的嵌入空间，并与 Gemma 4 共享组件以降低整套端侧 RAG 的内存开销。</p>
+</div>
+</header>
+<section aria-label="核心数据速览" class="kpi-strip">
+<div class="kpi">
+<div class="kpi-val num-blue">740M</div>
+<div class="kpi-label">完整多模态总参数</div>
+<div class="kpi-sub">模块化拆分：文本 270M + 视觉 170M + 音频 300M</div>
+</div>
+<div class="kpi k-teal">
+<div class="kpi-val num-teal">78.68</div>
+<div class="kpi-label">MTEB Code 得分</div>
+<div class="kpi-sub">较初代 68.76 提升 +9.92 分，适合本地代码检索</div>
+</div>
+<div class="kpi k-amber">
+<div class="kpi-val num-amber">~191MB</div>
+<div class="kpi-label">Pixel 11 Pro 纯文本内存</div>
+<div class="kpi-sub">量化后活跃内存；完整多模态约 567MB</div>
+</div>
+<div class="kpi k-violet">
+<div class="kpi-val num-violet">8K Token</div>
+<div class="kpi-label">上下文窗口（4倍扩展）</div>
+<div class="kpi-sub">单次容纳 5.5 分钟音频、29 张图或 58 帧视频</div>
+</div>
+</section>
+<section class="digest-block table-band">
+<span class="sec-tag tag-blue">架构与资源基准</span>
+<h2 class="sec-title">模块化按需加载与 MRL 压缩，让多模态嵌入不再受困于手机内存</h2>
+<p class="sec-lead">初代 EmbeddingGemma 下载量已突破 <span class="hl">2000 万次</span>。新一代模型把能力扩展到跨模态，却没有强迫所有应用为完整权重买单。</p>
+<div class="table-wrap">
+<table class="spec-table">
+<thead>
+<tr>
+<th>维度</th>
+<th>配置 / 规格</th>
+<th>原文实测或上限指标</th>
+<th>对端侧工程的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>模块化参数分布</strong></td>
+<td>文本 / 视觉 / 音频</td>
+<td>纯文本 <span class="num-blue">270M</span>；视觉编码器 <span class="num-teal">170M</span>；音频编码器 <span class="num-violet">300M</span>；完整合计 <span class="num-blue">740M</span></td>
+<td>按业务按需装配编码器，避免纯文本场景背负多模态开销</td>
+</tr>
+<tr>
+<td><strong>端侧活跃内存</strong></td>
+<td>Google Pixel 11 Pro（量化）</td>
+<td>纯文本约 <span class="num-amber">191MB</span>；完整多模态约 <span class="num-amber">567MB</span></td>
+<td>在消费级手机严格内存预算内稳定运行离线检索</td>
+</tr>
+<tr>
+<td><strong>输出向量维度（MRL）</strong></td>
+<td>768 → 512 / 256 / 128 维</td>
+<td>动态截断，本地向量库与内存占用最高降低 <span class="hl2">6 倍</span></td>
+<td>允许开发者在精度与本地磁盘/内存之间灵活权衡</td>
+</tr>
+<tr>
+<td><strong>上下文窗口容量</strong></td>
+<td>8K token（初代的 4 倍）</td>
+<td>单次支持最长 <span class="num-violet">5.5 分钟</span>音频、<span class="num-violet">29 张</span>图像、<span class="num-violet">58 帧</span>视频或交错组合</td>
+<td>无需高频切片，即可在本地直接索引长音频和视频片段</td>
+</tr>
+<tr>
+<td><strong>开源与架构来源</strong></td>
+<td>Gemma 4 架构 · Apache 2.0</td>
+<td>与 Gemini Embedding 同源技术，支持商业自由使用</td>
+<td>消除商业许可顾虑，便于直接集成进闭源或企业客户端</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：表中全部参数量、内存、维度与上下文容量均来自 Google DeepMind 原文公布值；内存数据测量范围限定于 Google Pixel 11 Pro 量化部署。</p>
+<p class="insight-foot">这一设计改变了“多模态嵌入只能放云端”的旧共识：端侧模型不再是阉割版替代品，而是可按硬件预算精准裁剪的基础设施。</p>
+</section>
+<section class="digest-block split-grid">
+<div class="panel-warm">
+<span class="sec-tag tag-amber">基准跃升与跨模态质量</span>
+<h2 class="sec-title">代码检索大涨近 10 分，十亿参数以下刷新质量密度</h2>
+<p class="sec-lead">EmbeddingGemma 2 在保住初代强项多语言文本能力的同时，把重点突破放在了代码和多模态任务上。</p>
+<div aria-label="MTEB Code 基准对比" class="bar-group">
+<div>
+<div class="bar-row-head">
+<span>EmbeddingGemma（初代）</span>
+<span>68.76</span>
+</div>
+<div class="bar-track">
+<div class="bar-fill" style="width: 68.76%;"></div>
+</div>
+</div>
+<div>
+<div class="bar-row-head">
+<span>EmbeddingGemma 2（MTEB Code）</span>
+<span class="num-amber">78.68（+9.92）</span>
+</div>
+<div class="bar-track">
+<div class="bar-fill strong" style="width: 78.68%;"></div>
+</div>
+</div>
+</div>
+<p class="sec-lead">在 10 亿参数以下多模态嵌入模型中，它在 MTEB Code 与 MAEB 等基准上处于领先位置。在图像、视频、文档和音频任务上，它甚至超过了部分体积超过自身两倍的专用模型。</p>
+<p class="insight-foot f-amber">本地代码库索引、语义代码搜索和编码代理检索，如今可以在不上传私密源码的前提下达到高可用水准。</p>
+</div>
+<div class="panel-violet">
+<span class="sec-tag tag-violet">系统级协同</span>
+<h2 class="sec-title">与 Gemma 4 共享组件，打通低内存端侧多模态 RAG</h2>
+<p class="sec-lead">嵌入模型很少单独存在，它通常要和生成模型配对组成 RAG 流水线。共享底层组件成为端侧省内存的关键设计。</p>
+<ul class="synergy-list">
+<li><strong>原生同构：</strong>EmbeddingGemma 2 基于 Gemma 4 架构构建，与 Gemma 4 共享文本分词器和音频编码器。</li>
+<li><strong>联合减负：</strong>同一流水线同时加载检索模型和生成模型时，可以避免重复加载相同模块，显著降低总内存占用。</li>
+<li><strong>隐私与低延迟：</strong>向量生成与跨模态检索完全在本地完成，断网可用，原始音视频和私人文件无需离开设备。</li>
+</ul>
+<p class="insight-foot f-violet">端侧 AI 竞争正从“单模型跑分”转向“检索 + 生成联合内存效率”，共享编码器会成为后续端侧模型家族的标配。</p>
+</div>
+</section>
+<section class="digest-block pipeline-band">
+<span class="sec-tag tag-teal">场景落地与首日生态</span>
+<h2 class="sec-title">从模型下载、端侧推理到微调存储，首日全链路可用</h2>
+<p class="sec-lead">Google DeepMind 同步公布了 4 个典型端侧应用模式，并联合主流开源工具链实现发布即兼容。</p>
+<div class="flow-steps">
+<div class="flow-step">
+<div class="step-badge">1</div>
+<h4>获取权重</h4>
+<p>已上线 Hugging Face、Kaggle 与 Hugging Face LiteRT Community；即将登陆 Gemini Enterprise Agent Platform Model Garden。</p>
+</div>
+<div class="flow-step">
+<div class="step-badge">2</div>
+<h4>端侧与浏览器</h4>
+<p>移动端可用 Google AI Edge MediaPipe 与 LiteRT；浏览器端支持 transformers.js 与 WebGPU。</p>
+</div>
+<div class="flow-step">
+<div class="step-badge">3</div>
+<h4>服务与存储</h4>
+<p>支持 transformers、sentence-transformers、MLX、vLLM、llama.cpp、SGLang、Ollama、LMStudio，以及 Qdrant 向量存储。</p>
+</div>
+<div class="flow-step">
+<div class="step-badge">4</div>
+<h4>定制微调</h4>
+<p>提供 Unsloth 微调指南，以及官方开发者文档、推理指南和微调教程。</p>
+</div>
+</div>
+<div class="scenario-strip">
+<div class="scenario-item"><strong>媒体库语义搜图：</strong>用文字或图片查找相册匹配内容（Google AI Edge Gallery · Instant Media Search）。</div>
+<div class="scenario-item"><strong>视频片段精准定位：</strong>用文字或语音直接定位视频瞬间（Google AI Edge Gallery · Video Moments Finder）。</div>
+<div class="scenario-item"><strong>本地文件 RAG 推理：</strong>EmbeddingGemma 2 检索本地文件，交给 Gemma 4 做上下文推理（Google AI Edge Foresight）。</div>
+<div class="scenario-item"><strong>实时多模态决策引擎：</strong>通过 MediaPipe Decision Task API 实现分类、路由与预测。</div>
+</div>
+<p class="insight-foot f-teal">首日即覆盖 llama.cpp、Ollama、MLX、WebGPU 与 MediaPipe，说明 Google 的目标不是发一篇论文，而是直接抢占开发者默认端侧嵌入栈。</p>
+</section>
+<section class="takeaways-band">
+<span class="sec-tag tag-violet">全文综合</span>
+<h2 class="sec-title">最值得带走的 4 条洞见</h2>
+<div class="mosaic">
+<article class="takeaway-card tk-1">
+<div class="tk-num">01</div>
+<div>
+<h4>统一向量空间开始下沉到手机</h4>
+<p>过去用语音找视频、用文字搜数小时录音往往依赖多套专用模型或云端服务；740M 原生多模态嵌入模型把这类跨模态检索压缩到了约 567MB 内存之内。</p>
+</div>
+</article>
+<article class="takeaway-card tk-2">
+<div class="tk-num">02</div>
+<div>
+<h4>本地代码代理迎来高性价比底座</h4>
+<p>MTEB Code 跳升 9.92 分至 78.68，叠加 Apache 2.0 协议与 8K 上下文，使完全离线、保护企业源码隐私的本地代码语义检索更具实用价值。</p>
+</div>
+</article>
+<article class="takeaway-card tk-3">
+<div class="tk-num">03</div>
+<div>
+<h4>弹性裁剪比单纯做小模型更关键</h4>
+<p>编码器模块化（270M/170M/300M）与 MRL 维度截断（768→128 维，最高省 6 倍存储）相结合，让同一模型能覆盖从低端设备纯文本到旗舰机全模态的宽广区间。</p>
+</div>
+</article>
+<article class="takeaway-card tk-4">
+<div class="tk-num">04</div>
+<div>
+<h4>“共享底座”正在重构端侧 RAG 架构</h4>
+<p>EmbeddingGemma 2 与 Gemma 4 共享分词器和音频编码器，提示开发者在选型端侧模型时，不能只看单模型大小，更要算清“检索 + 生成”的联合内存账。</p>
+</div>
+</article>
+</div>
+</section>
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="EmbeddingGemma 2" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/embeddinggemma2-banner_169.width-200.format-webp.webp"/></figure>
+<div class="tr-body">
+<div class="tr-meta">
+<p><strong>发布日期：</strong>2026年10月6日</p>
+<p><strong>作者：</strong>Sahil Dua（Google DeepMind 研究工程师）、Henrique Schechter Vera（Google DeepMind 研究工程师）</p>
+</div>
+<p class="tr-lead">EmbeddingGemma 2 是目前能力最强的端侧多模态嵌入模型，可将文本、图像、音频和视频的任意组合原生映射到统一的嵌入空间中。</p>
+<p>去年，我们推出了 EmbeddingGemma，为高质量文本嵌入提供轻量级方案。它帮助各类应用直接在消费级硬件上整理、搜索并关联信息。开发者社区的反响远超预期。凭借超过 2000 万次下载，开发者们用它打造了更智能的端侧搜索工具，以及隐私优先的检索增强生成（RAG）流水线。</p>
+<p>今天，我们正式发布 EmbeddingGemma 2。它在文本之外进一步拓展，将代码、图像、视频和音频统一到同一个共享嵌入空间。EmbeddingGemma 2 基于 Gemma 4 架构构建，并以支持商用的宽松协议 Apache 2.0 开源。它的参数量为 7.4 亿，非常适合端侧推理。无论是根据一条语音备忘录查找特定视频片段，还是用一段文字在数小时录音中检索内容，都可以由这一个原生多模态模型统一完成。</p>
+<p>EmbeddingGemma 2 采用与 Gemini Embedding 模型同源的技术，具备以下特点：</p>
+<ul>
+<li><strong>同尺寸中性能领先：</strong>在 10 亿参数以下的多模态嵌入模型中，它在 MTEB（Massive Text Embedding Benchmark）Code 和 MAEB（Massive Audio Embedding Benchmark）等基准测试中取得领先成绩。在文本、视觉和音频任务上，它的表现也持平甚至超过许多规模更大的模型。</li>
+<li><strong>模块化架构设计：</strong>纯文本负载最少仅需 2.7 亿参数。开发者可按需搭配 1.7 亿参数的视觉编码器和 3 亿参数的音频编码器，以获得完整的多模态支持。</li>
+<li><strong>高效节省存储：</strong>借助俄罗斯套娃表征学习（Matryoshka Representation Learning，简称 MRL），开发者可将输出向量从 768 维动态截断至 512 维、256 维或 128 维。这能为本地向量数据库和内存占用带来最高 6 倍的存储缩减。</li>
+<li><strong>针对端侧性能深度优化：</strong>模型可在紧张的资源限制下高效运行。在 Google Pixel 11 Pro 上启用量化后，EmbeddingGemma 2 的纯文本权重最少仅占约 191MB 活跃内存，完整多模态模型约占 567MB。</li>
+<li><strong>支持更长上下文：</strong>上下文窗口达到 8K token，是 EmbeddingGemma 1 的 4 倍。它可以直接在本地硬件上处理最长 5.5 分钟的音频、29 张图像、58 帧视频，或这些模态的交错组合。</li>
+</ul>
+<h3>在代码、视觉和音频领域实现顶尖质量</h3>
+<p>EmbeddingGemma 2 延续了初代 EmbeddingGemma 出色的多语言文本能力，同时在代码任务上大幅提升了 9.92 分（MTEB Code 得分从 68.76 提升至 78.68）。这使它非常适合本地代码库索引、语义代码搜索以及编码代理检索。在图像、视频、文档和音频领域，它为 10 亿参数以下模型树立了单位参数质量的新标杆，甚至超越了部分体积超过自身两倍的专用模型。</p>
+<figure class="source-figure" data-source-image="1"><img alt="Massive Text Embedding Benchmark (Code)" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Massive_Text_Embedding_Benchmark.width-1200.format-webp.webp"/></figure>
+<figure class="source-figure" data-source-image="2"><img alt="Massive Image Embedding Benchmark (Lite)" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Massive_Image_Embedding_Benchmar.width-1200.format-webp.webp"/></figure>
+<figure class="source-figure" data-source-image="3"><img alt="Massive Audio Embedding Benchmark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Massive_Audio_Embedding_Benchmar.width-1200.format-webp.webp"/></figure>
+<p>完整的评估指标与模型信息，请查阅 EmbeddingGemma 2 模型卡片。</p>
+<h3>完全在端侧实现语义搜索、路由与检索</h3>
+<p>EmbeddingGemma 2 将强大的能力直接带到边缘硬件。在本地生成嵌入向量有助于保障数据隐私、降低流水线延迟，并让开发者能够构建完全离线运行的跨模态搜索与检索系统。</p>
+<p>与 Gemma 4 等生成式模型搭配使用时，EmbeddingGemma 2 可以支撑能够理解复杂多模态数据的端侧 RAG 流水线。由于 EmbeddingGemma 2 基于 Gemma 4 构建，并共享其文本分词器和音频编码器，开发者可以在同一流水线中联合运行这两个模型，同时获得更低的总体内存占用。</p>
+<ul>
+<li>基于语义相似度，使用文本或图像在媒体库中查找最匹配的内容。可在 Google AI Edge Gallery 的 Instant Media Search 中体验。</li>
+<li>使用文本或音频查询，在视频中定位特定瞬间。可在 Google AI Edge Gallery 的 Video Moments Finder 中体验。</li>
+<li>将负责本地文件检索的 EmbeddingGemma 2 与负责上下文推理的 Gemma 4 结合使用。可在 Google AI Edge Foresight 应用中体验。</li>
+<li>通过 MediaPipe Decision Task API，利用多模态上下文构建实时决策引擎，实现分类、路由和预测能力。</li>
+</ul>
+<p>如需了解如何使用 LiteRT 构建端侧搜索与 RAG 系统，请阅读 Google AI Edge 博客文章。</p>
+<h3>开始使用 EmbeddingGemma 2</h3>
+<p>我们与以下生态伙伴紧密合作，确保 EmbeddingGemma 2 在你常用的开发环境中即刻可用：</p>
+<ul>
+<li><strong>下载模型：</strong>可在 Hugging Face 和 Kaggle 获取模型权重，Gemini Enterprise Agent Platform Model Garden 也即将上线。如需针对端侧优化的模型版本，请访问 Hugging Face 上的 LiteRT Community。</li>
+<li><strong>端侧部署：</strong>使用 Google AI Edge MediaPipe 开发跨平台应用，获得开箱即用的嵌入、检索和决策任务能力；或使用 LiteRT 进行自定义模型集成。浏览器端开发可使用 transformers.js 或 WebGPU。</li>
+<li><strong>使用熟悉的工具链：</strong>可通过 transformers、sentence-transformers、MLX、vLLM、llama.cpp、SGLang、Ollama 和 LMStudio 高效部署模型，并使用 Qdrant 存储嵌入向量。</li>
+<li><strong>模型微调：</strong>可参考 Unsloth 提供的指南，针对自身场景微调 EmbeddingGemma 2。</li>
+</ul>
+<p>欢迎查阅我们的开发者指南、技术文档，以及推理与微调指南。</p>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>推出搭载 Live Avatar 的 Gemini 3.8 Live</title>
+<style>
+  :root,
+  :root[data-theme="light"] {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --ink: #141925;
+    --ink-soft: #2e3748;
+    --muted: #5a657a;
+    --line: #dfe4ee;
+    --line-strong: #c5cedf;
+    --accent: #1d4ed8;
+    --accent2: #0f766e;
+    --accent3: #c2410c;
+    --accent4: #6d28d9;
+    --accent-soft: #e8effe;
+    --accent2-soft: #e4f6f3;
+    --accent3-soft: #fef0e6;
+    --accent4-soft: #f0eafe;
+    --hl: #fef08a;
+    --hl-ink: #141925;
+    --hl2: #dbeafe;
+    --hl2-ink: #1e3a8a;
+    --hero-bg: linear-gradient(135deg, #eef4ff 0%, #f5f0ff 55%, #ecfdf8 100%);
+    --hero-border: #ccd9f8;
+    --band-dark-bg: #121a2b;
+    --band-dark-card: #1b253b;
+    --band-dark-ink: #f1f5fb;
+    --band-dark-muted: #a6b4cc;
+    --band-dark-line: #2d3c59;
+    --table-head: #edf2fb;
+    --table-stripe: #f9fafd;
+    --quote-bg: #f3f0ff;
+    --note-bg: #f1f4f9;
+    --shadow: 0 8px 24px rgba(20, 25, 37, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1018;
+      --card: #141b28;
+      --ink: #edf2fa;
+      --ink-soft: #cfd8e8;
+      --muted: #93a1ba;
+      --line: #243045;
+      --line-strong: #344460;
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fb923c;
+      --accent4: #a78bfa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent2-soft: rgba(45, 212, 191, 0.14);
+      --accent3-soft: rgba(251, 146, 60, 0.14);
+      --accent4-soft: rgba(167, 139, 250, 0.15);
+      --hl: rgba(250, 204, 21, 0.22);
+      --hl-ink: #fef08a;
+      --hl2: rgba(96, 165, 250, 0.22);
+      --hl2-ink: #bfdbfe;
+      --hero-bg: linear-gradient(135deg, #131c2e 0%, #19162e 55%, #0f2124 100%);
+      --hero-border: #2a3b5a;
+      --band-dark-bg: #0a0f1a;
+      --band-dark-card: #131b2c;
+      --band-dark-ink: #f1f5fb;
+      --band-dark-muted: #9fb0cc;
+      --band-dark-line: #273550;
+      --table-head: #192235;
+      --table-stripe: #111724;
+      --quote-bg: rgba(167, 139, 250, 0.1);
+      --note-bg: #172031;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0c1018;
+    --card: #141b28;
+    --ink: #edf2fa;
+    --ink-soft: #cfd8e8;
+    --muted: #93a1ba;
+    --line: #243045;
+    --line-strong: #344460;
+    --accent: #60a5fa;
+    --accent2: #2dd4bf;
+    --accent3: #fb923c;
+    --accent4: #a78bfa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --accent2-soft: rgba(45, 212, 191, 0.14);
+    --accent3-soft: rgba(251, 146, 60, 0.14);
+    --accent4-soft: rgba(167, 139, 250, 0.15);
+    --hl: rgba(250, 204, 21, 0.22);
+    --hl-ink: #fef08a;
+    --hl2: rgba(96, 165, 250, 0.22);
+    --hl2-ink: #bfdbfe;
+    --hero-bg: linear-gradient(135deg, #131c2e 0%, #19162e 55%, #0f2124 100%);
+    --hero-border: #2a3b5a;
+    --band-dark-bg: #0a0f1a;
+    --band-dark-card: #131b2c;
+    --band-dark-ink: #f1f5fb;
+    --band-dark-muted: #9fb0cc;
+    --band-dark-line: #273550;
+    --table-head: #192235;
+    --table-stripe: #111724;
+    --quote-bg: rgba(167, 139, 250, 0.1);
+    --note-bg: #172031;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 72px;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--hero-bg);
+    border: 1px solid var(--hero-border);
+    border-radius: 20px;
+    padding: 36px 34px 32px;
+    box-shadow: var(--shadow);
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+  }
+
+  .pill-blue {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .pill-teal {
+    background: var(--accent2-soft);
+    color: var(--accent2);
+  }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .title-en {
+    margin: 0 0 22px;
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  .one-liner {
+    background: var(--card);
+    border-left: 4px solid var(--accent4);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .one-liner-label {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent4);
+    margin-bottom: 6px;
+  }
+
+  .one-liner p {
+    margin: 0;
+    font-size: 1.03rem;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  mark.hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  mark.hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .kw-accent { color: var(--accent); font-weight: 700; }
+  .kw-teal { color: var(--accent2); font-weight: 700; }
+  .kw-amber { color: var(--accent3); font-weight: 700; }
+  .kw-violet { color: var(--accent4); font-weight: 700; }
+
+  /* Metric Strip */
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 26px 0 36px;
+  }
+
+  .metric-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px 16px;
+  }
+
+  .metric-box.m-teal { border-top-color: var(--accent2); }
+  .metric-box.m-amber { border-top-color: var(--accent3); }
+  .metric-box.m-violet { border-top-color: var(--accent4); }
+
+  .metric-val {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .metric-box.m-teal .metric-val { color: var(--accent2); }
+  .metric-box.m-amber .metric-val { color: var(--accent3); }
+  .metric-box.m-violet .metric-val { color: var(--accent4); }
+
+  .metric-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .metric-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Section common */
+  .summary-block {
+    margin: 34px 0;
+  }
+
+  .kicker {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .kicker-blue { color: var(--accent); }
+  .kicker-teal { color: var(--accent2); }
+  .kicker-amber { color: var(--accent3); }
+  .kicker-violet { color: var(--accent4); }
+
+  .summary-block h2 {
+    margin: 0 0 14px;
+    font-size: 1.42rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .insight-foot {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--quote-bg);
+    border-left: 3px solid var(--accent4);
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+
+  /* Split Section */
+  .split-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: start;
+    padding: 26px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .split-main p {
+    margin: 0 0 12px;
+    color: var(--ink-soft);
+  }
+
+  .split-side {
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+
+  .split-side h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .check-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .check-list li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  .check-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .check-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Dark Workflow Band */
+  .dark-band {
+    background: var(--band-dark-bg);
+    color: var(--band-dark-ink);
+    border-radius: 20px;
+    padding: 30px 28px;
+    border: 1px solid var(--band-dark-line);
+  }
+
+  .dark-band h2 {
+    color: var(--band-dark-ink);
+  }
+
+  .dark-band p {
+    color: var(--band-dark-muted);
+    margin: 0 0 18px;
+  }
+
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .flow-step {
+    background: var(--band-dark-card);
+    border: 1px solid var(--band-dark-line);
+    border-radius: 14px;
+    padding: 16px 16px 18px;
+  }
+
+  .step-num {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent2-soft);
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+
+  .flow-step h3 {
+    margin: 0 0 6px;
+    font-size: 0.98rem;
+    color: var(--band-dark-ink);
+  }
+
+  .flow-step p {
+    margin: 0;
+    font-size: 0.87rem;
+    color: var(--band-dark-muted);
+    line-height: 1.6;
+  }
+
+  .dark-conclusion {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--band-dark-line);
+    font-size: 0.94rem;
+    color: var(--band-dark-ink);
+  }
+
+  /* Data Table Section */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  table.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+
+  table.compare-table caption {
+    caption-side: top;
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: var(--table-head);
+    border-bottom: 1px solid var(--line);
+  }
+
+  table.compare-table th {
+    padding: 12px 16px;
+    background: var(--table-head);
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  table.compare-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  table.compare-table tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  table.compare-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .tag-open {
+    background: var(--accent2-soft);
+    color: var(--accent2);
+  }
+
+  .tag-gated {
+    background: var(--accent3-soft);
+    color: var(--accent3);
+  }
+
+  .tag-core {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Dual Callout Bars (Opportunity vs Governance) */
+  .dual-bars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .bar-panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent2);
+    border-radius: 14px;
+    padding: 22px 22px 20px;
+  }
+
+  .bar-panel.risk-panel {
+    border-left-color: var(--accent3);
+  }
+
+  .bar-panel h3 {
+    margin: 0 0 10px;
+    font-size: 1.12rem;
+    color: var(--ink);
+  }
+
+  .bar-panel p {
+    margin: 0 0 10px;
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+  }
+
+  .bar-panel .panel-foot {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  .bar-panel.risk-panel .panel-foot {
+    color: var(--accent3);
+  }
+
+  /* Takeaways Mosaic */
+  .takeaways-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px 26px;
+    box-shadow: var(--shadow);
+  }
+
+  .takeaways-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .takeaway-item {
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--note-bg);
+  }
+
+  .takeaway-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .takeaway-item.t2 .takeaway-num { background: var(--accent2-soft); color: var(--accent2); }
+  .takeaway-item.t3 .takeaway-num { background: var(--accent3-soft); color: var(--accent3); }
+  .takeaway-item.t4 .takeaway-num { background: var(--accent4-soft); color: var(--accent4); }
+
+  .takeaway-item h3 {
+    margin: 0 0 6px;
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+
+  .takeaway-item p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+
+  /* Divider */
+  .section-divider {
+    margin: 48px 0 36px;
+    border: none;
+    border-top: 2px dashed var(--line-strong);
+  }
+
+  /* Full Translation */
+  #translation {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  #translation > h2 {
+    font-size: 1.6rem;
+    margin: 0 0 22px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+    color: var(--ink);
+  }
+
+  #translation h3 {
+    font-size: 1.24rem;
+    margin: 30px 0 12px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  #translation p {
+    margin: 0 0 16px;
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .trans-lead {
+    font-size: 1.08rem;
+    font-weight: 500;
+    color: var(--ink);
+    padding-left: 16px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .trans-authors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 18px 0 24px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--note-bg);
+    border: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+
+  .author-entry strong {
+    display: block;
+    color: var(--ink);
+  }
+
+  .author-entry span {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .demo-note {
+    margin: 18px 0 24px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--note-bg);
+    border-left: 3px solid var(--line-strong);
+    font-size: 0.94rem;
+    color: var(--muted);
+  }
+
+  .source-figure {
+    margin: 24px 0 28px;
+    padding: 0;
+  }
+
+  .source-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+
+  .source-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      padding: 24px 20px;
+    }
+    .metrics-strip,
+    .split-layout,
+    .flow-grid,
+    .dual-bars,
+    .takeaways-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-8-live-with-live-avatar" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<main class="page">
+<header class="hero">
+<div class="meta-row">
+<span class="pill pill-blue">Google DeepMind</span>
+<span class="pill pill-teal">Models</span>
+<span>2026 年 9 月 24 日</span>
+<span>·</span>
+<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-8-live-with-live-avatar" rel="noopener noreferrer" target="_blank">查看英文原文</a>
+</div>
+<h1>推出搭载 Live Avatar 的 Gemini 3.8 Live</h1>
+<p class="title-en">Introducing Gemini 3.8 Live with Live Avatar</p>
+<div class="one-liner">
+<span class="one-liner-label">一句话总括</span>
+<p>Google DeepMind 将原生实时对话模型与<mark class="hl">低延迟流式视频生成</mark>深度融合，推出面向企业级应用的 <span class="kw-accent">Live Avatar</span>。它让 AI 代理同时具备“看、听、说”与表情反馈，并在<mark class="hl2">不中断交流</mark>的前提下于后台异步执行工具调用。</p>
+</div>
+</header>
+<section aria-label="核心关键事实" class="metrics-strip">
+<div class="metric-box">
+<div class="metric-val">97 种</div>
+<div class="metric-label">原生多语言无缝切换</div>
+<div class="metric-desc">对话中途动态适配口型与表情，画质不降级，不出现视觉漂移。</div>
+</div>
+<div class="metric-box m-teal">
+<div class="metric-val">9 月 24 日</div>
+<div class="metric-label">上线 Gemini Enterprise</div>
+<div class="metric-desc">紧随上周 Gemini 3.8 Live 发布，正式面向企业平台与 API 文档开放。</div>
+</div>
+<div class="metric-box m-violet">
+<div class="metric-val">后台异步</div>
+<div class="metric-label">工具调用不打断对话</div>
+<div class="metric-desc">依托 Gemini 推理能力，在后台拉取数据并处理酒店入住等复杂任务。</div>
+</div>
+<div class="metric-box m-amber">
+<div class="metric-val">SynthID</div>
+<div class="metric-label">音视频双轨不可感知水印</div>
+<div class="metric-desc">所有 AI 输出自动嵌入水印，配合白名单机制保障身份与透明度。</div>
+</div>
+</section>
+<section class="summary-block">
+<div class="split-layout">
+<div class="split-main">
+<span class="kicker kicker-blue">多模态原生交互</span>
+<h2>对话不再停留在纯声音，AI 代理开始具备近实时视觉在场感</h2>
+<p>人类交流天然依赖多模态信号。我们一边倾听和观察，一边用语言和面部表情回应。</p>
+<p>Live Avatar 将这一能力直接带入企业级代理。它能够<mark class="hl2">同步处理视觉与音频输入</mark>，并以近实时方式生成带有精准口型同步和自然表情的音视频回复。</p>
+<p>这种原生耦合改变了人们对语音助手“只能听和说”的固有认知。从客户服务到交互式操作引导，企业数字化沟通开始接近面对面交流的流畅度。</p>
+</div>
+<aside class="split-side">
+<h3>核心交互表现</h3>
+<ul class="check-list">
+<li><strong>精准口型同步</strong>：语音输出与唇形实时对齐。</li>
+<li><strong>自然面部表情</strong>：随语境与情绪动态变化。</li>
+<li><strong>流畅话轮转换</strong>：支持自然接话与停顿，减少生硬等待。</li>
+<li><strong>多样角色库</strong>：预设多种外观、声线与表现力各异的角色。</li>
+</ul>
+</aside>
+</div>
+<div class="insight-foot">
+<strong>核心洞见：</strong>当视频生成不再是事后渲染，而是与原生实时语音模型同步运转时，AI 交互的瓶颈就从“能不能说清楚”转向了“能不能自然在场”。
+    </div>
+</section>
+<section class="summary-block dark-band">
+<span class="kicker kicker-teal">执行架构突破</span>
+<h2>后台异步调用工具，让复杂业务不再制造冷场</h2>
+<p>传统语音或数字人代理在查询数据库或调用外部接口时，往往会陷入静默停顿。Live Avatar 借助 Gemini 的高级推理能力，引入<span class="kw-teal">异步工具调用（asynchronous tool calling）</span>机制，将“说话互动”与“后台办事”彻底解耦。</p>
+<div class="flow-grid">
+<div class="flow-step">
+<span class="step-num">步骤 01</span>
+<h3>接收复杂指令</h3>
+<p>用户提出真实业务需求，例如在酒店场景中为住客办理入住手续。</p>
+</div>
+<div class="flow-step">
+<span class="step-num">步骤 02</span>
+<h3>后台触发工具</h3>
+<p>系统在后台异步发起工具调用并拉取所需数据，前台虚拟形象保持自然交谈。</p>
+</div>
+<div class="flow-step">
+<span class="step-num">步骤 03</span>
+<h3>无缝衔接结果</h3>
+<p>数据返回后直接融入当前对话流，全程不出现中断、卡顿或割裂感。</p>
+</div>
+</div>
+<div class="dark-conclusion">
+<strong>实践意义：</strong>异步执行意味着实时数字人不再只是“念稿的播报员”，而是真正能接入企业后端系统的在线业务办理员。
+    </div>
+</section>
+<section class="summary-block">
+<span class="kicker kicker-violet">能力与部署全景</span>
+<h2>五大维度拆解：Live Avatar 的技术边界与企业落地条件</h2>
+<p>原文从交互形态、工具执行、全球化语言、品牌定制与安全合规五个层面明确了产品现状。下表严格依据原文披露的信息整理其机制与开放范围。</p>
+<div class="table-wrap">
+<table class="compare-table">
+<caption>数据范围：严格依据 Google DeepMind 2026 年 9 月 24 日官方公告原文整理，不含未披露性能指标。</caption>
+<thead>
+<tr>
+<th>能力维度</th>
+<th>核心机制</th>
+<th>典型场景与覆盖范围</th>
+<th>当前开放状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>实时音视频交互</strong></td>
+<td>原生实时对话耦合低延迟流式视频，同步处理音视频输入</td>
+<td>客户服务、交互式引导演示、多角色对话</td>
+<td><span class="tag tag-open">Gemini Enterprise 已上线</span></td>
+</tr>
+<tr>
+<td><strong>后台任务处理</strong></td>
+<td>Gemini 高级推理驱动的异步工具调用</td>
+<td>酒店客人办理入住等需后台查数据的复杂任务</td>
+<td><span class="tag tag-core">原生内置能力</span></td>
+</tr>
+<tr>
+<td><strong>全球多语言适配</strong></td>
+<td>原生多语言语音到语音同步，动态调整口型与表情</td>
+<td>覆盖 <mark class="hl">97 种语言</mark>，支持对话中途无缝切换</td>
+<td><span class="tag tag-core">无画质降级与漂移</span></td>
+</tr>
+<tr>
+<td><strong>品牌形象定制</strong></td>
+<td>预设多样角色库；支持由单张高质量参考图生成动态形象</td>
+<td>保留参考人物相似度、品牌视觉风格或角色身份</td>
+<td><span class="tag tag-gated">仅限企业白名单</span></td>
+</tr>
+<tr>
+<td><strong>安全与内容溯源</strong></td>
+<td>所有 AI 音视频输出嵌入不可感知的 SynthID 水印</td>
+<td>保障可检测性，降低虚假信息与错误归因风险</td>
+<td><span class="tag tag-core">默认全量启用</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="insight-foot">
+<strong>核心洞见：</strong>单张高质量参考图即可生成响应式动态形象，配合 97 种语言无缝切换，大幅压低了跨国企业在全球市场部署统一品牌客服的制作与本地化门槛。
+    </div>
+</section>
+<section class="summary-block">
+<span class="kicker kicker-amber">机会与风控并行</span>
+<h2>品牌定制严控准入，双模态水印守住身份与透明度底线</h2>
+<div class="dual-bars">
+<div class="bar-panel">
+<h3>机会侧：预设角色与品牌定制双轨并进</h3>
+<p>企业可以直接调用官方提供的多样化预设虚拟形象库，快速上线业务。</p>
+<p>需要独特品牌识别的组织，还能基于<mark class="hl2">一张高质量参考图</mark>生成完整动画形象。系统会保留参考对象的相似度、品牌风格或角色特征。</p>
+<p>不过，自定义虚拟形象目前<span class="kw-amber">仅通过企业白名单开放</span>，显示出官方在放开人脸与品牌定制上的审慎节奏。</p>
+<p class="panel-foot">结论：先向通用企业开放标准能力，高敏感度的自定义形象采取白名单渐进放量。</p>
+</div>
+<div class="bar-panel risk-panel">
+<h3>风控侧：SynthID 全链路水印与模型卡披露</h3>
+<p>逼真的实时音视频形象极易引发身份冒用与虚假信息担忧。</p>
+<p>Google DeepMind 在产品底层强制嵌入 <span class="kw-amber">SynthID</span>。这种不可感知的水印会直接织入<mark class="hl">音频与视频双轨输出</mark>，确保生成内容可被检测。</p>
+<p>团队同时指向配套的 Model Card，以公开说明其安全护栏与负责任部署方案。</p>
+<p class="panel-foot">结论：视觉逼真度越高，内容可溯源与防伪能力就越成为企业采购的前置门槛。</p>
+</div>
+</div>
+</section>
+<section class="summary-block takeaways-section">
+<span class="kicker kicker-violet">全文综合</span>
+<h2>最值得带走的 4 条洞见</h2>
+<div class="takeaways-grid">
+<div class="takeaway-item">
+<span class="takeaway-num">1</span>
+<h3>实时对话 AI 进入“音视频原生一体”阶段</h3>
+<p>距离 Gemini 3.8 Live 发布仅隔一周，Live Avatar 就将其扩展到近实时流式视频。多模态交互正从拼接管线走向原生统一。</p>
+</div>
+<div class="takeaway-item t2">
+<span class="takeaway-num">2</span>
+<h3>异步工具调用是数字人走向实用化的分水岭</h3>
+<p>能否在“边聊边查”的过程中不冷场，决定了虚拟形象只是营销展示，还是能接管酒店入住与客服等真实工作流。</p>
+</div>
+<div class="takeaway-item t3">
+<span class="takeaway-num">3</span>
+<h3>97 种语言动态口型消除了全球化部署的重复成本</h3>
+<p>单一形象可在对话中途直接跨语种切换，且保持画质与口型稳定。跨国企业无需为不同语种分别制作独立数字人。</p>
+</div>
+<div class="takeaway-item t4">
+<span class="takeaway-num">4</span>
+<h3>高仿真视觉能力必须与白名单及双模态水印绑定</h3>
+<p>自定义形象采用企业白名单准入，输出端强制叠加音视频 SynthID 水印。这套组合勾勒了企业级高拟真 AI 的合规基线。</p>
+</div>
+</div>
+</section>
+<hr class="section-divider"/>
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt='an image with the phrase "Gemini 3.8 Live with Live Avatar"' decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Slide_16_9_-_37.width-200.format-webp.webp"/></figure>
+<p class="trans-lead">搭载 Live Avatar 的 Gemini 3.8 Live 为 Gemini 的对话式 AI 带来了实时视觉在场感。通过将我们的实时对话能力与低延迟流式视频原生耦合，Live Avatar 为企业及其用户打造了更自然、更直观的对话体验。</p>
+<div class="trans-authors">
+<div class="author-entry">
+<strong>Shuo-yiin Chang</strong>
+<span>研究科学家（Research Scientist）</span>
+</div>
+<div class="author-entry">
+<strong>CJ Zheng</strong>
+<span>软件工程师（Software Engineer），代表 Gemini Audio Team</span>
+</div>
+</div>
+<p>乘着上周 Gemini 3.8 Live 发布的势头，今天我们很高兴正式推出搭载 Live Avatar 的 Gemini 3.8 Live，为我们原生的实时对话模型赋予近实时的视觉在场感。Live Avatar 将近实时视频生成与语音相结合，打造出一种能听、能看、能说，并具备动态视觉形象的交互体验。</p>
+<p>凭借精准的口型同步、自然的面部表情以及流畅的话轮转换（turn-taking），Live Avatar 让企业能够以更具互动性的方式拓展虚拟服务。无论是提供富有吸引力的客户服务，还是开展交互式操作引导，它都能将数字化交流升级为更丰富、更易用的体验。</p>
+<p>即日起，搭载 Live Avatar 的 Gemini 3.8 Live 已在 Gemini Enterprise 中上线。</p>
+<p class="demo-note">查看搭载 Live Avatar 的 Gemini 3.8 Live 如何支持丰富多样的角色形象，每个角色都拥有独特的外观、声音与富有表现力的在场感。</p>
+<h3>更自然的多模态对话</h3>
+<p>对话本质上是多模态的：我们通过倾听、注视、说话以及面部表情来进行交流。Live Avatar 将这些能力带给了企业级代理。通过同步处理视觉与音频输入，它能生成内容更丰富的对话，带来更全面的交互体验。</p>
+<p class="demo-note">观看搭载 Live Avatar 的 Gemini 3.8 Live 如何近实时地理解所见所闻，并以富有表现力的音频和视频做出回应，呈现更自然的对话效果。</p>
+<h3>后台异步执行工具，保持持续在场感</h3>
+<p>除了视觉在场感，这项功能背后还有 Gemini 先进的推理能力作为支撑。借助异步工具调用（asynchronous tool calling），Live Avatar 可以在继续进行实时对话的同时，在后台触发工具调用并获取数据。它既能处理复杂任务，又能确保对话流程不被打断。</p>
+<p class="demo-note">查看搭载 Live Avatar 的 Gemini 3.8 Live 如何处理为酒店住客办理入住等复杂任务：在后台调用工具的同时，前台对话始终保持连贯不中断。</p>
+<h3>面向全球规模打造的对话体验</h3>
+<p>对话的在场感应当自然流畅，而不应受限于语言。Live Avatar 具备原生多语言语音到语音同步能力。它能够动态调整口型同步与面部表情，并在 97 种语言之间无缝切换，既不会降低视频保真度，也不会引入画面漂移。</p>
+<p class="demo-note">观看 Gemini 3.8 Live Avatar 如何在对话中途切换语言，其口型同步与表情可在 97 种语言间无缝适配。</p>
+<h3>契合品牌需求的专属 Live Avatar</h3>
+<p>企业组织通常需要鲜明的视觉形象来契合自身品牌定位。除了丰富多样的预设虚拟形象库外，企业还可以定制专属的 Live Avatar。只需提供一张高质量参考图，开发者就能生成一个完整动画化、可实时响应的虚拟形象，同时保留参考对象的相似度、品牌风格或角色身份。目前，自定义虚拟形象创建功能仅面向企业白名单开放。</p>
+<h3>以信任与透明为核心</h3>
+<p>我们在构建 Live Avatar 时设置了严格的安全护栏，旨在尊重个人身份并确保 AI 生成内容的透明度。我们所有 AI 产品生成的输出都会嵌入 SynthID 水印。这种不可感知的水印直接织入音频和视频输出中，有助于确保 AI 生成内容始终可被检测，从而帮助减少虚假信息与错误归因。如需了解我们在安全性与负责任部署方面的全面举措，请阅读我们的模型卡（model card）。</p>
+<h3>开始使用搭载 Live Avatar 的 Gemini 3.8 Live</h3>
+<p>搭载 Live Avatar 的 Gemini 3.8 Live 现已在 Gemini Enterprise 中提供。欢迎查阅 API 文档以开始体验。</p>
+</section>
+</main>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
