@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>使用 Google Antigravity 实现精准的科学数据整理与引文核查</title>
+<style>
+  :root,
+  :root[data-theme="light"] {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f3fa;
+    --ink: #111827;
+    --ink-soft: #374151;
+    --muted: #5b6475;
+    --line: #dde3ef;
+    --line-strong: #c5cfe0;
+
+    --accent: #1d4ed8;
+    --accent2: #0f766e;
+    --accent3: #c2410c;
+    --accent4: #6d28d9;
+
+    --tint-blue: #eff6ff;
+    --tint-teal: #f0fdfa;
+    --tint-amber: #fff7ed;
+    --tint-violet: #f5f3ff;
+
+    --hl: rgba(29, 78, 216, 0.12);
+    --hl2: rgba(15, 118, 110, 0.13);
+    --hl3: rgba(194, 65, 12, 0.13);
+    --hl4: rgba(109, 40, 217, 0.12);
+
+    --hero-bg: #0f172a;
+    --hero-surface: #1e293b;
+    --hero-ink: #f8fafc;
+    --hero-muted: #cbd5e1;
+    --hero-line: rgba(148, 163, 184, 0.25);
+
+    --dark-band-bg: #131c2e;
+    --dark-band-card: #1d2940;
+    --dark-band-ink: #f1f5f9;
+    --dark-band-muted: #cbd5e1;
+    --dark-band-line: rgba(148, 163, 184, 0.26);
+
+    --table-head: #e8eef9;
+    --table-stripe: #f8faff;
+    --quote-bg: #f8fafc;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b101b;
+      --surface: #121927;
+      --surface-alt: #161f31;
+      --ink: #edf2f7;
+      --ink-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #253147;
+      --line-strong: #354664;
+
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fb923c;
+      --accent4: #c084fc;
+
+      --tint-blue: #122138;
+      --tint-teal: #0f2629;
+      --tint-amber: #2a1b14;
+      --tint-violet: #1f1733;
+
+      --hl: rgba(96, 165, 250, 0.2);
+      --hl2: rgba(45, 212, 191, 0.18);
+      --hl3: rgba(251, 146, 60, 0.2);
+      --hl4: rgba(192, 132, 252, 0.2);
+
+      --hero-bg: #0f172a;
+      --hero-surface: #182338;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --hero-line: rgba(148, 163, 184, 0.24);
+
+      --dark-band-bg: #0f1727;
+      --dark-band-card: #182237;
+      --dark-band-ink: #f1f5f9;
+      --dark-band-muted: #cbd5e1;
+      --dark-band-line: rgba(148, 163, 184, 0.24);
+
+      --table-head: #1a253b;
+      --table-stripe: #141c2c;
+      --quote-bg: #151e2f;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b101b;
+    --surface: #121927;
+    --surface-alt: #161f31;
+    --ink: #edf2f7;
+    --ink-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #253147;
+    --line-strong: #354664;
+
+    --accent: #60a5fa;
+    --accent2: #2dd4bf;
+    --accent3: #fb923c;
+    --accent4: #c084fc;
+
+    --tint-blue: #122138;
+    --tint-teal: #0f2629;
+    --tint-amber: #2a1b14;
+    --tint-violet: #1f1733;
+
+    --hl: rgba(96, 165, 250, 0.2);
+    --hl2: rgba(45, 212, 191, 0.18);
+    --hl3: rgba(251, 146, 60, 0.2);
+    --hl4: rgba(192, 132, 252, 0.2);
+
+    --hero-bg: #0f172a;
+    --hero-surface: #182338;
+    --hero-ink: #f8fafc;
+    --hero-muted: #cbd5e1;
+    --hero-line: rgba(148, 163, 184, 0.24);
+
+    --dark-band-bg: #0f1727;
+    --dark-band-card: #182237;
+    --dark-band-ink: #f1f5f9;
+    --dark-band-muted: #cbd5e1;
+    --dark-band-line: rgba(148, 163, 184, 0.24);
+
+    --table-head: #1a253b;
+    --table-stripe: #141c2c;
+    --quote-bg: #151e2f;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--hero-bg);
+    color: var(--hero-ink);
+    border-radius: 20px;
+    padding: 36px 38px 34px;
+    border: 1px solid var(--hero-line);
+    box-shadow: var(--shadow);
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--hero-muted);
+    margin-bottom: 18px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .pill-blue {
+    background: var(--hl);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  .pill-teal {
+    background: var(--hl2);
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+
+  .pill-amber {
+    background: var(--hl3);
+    color: var(--accent3);
+    border: 1px solid var(--accent3);
+  }
+
+  .pill-violet {
+    background: var(--hl4);
+    color: var(--accent4);
+    border: 1px solid var(--accent4);
+  }
+
+  .hero .pill-blue {
+    background: rgba(96, 165, 250, 0.16);
+    color: #93c5fd;
+    border-color: rgba(147, 197, 253, 0.45);
+  }
+
+  .hero a {
+    color: #93c5fd;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    color: var(--hero-ink);
+  }
+
+  .en-title {
+    margin: 10px 0 0;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--hero-muted);
+    line-height: 1.45;
+  }
+
+  .tldr-box {
+    margin-top: 24px;
+    padding: 18px 20px;
+    background: var(--hero-surface);
+    border-left: 4px solid var(--accent2);
+    border-radius: 10px;
+  }
+
+  .tldr-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5eead4;
+    margin-bottom: 6px;
+  }
+
+  .tldr-box p {
+    margin: 0;
+    font-size: 1.04rem;
+    color: var(--hero-ink);
+    line-height: 1.65;
+  }
+
+  /* Inline highlights */
+  .hl-data {
+    background: var(--hl);
+    color: var(--accent);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .hl-ok {
+    background: var(--hl2);
+    color: var(--accent2);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .hl-risk {
+    background: var(--hl3);
+    color: var(--accent3);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .hl-insight {
+    background: var(--hl4);
+    color: var(--accent4);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* KPI strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 24px 0 32px;
+  }
+
+  .kpi-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-item.kpi-teal { border-top-color: var(--accent2); }
+  .kpi-item.kpi-amber { border-top-color: var(--accent3); }
+  .kpi-item.kpi-violet { border-top-color: var(--accent4); }
+
+  .kpi-num {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-teal .kpi-num { color: var(--accent2); }
+  .kpi-amber .kpi-num { color: var(--accent3); }
+  .kpi-violet .kpi-num { color: var(--accent4); }
+
+  .kpi-title {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .kpi-sub {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Section heading */
+  .sec-kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .kicker-blue { color: var(--accent); }
+  .kicker-teal { color: var(--accent2); }
+  .kicker-amber { color: var(--accent3); }
+  .kicker-violet { color: var(--accent4); }
+
+  .sec-title {
+    margin: 0 0 12px;
+    font-size: 1.42rem;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+
+  .sec-lead {
+    margin: 0 0 20px;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+
+  .sec-verdict {
+    margin-top: 18px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border-left: 4px solid var(--accent4);
+    background: var(--tint-violet);
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+
+  /* Split layout */
+  .split-band {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 24px;
+    margin: 32px 0;
+    align-items: start;
+  }
+
+  .timeline-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 26px 24px;
+  }
+
+  .step-list {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 0;
+    position: relative;
+  }
+
+  .step-list li {
+    position: relative;
+    padding: 0 0 18px 36px;
+    border-left: 2px solid var(--line-strong);
+    margin-left: 11px;
+  }
+
+  .step-list li:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+  }
+
+  .step-badge {
+    position: absolute;
+    left: -13px;
+    top: 1px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-list strong {
+    display: block;
+    color: var(--ink);
+    font-size: 0.96rem;
+    margin-bottom: 3px;
+  }
+
+  .step-list p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .side-accent-panel {
+    background: var(--tint-teal);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent2);
+    border-radius: 16px;
+    padding: 24px 24px 22px;
+  }
+
+  .side-accent-panel h3 {
+    margin: 0 0 10px;
+    font-size: 1.12rem;
+    color: var(--ink);
+  }
+
+  .side-accent-panel p {
+    margin: 0 0 12px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .mini-checklist {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+
+  .mini-checklist li {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+
+  /* Table band */
+  .table-band {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 28px 24px;
+    margin: 32px 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    min-width: 640px;
+  }
+
+  th {
+    background: var(--table-head);
+    color: var(--ink);
+    font-weight: 700;
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .num-cell {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .table-note {
+    margin: 12px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* Dark contrast band for Citation Checker */
+  .dark-band {
+    background: var(--dark-band-bg);
+    color: var(--dark-band-ink);
+    border: 1px solid var(--dark-band-line);
+    border-radius: 18px;
+    padding: 30px 30px 26px;
+    margin: 34px 0;
+  }
+
+  .dark-band .sec-title {
+    color: var(--dark-band-ink);
+  }
+
+  .dark-band .sec-lead {
+    color: var(--dark-band-muted);
+  }
+
+  .dark-band .kicker-amber {
+    color: #fdba74;
+  }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .tier-card {
+    background: var(--dark-band-card);
+    border: 1px solid var(--dark-band-line);
+    border-radius: 14px;
+    padding: 20px 20px 18px;
+  }
+
+  .tier-card.tier-risk {
+    border-top: 3px solid #fb923c;
+  }
+
+  .tier-card.tier-verify {
+    border-top: 3px solid #2dd4bf;
+  }
+
+  .tier-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.06rem;
+    color: var(--dark-band-ink);
+  }
+
+  .tier-card p {
+    margin: 0 0 10px;
+    font-size: 0.91rem;
+    color: var(--dark-band-muted);
+  }
+
+  .tier-stat {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--dark-band-ink);
+  }
+
+  .dark-verdict {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(45, 212, 191, 0.11);
+    border-left: 4px solid #2dd4bf;
+    font-size: 0.93rem;
+    color: var(--dark-band-ink);
+  }
+
+  /* Real-world impact + Paper Finder strip */
+  .impact-band {
+    margin: 34px 0;
+  }
+
+  .infra-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 22px;
+  }
+
+  .infra-box {
+    border-radius: 14px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+  }
+
+  .infra-box.box-blue {
+    background: var(--tint-blue);
+    border-left: 5px solid var(--accent);
+  }
+
+  .infra-box.box-amber {
+    background: var(--tint-amber);
+    border-left: 5px solid var(--accent3);
+  }
+
+  .infra-box h3 {
+    margin: 0 0 8px;
+    font-size: 1.04rem;
+    color: var(--ink);
+  }
+
+  .infra-box p {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--ink-soft);
+  }
+
+  /* Takeaways mosaic */
+  .takeaways-band {
+    margin: 36px 0 46px;
+  }
+
+  .mosaic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .mosaic-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    position: relative;
+  }
+
+  .mosaic-item.m1 { border-left: 5px solid var(--accent); }
+  .mosaic-item.m2 { border-left: 5px solid var(--accent2); }
+  .mosaic-item.m3 { border-left: 5px solid var(--accent3); }
+  .mosaic-item.m4 { border-left: 5px solid var(--accent4); }
+
+  .mosaic-num {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .m1 .mosaic-num { color: var(--accent); }
+  .m2 .mosaic-num { color: var(--accent2); }
+  .m3 .mosaic-num { color: var(--accent3); }
+  .m4 .mosaic-num { color: var(--accent4); }
+
+  .mosaic-item h3 {
+    margin: 0 0 8px;
+    font-size: 1.03rem;
+    color: var(--ink);
+  }
+
+  .mosaic-item p {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--ink-soft);
+  }
+
+  /* Divider */
+  .section-divider {
+    border: none;
+    border-top: 2px dashed var(--line-strong);
+    margin: 48px 0 40px;
+  }
+
+  /* Full translation */
+  #translation {
+    max-width: 780px;
+    margin: 0 auto;
+    color: var(--ink);
+    font-size: 1.02rem;
+    line-height: 1.85;
+  }
+
+  #translation > h2 {
+    font-size: 1.7rem;
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--accent);
+    color: var(--ink);
+  }
+
+  .tr-byline {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0 0 24px;
+  }
+
+  #translation h3 {
+    font-size: 1.38rem;
+    line-height: 1.35;
+    margin: 40px 0 14px;
+    color: var(--ink);
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+
+  #translation h4 {
+    font-size: 1.12rem;
+    line-height: 1.4;
+    margin: 26px 0 10px;
+    color: var(--ink);
+  }
+
+  #translation p {
+    margin: 0 0 16px;
+    color: var(--ink-soft);
+  }
+
+  #translation ul {
+    margin: 10px 0 18px;
+    padding-left: 22px;
+  }
+
+  #translation li {
+    margin-bottom: 10px;
+    color: var(--ink-soft);
+  }
+
+  #translation li strong {
+    color: var(--ink);
+  }
+
+  #translation blockquote {
+    margin: 22px 0;
+    padding: 16px 20px;
+    background: var(--quote-bg);
+    border-left: 4px solid var(--accent2);
+    border-radius: 0 10px 10px 0;
+  }
+
+  #translation blockquote p {
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+
+  #translation blockquote footer {
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  #translation code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .source-figure {
+    margin: 28px 0;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .source-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 6px;
+  }
+
+  .source-figure figcaption {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .tr-appendix {
+    margin-top: 38px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tr-appendix h3 {
+    border-left-color: var(--muted);
+    font-size: 1.18rem;
+  }
+
+  .tr-appendix p {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 820px) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .split-band,
+    .tier-grid,
+    .infra-strip,
+    .mosaic-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero {
+      padding: 26px 22px;
+    }
+    .table-band,
+    .dark-band {
+      padding: 22px 18px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .kpi-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+  <style id="airs-source-image-theme-style">
+    .source-figure .source-image-dark {
+      display: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .source-figure .source-image-light {
+        display: none;
+      }
+      :root:not([data-theme="light"]) .source-figure .source-image-dark {
+        display: block;
+      }
+    }
+    :root[data-theme="dark"] .source-figure .source-image-light {
+      display: none;
+    }
+    :root[data-theme="dark"] .source-figure .source-image-dark {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-light {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-dark {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+<!-- HERO -->
+<header class="hero">
+<div class="hero-meta">
+<span class="pill pill-blue">Google DeepMind · Science</span>
+<span>2026 年 12 月 1 日</span>
+<span>作者：Anoushka Mazumdar 等 4 人</span>
+<a href="https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity" rel="noopener noreferrer" target="_blank">查看英文原文</a>
+</div>
+<h1>使用 Google Antigravity 实现精准的科学数据整理与引文核查</h1>
+<p class="en-title">Accurate scientific data curation and citation verification with Google Antigravity</p>
+<div class="tldr-box">
+<div class="tldr-label">一句话总括</div>
+<p>Google DeepMind 在科学智能体工作台 Google Antigravity 中推出可溯源的文献工作流插件，将容易产生幻觉的“读论文问答”升级为“联合定义数据结构、并行提取与核查、点击直达原文证据框”的可验证科研流水线。</p>
+</div>
+</header>
+<!-- KPI STRIP -->
+<section aria-label="核心基准指标" class="kpi-strip">
+<div class="kpi-item">
+<div class="kpi-num">0.65 F1</div>
+<div class="kpi-title">跨 12 项基准批量整理精度</div>
+<div class="kpi-sub">1,036 篇论文；Gemini 4 Carbon 单篇约 $1.05，Neon 达 0.63 F1 仅需 ~$0.38</div>
+</div>
+<div class="kpi-item kpi-teal">
+<div class="kpi-num">95.1%</div>
+<div class="kpi-title">引文论断验证精确率</div>
+<div class="kpi-sub">Gemini 4 Carbon 准确率达 86.0%，已接近人类评审间一致性上限</div>
+</div>
+<div class="kpi-item kpi-amber">
+<div class="kpi-num">90.2%</div>
+<div class="kpi-title">文献存在性核查精确率</div>
+<div class="kpi-sub">17 篇论文、969 条参考文献；Gemini 4 Argon 召回率 70.1%</div>
+</div>
+<div class="kpi-item kpi-violet">
+<div class="kpi-num">+85%</div>
+<div class="kpi-title">真实植物免疫库一周扩充</div>
+<div class="kpi-sub">RefPlantNLR 原本耗时 1 年建 481 条，现不足一周新增 410 条至 891 条</div>
+</div>
+</section>
+<!-- SPLIT EXPLAINER: DATASET CURATOR -->
+<section class="split-band">
+<div class="timeline-panel">
+<span class="sec-kicker kicker-blue">核心工具一 · Dataset Curator</span>
+<h2 class="sec-title">用“先定模式 + 并行溯源”破解非结构化文献提取难题</h2>
+<p class="sec-lead">常规大模型直接读论文常出现隐式字段假设、只读摘要、漏掉 <code>.xlsx</code> 或 <code>.cif</code> 附件以及 PDF 跨页丢行等问题。Dataset Curator 将提取改造成四步可控流水线：</p>
+<ol class="step-list">
+<li>
+<span class="step-badge">1</span>
+<strong>人机协同定义 JSON 模式</strong>
+<p>科学家先与智能体明确目标指标、单位、实验条件及本体映射，避免自由提示词带来的口径漂移。</p>
+</li>
+<li>
+<span class="step-badge">2</span>
+<strong>获取全文与全部补充材料</strong>
+<p>编排器自动抓取开放获取全文与附件，或直接读取用户本地上传文件。</p>
+</li>
+<li>
+<span class="step-badge">3</span>
+<strong>多智能体分批并行提取</strong>
+<p>子智能体并发处理论文批次，覆盖正文、图表、PDF 表格及多工作表 Excel。</p>
+</li>
+<li>
+<span class="step-badge">4</span>
+<strong>绑定逐字原文与精确坐标</strong>
+<p>每条标准化数值都必须附带原文原句、页码、图表号或表格单元格坐标，便于确定性校验。</p>
+</li>
+</ol>
+<div class="sec-verdict">
+<strong>洞见：</strong>科研数据整理的瓶颈并非“模型看不懂文字”，而是工程化提取中的附件遗漏与不可核验；先锁定结构化模式再强制输出坐标，改变了 AI 只能做粗略总结的局面。
+      </div>
+</div>
+<aside class="side-accent-panel">
+<span class="sec-kicker kicker-teal">交互复核 · Curated Dataset Viewer</span>
+<h3>点击任意单元格，直接高亮原文边界框</h3>
+<p>光靠生成结果无法让科学家放心入库。Curated Dataset Viewer 把提取进度、论文详情和人机核验整合在同一工作区，支持边流式生成边检查，并可对话微调或导出为 CSV / Excel。</p>
+<ul class="mini-checklist">
+<li><span class="hl-ok">确定性校验</span>：系统自动比对每条入库数据与指定来源文本或图表是否一致。</li>
+<li><span class="hl-data">一键定位</span>：点击表格中的任意数值，直接打开源 PDF 对应页并框出数据所在位置。</li>
+<li><span class="hl-insight">显著降本</span>：Gemini 4 Neon 以约 <span class="hl-data">$0.38/篇</span> 达到接近旗舰模型的整理精度，使千篇级文献入库具备经济可行性。</li>
+</ul>
+</aside>
+</section>
+<!-- BENCHMARK TABLE BAND -->
+<section class="table-band">
+<span class="sec-kicker kicker-blue">量化评测 · 拒绝“大模型自评”</span>
+<h2 class="sec-title">两项核心技能的程序化基准成绩总览</h2>
+<p class="sec-lead">评测均采用人工标注的真值数据集进行程序化计分，不依赖 LLM 自动打分器，清晰呈现了不同 Gemini 4 模型在精度与单篇 API 成本上的权衡。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>技能与评测任务</th>
+<th>评测模型</th>
+<th>测试集范围与样本量</th>
+<th>核心指标表现</th>
+<th>成本 / 备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dataset Curator</strong><br/>多论文批量数据整理</td>
+<td>Gemini 4 Carbon</td>
+<td>12 项自然/物理/社会科学专家基准<br/>共 1,036 篇论文</td>
+<td class="num-cell"><span class="hl-data">0.65 平均 F1</span></td>
+<td>约 <span class="hl-data">$1.05 / 篇</span>；精度最高</td>
+</tr>
+<tr>
+<td><strong>Dataset Curator</strong><br/>多论文批量数据整理</td>
+<td>Gemini 4 Neon</td>
+<td>同上（12 项基准、1,036 篇论文）</td>
+<td class="num-cell"><span class="hl-ok">0.63 平均 F1</span></td>
+<td>约 <span class="hl-ok">$0.38 / 篇</span>；成本约三分之一</td>
+</tr>
+<tr>
+<td><strong>Citation Checker</strong><br/>参考文献存在性核查</td>
+<td>Gemini 4 Argon</td>
+<td>17 篇论文（8 篇问题稿 + 9 篇 ICLR 2026 对照）<br/>969 条引文（74 条问题 + 895 条有效）</td>
+<td class="num-cell"><span class="hl-risk">90.2%</span> (±0.7%) 精确率<br/>70.1% (±1.8%) 召回率</td>
+<td>交叉比对 CrossRef、OpenAlex 与网页搜索</td>
+</tr>
+<tr>
+<td><strong>Citation Checker</strong><br/>归因论断识别</td>
+<td>Gemini 4 Carbon</td>
+<td>引文蕴含检查第一阶段原语</td>
+<td class="num-cell">74.1% 精确率 / <span class="hl-data">90.8% 召回率</span><br/>89.1% 引文有据性</td>
+<td>将文中原文提炼为带上下文的可验证论断</td>
+</tr>
+<tr>
+<td><strong>Citation Checker</strong><br/>归因论断验证</td>
+<td>Gemini 4 Carbon</td>
+<td>引文蕴含检查第二阶段原语</td>
+<td class="num-cell"><span class="hl-ok">95.1% 精确率</span> / 76.2% 召回率<br/><span class="hl-ok">86.0% 准确率</span></td>
+<td>已达人类评审员间一致性饱和水平</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：API 成本按 2026 年 12 月 1 日公开标准牌价计算，包含提示词缓存（prompt caching）与思考 token，不含 Google Antigravity、Claude Code 或 OpenAI Codex 的框架费用。</p>
+<div class="sec-verdict">
+<strong>结论与意义：</strong>Neon 与 Carbon 仅差 0.02 F1 却便宜近三分之二，说明科研团队不必盲目追求最贵模型；同时论断验证达到人类评审一致性上限，意味着 AI 已经足以承担首轮精细审校工作。
+    </div>
+</section>
+<!-- DARK CONTRAST BAND: CITATION CHECKER -->
+<section class="dark-band">
+<span class="sec-kicker kicker-amber">核心工具二 · Citation Checker</span>
+<h2 class="sec-title">两级审计拦截“幻觉参考文献”与“张冠李戴式引用”</h2>
+<p class="sec-lead">生成式 AI 普及带来两类高发学术风险：一是编造或错配的文献条目，二是真实论文却不支持文中论断。面对包含 60 条引文和上百条论断的稿件，Citation Checker 将数小时人工抽查压缩到几分钟。</p>
+<div class="tier-grid">
+<div class="tier-card tier-risk">
+<h3>第一级：参考文献存在性核查</h3>
+<p>逐条比对 CrossRef、OpenAlex 与常规网页搜索，区分“重大不一致”（如疑似虚构或错配）与“轻微不一致”（期刊、版本等属性偏差）。核实误差后可直接一键采用规范引文格式。</p>
+<span class="tier-stat">Gemini 4 Argon：90.2% 精确率 · 70.1% 召回率</span>
+</div>
+<div class="tier-card tier-verify">
+<h3>第二级：论断蕴含核查</h3>
+<p>自动获取匹配文献的开放获取全文（或读取用户上传 PDF），检验被引原文是否在逻辑上支持稿件论断。在 Citation Check Viewer 中并排展示稿件高亮句与被引原文证据，并将证据不足的条目显式标为“尚无定论”交由人工复审。</p>
+<span class="tier-stat">Gemini 4 Carbon：95.1% 精确率 · 86.0% 准确率</span>
+</div>
+</div>
+<div class="dark-verdict">
+<strong>核心立场：</strong>判断细微学术论断是否被某版本论文充分支持，本质上常具模糊性。系统并非取代审稿人与作者，而是通过并排呈现原文证据，把人类精力集中到真正需要学科判断的“可疑”与“尚无定论”条目上。
+    </div>
+</section>
+<!-- REAL WORLD IMPACT TABLE + INFRA -->
+<section class="impact-band">
+<span class="sec-kicker kicker-teal">真实科研落地 · 跨学科案例对比</span>
+<h2 class="sec-title">从植物免疫、营养物种库到临床论文审校，实测效率跃升数量级</h2>
+<p class="sec-lead">来自英国、美国、加拿大、丹麦、德国和乌干达等高校实验室的一线试用显示，可溯源智能体已经直接进入真实建库与论文审校环节。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>科研项目 / 场景</th>
+<th>机构与研究者</th>
+<th>原有人工基线 / 任务规模</th>
+<th>使用 Antigravity 后的可验证成果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RefPlantNLR</strong><br/>植物免疫受体库</td>
+<td>The Sainsbury Laboratory<br/>Sophien Kamoun 教授</td>
+<td>2021 年人工耗时 <span class="hl-risk">1 年</span>整理 481 条受体</td>
+<td><span class="hl-ok">不足 1 周</span>新增 410 条（254 条来自 5 年新论文 + 156 条来自专利），总量达 <span class="hl-data">891 条（+85%）</span></td>
+</tr>
+<tr>
+<td><strong>FoodSeq / Edible Atlas</strong><br/>人类可食用物种库</td>
+<td>杜克大学<br/>Sarah Brown 博士后</td>
+<td>原库含 3,688 条记录 / 3,618 个物种</td>
+<td>扫描约 <span class="hl-data">1,000 篇</span>论文，从 354 个来源提取 18,574 条记录，新增 7,663 个物种，总库扩至 <span class="hl-ok">22,262 条 / 11,281 种</span></td>
+</tr>
+<tr>
+<td><strong>SharkipediaBenchmark</strong><br/>鲨鱼与鳐鱼生活史基准</td>
+<td>西蒙菲莎大学<br/>Nick Dulvy 教授</td>
+<td>约 250 篇基准 PDF（远期目标 1 万篇）</td>
+<td>26 篇开发集先导测试中，Gemini 4 Argon 在主要性状记录上取得 <span class="hl-ok">0.944 召回率</span></td>
+</tr>
+<tr>
+<td><strong>癌症新抗原博士研究</strong><br/>小细胞肺癌论文自查</td>
+<td>马凯雷雷大学<br/>Eva Akurut 博士生</td>
+<td>涵盖 39 项临床试验；稿件含 69 条引文与 129 条论断</td>
+<td>从原本需人工耗时<span class="hl-risk">数天</span>缩短至<span class="hl-ok">数分钟</span>完成全部核查</td>
+</tr>
+<tr>
+<td><strong>论文与学位审阅</strong><br/>草稿、硕士论文与课程作业</td>
+<td>奥尔堡大学哥本哈根校区<br/>Cumhur Erkut 副教授</td>
+<td>自写草稿 14 条引文；人工评过的 49 条引文硕士论文；33 份学生项目</td>
+<td>草稿检出 <span class="hl-risk">2/14</span> 论据薄弱引文；硕士论文补抓 1 篇未发表投稿与 4 处疏漏；轻松扩展至 33 份项目</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="infra-strip">
+<div class="infra-box box-blue">
+<h3>Paper Finder：克制、省 Token 的负责任检索</h3>
+<p>针对 DOI、PMID、PMCID、arXiv ID 与标题采用<strong>脚本优先</strong>的级联检索，只在必要时调用智能体以减少 Token 消耗。支持配置 OpenAlex API Key 或 Unpaywall / NCBI 礼貌池邮箱遵守速率限制；遇到付费墙或登录限制时直接通知用户，<strong>不会尝试绕过访问</strong>。</p>
+</div>
+<div class="infra-box box-amber">
+<h3>生态联动：Document Review 与 Google Deep Review</h3>
+<p>插件现已在 Antigravity 应用的 Customizations Marketplace（Science Shelf）向个人及 Google Cloud 企业用户开放。同平台还可配合 Teamwork 中的 Document Review（基于已审阅超 <span class="hl-data">16,000 篇</span>顶会稿件的 Google Deep Review），实现分段并行审稿与原文抽检。</p>
+</div>
+</div>
+</section>
+<!-- TAKEAWAYS MOSAIC -->
+<section class="takeaways-band">
+<span class="sec-kicker kicker-violet">全文综合</span>
+<h2 class="sec-title">最值得带走的 4 条洞见</h2>
+<div class="mosaic-grid">
+<div class="mosaic-item m1">
+<div class="mosaic-num">洞见 01 · 架构胜过裸提示</div>
+<h3>科研级 AI 的分水岭是“模式约束 + 确定性溯源”</h3>
+<p>把通用聊天模型直接丢进论文堆必然漏附件、丢跨页行并编造字段。先由人机共同敲定 JSON 模式，再强制附带逐字原文和坐标，才是可复现数据整理的前提。</p>
+</div>
+<div class="mosaic-item m2">
+<div class="mosaic-num">洞见 02 · 人机界面即信任底座</div>
+<h3>可视化证据定位把“盲信 AI”变成“快速抽检”</h3>
+<p>无论是数据单元格一键跳转 PDF 边界框，还是引文论断与被引段落并排对照，视图层把核验成本降到几秒钟，这正是科学家愿意在正式数据库和投稿中采纳它的关键。</p>
+</div>
+<div class="mosaic-item m3">
+<div class="mosaic-num">洞见 03 · 性价比决定规模化</div>
+<h3>中量级模型已足够撑起千篇级文献入库</h3>
+<p>Gemini 4 Neon 以约 $0.38/篇获得 0.63 F1，紧咬旗舰模型 Carbon 的 0.65 F1（$1.05/篇）。结合脚本优先的 Paper Finder，大规模科研文献处理首次具备可控的工程预算。</p>
+</div>
+<div class="mosaic-item m4">
+<div class="mosaic-num">洞见 04 · 审校进入“高精人审”模式</div>
+<h3>引文核查的核心价值不是替人拍板，而是缩小排查面</h3>
+<p>论断验证达到 95.1% 精确率并触及人类评审一致性上限，但系统依然主动保留“尚无定论”分类。对模糊学术语境保持克制，才能真正帮审稿人和作者守住科研可信度。</p>
+</div>
+</div>
+</section>
+<hr class="section-divider"/>
+<!-- FULL TRANSLATION -->
+<section id="translation">
+<h2>完整译文</h2>
+<p class="tr-byline">作者：Anoushka Mazumdar、Lindsay Willmore、Taylan Cemgil、Johannes Welbl ｜ 来源：Google DeepMind ｜ 日期：2026 年 12 月 1 日</p>
+<p>为了让研究人员少花时间翻找文档、多花时间推进科学发现，我们在智能体科学工作台 Antigravity 中推出了全新的科学文献（Scientific Literature）自定义功能。</p>
+<p>科学文献是人类知识与发现的累积记录。在设计湿实验、训练新的机器学习模型或验证临床假设之前，研究人员都要查阅文献，把新想法与现有的同行评审证据逐一对照。</p>
+<p>然而，每年发表的论文数以百万计。处理文献如今非常耗时，已成为科学发现流程中的一大瓶颈。关键测量数据往往深埋在正文叙述、图表和补充电子表格中。逐条对照原始来源核查参考文献与论断既繁琐又费力。即便只是在大规模任务中完整获取论文，以便提取数据或验证论断，这一过程也常常缓慢且脆弱。</p>
+<p>我们新推出的两项文献自定义功能现已纳入 Scientific Literature 插件。该插件是一套用于处理学术论文和预印本的技能（skills）与可视化工具。新功能以严格的来源追溯和可追踪性为核心，旨在通过强化人机协作来支持科学家的工作：</p>
+<ul>
+<li><strong>Dataset Curator（数据集整理器）</strong>：跨 PDF、图表和补充材料提取并整合定量与定性数据。它把耗时数周的手工制表压缩到数小时，同时将每条提取出的数据直接关联回论文原文出处，方便溯源追踪。</li>
+<li><strong>Citation Checker（引文核查器）</strong>：通过权威数据库核验参考文献条目，并检查被引论文原文是否在逻辑上支持正文中的每一项论断，从而对科学论文进行全面审计。它能帮助作者、审稿人和读者发现潜在的幻觉引文及缺乏依据的引用归因。</li>
+</ul>
+<p>为了支撑上述两项功能以及 Antigravity 上的其他文献工作流，我们还通过 Paper Finder 技能升级了智能体的检索能力，可跨开放存储库获取开放获取（open-access）PDF、XML、图表和补充材料。这套程序化级联检索流程在遵守访问速率限制的同时，能够稳定高效地为科学家获取所需上下文。</p>
+<h3>Dataset Curator：将非结构化论文转化为可验证数据集</h3>
+<h4>宝贵数据被困在正文、图表与补充材料中</h4>
+<p>训练和评估机器学习模型、开展荟萃分析（meta-analyses）以及更新生物数据库，都需要来自数百项研究的结构化数据。然而，从病毒中和滴度到作物营养成分谱，各种关键测量指标散落在正文、图表、PDF 表格以及多工作表 Excel 补充文件中，且单位和术语往往并不统一。手工整理动辄耗费数百小时的专家工时。与此同时，开箱即用的大语言模型（LLM）和临时脚本在面对开放式提示词时，常会暗自做出字段模式假设，读完摘要就停下，无法深入读取补充文件（例如 <code>.xlsx</code> 或 <code>.cif</code> 压缩包）或次级工作表标签页，而且在 PDF 表格跨页时还会漏掉数据行。</p>
+<p>借助 Antigravity 中最新的模型与自定义功能，使用 Gemini 进行数据集整理比以往任何时候都更精准、更具扩展性，也更值得信赖。</p>
+<h4>工作流程：并行提取与来源验证</h4>
+<p>为了说明这一流程在实际中如何运作，不妨设想研究人员正利用已发表的野外研究，分析人工林中的碳固存（carbon sequestration）规律。</p>
+<figure class="source-figure" data-source-image="0"><img alt='An interface text box displaying a search prompt about finding forestry literature on aboveground carbon, featuring a "Carbon" filter tag and a microphone icon.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/lybUNq6fKRwskTfb/Antigravity__prompt_figure_01__light.svg"/><img alt='An interface text box displaying a search prompt about finding forestry literature on aboveground carbon, featuring a "Carbon" filter tag and a microphone icon.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/9YDUXhv9zYb5aG_8/Antigravity__prompt_figure_01__dark.svg"/>
+<figcaption>（智能体如何工作）：首先，科学家与智能体共同设计并完善目标 JSON 模式，就待采集的具体测量指标、单位、实验条件及本体映射达成一致。随后，编排器获取论文全文与补充材料，来源既可以是网上的开放获取资源，也可以是用户自行上传的文件。接着，系统将并行子智能体分派给不同批次的论文。每个子智能体不仅提取标准化后的数值，还同步记录其逐字原文字符串、页码，以及图表或电子表格的单元格坐标，用于来源验证。</figcaption>
+</figure>
+<h4>在 Curated Dataset Viewer 中自动验证</h4>
+<p>Curated Dataset Viewer（整理数据集视图）将这种人机协作整合到一个交互式工作区中。科学家可以在数据行流式生成时实时检查整理好的数据集、跟踪当前的整理阶段、查看所引用论文的更多细节，并在导出为 CSV 或 Excel（<code>.xlsx</code>）之前通过对话继续微调。在验证提取数据的质量时，来源验证（provenance verification）是智能体与科学家协作的核心。内置验证机制会确定性地检查每一条整理结果是否与其指定的来源文本或图表相符。在该视图中，用户点击任意单元格即可直接跳转到源论文中高亮标注的边界框位置，从而精准确认数据并理解其上下文语境。</p>
+<figure class="source-figure" data-source-image="1"><img alt="An AI agent interface extracting forestry data from research PDFs into a structured data table, with a highlighted source document showing provenance verification." decoding="async" height="858" loading="lazy" src="https://lh3.googleusercontent.com/wYzM5bncpu889G1LPuXv9syJWst6EgUUVzRzBnsn0KZh-nc6xY4o3MvOsAC9xacoVWpjHLCxyORCElVXjbDVbVi0uq8uZmdgM9PuWUydxCspphvSsA=w1440" width="1440"/>
+<figcaption>在 Curated Dataset Viewer 中点击任意提取出的单元格，即可打开源论文的对应页面，并用边界框标出该数据所在位置。</figcaption>
+</figure>
+<h4>性能指标</h4>
+<p>为了在不使用 LLM 自动评分器的前提下，严格评估智能体系统复现专家整理数据集的能力，我们在跨越自然科学、物理科学和社会科学的 12 个手工整理基准（共 1,036 篇论文）上，对多个模型和智能体框架进行了基准测试。每个基准都针对定量与分类真值字段进行程序化评分，计算精确率（precision）、召回率（recall）和 F1 值；这些字段涵盖酶动力学常数、晶体尺寸、系外行星质量以及经济弹性等。</p>
+<figure class="source-figure" data-source-image="2"><img alt="AGY_literature_figure-02_light" class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/xiHZNBzXHFCH7Q7m/AGY_literature_figure-02_light.svg"/><img alt="AGY_literature_figure-02_light" class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/zlfjC9Za5o4mMBZf/AGY_literature_figure-02_dark.svg"/>
+<figcaption>跨越自然科学、物理科学和社会科学的 12 个专家整理科学基准（共 1,036 篇论文）上的多论文批量整理准确率（平均 F1，详见白皮书）。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="3"><img alt='Step plot titled "Batch cost" comparing accuracy (F1, with skill) against API cost per paper (USD, log scale) for various AI models like Gemini, GPT, and Claude.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/ZwHI-10usOCxBr82/AGY_literature_figure-03_light.svg"/><img alt='Step plot titled "Batch cost" comparing accuracy (F1, with skill) against API cost per paper (USD, log scale) for various AI models like Gemini, GPT, and Claude.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/fKGo_8rEBHDnvyRr/AGY_literature_figure-03_dark.svg"/>
+<figcaption>运行在 Google Antigravity 上的 Gemini 4 Carbon 取得了很高的整体准确率（0.65 F1），单篇论文平均成本约为 1.05 美元；而 Neon 表现几乎不相上下（0.63 F1），成本却仅为前者的一小部分（单篇约 0.38 美元）。API 成本按 2026 年 12 月 1 日的标准公开牌价计算（包含提示词缓存和思考 token，不含 Google Antigravity、Claude Code 或 OpenAI Codex 的框架定价，详见白皮书）。</figcaption>
+</figure>
+<p>我们观察到，随着最新一代 Gemini 4 模型的推出，多论文数据整理的准确率实现了大幅跃升。Carbon 实现了最高准确率（0.65 F1，单篇约 1.05 美元），而 Neon 则兼具出色性能与高性价比（0.63 F1，单篇约 0.38 美元）。两款模型都能更彻底地解析全文与补充材料，同时过滤非目标记录，解决了早期模型频繁遗漏 <code>.cif</code> 或 <code>.xlsx</code> 文件的问题。</p>
+<p>从定性反馈来看，我们在真实的科研工作流中也看到了令人振奋的成果。</p>
+<blockquote>
+<p>“2021 年，我们发布了 RefPlantNLR，这是一个包含 481 个经实验验证的植物免疫受体的数据库，当初纯手工编纂花了整整一年。借助 Dataset Curator，我在出差和开会的间隙，不到一周就新增了 410 个受体：其中 254 个来自近五年的新论文，156 个来自专利申请文件。数据库规模扩大了 85%，总数达到 891 个，还将覆盖范围拓展到了此前未被代表的植物目。这为我们理解和改造植物免疫提供了丰富得多的资源。”</p>
+<footer>Sophien Kamoun — 教授，The Sainsbury Laboratory</footer>
+</blockquote>
+<blockquote>
+<p>“我们一直在使用 Dataset Curator 扩充现有的 FoodSeq 参考数据库（原有 3,688 条记录 / 3,618 个物种），纳入同行评审文献和机构来源中记载的人类可食用食物。很快，它就能毫无障碍地扫描上千篇论文——从 354 个来源中提取出 18,574 条记录并新增 7,663 个物种，使我们的合并数据库达到 22,262 条经核实记录、涵盖 11,281 个独立生物物种。我非常喜欢 Curated Dataset Viewer 工具！它让核验数据库条目和追溯每条记录的来源变得极其轻松。”</p>
+<footer>Sarah Brown — 博士、博士后研究员，杜克大学 Edible Atlas</footer>
+</blockquote>
+<blockquote>
+<p>“我只需描述自己想要什么，比如论文、图表和字段，就能拿回一份结构化数据集。对于班巴拉花生（bambara groundnut）这类数据零散分布在各篇论文和陈年项目报告里的作物来说，这正是我们急需的帮助。”</p>
+<footer>Sean Mayes — 教授，诺丁汉大学</footer>
+</blockquote>
+<blockquote>
+<p>“我们目前正在构建 SharkipediaBenchmark，这是一个自动化双读者科学文献提取基准，用于评估前沿模型从约 250 篇同行评审 PDF 中提取结构化鲨鱼和鳐鱼生活史参数（年龄、生长、成熟与繁殖）的能力。我们在 26 篇开发集论文上的先导评估中（长远目标是在提取流程跑稳后处理全部 1 万篇论文语料），Gemini 4 Argon 在主要性状记录上取得了 0.944 的召回率。”</p>
+<footer>Nick Dulvy — 教授，西蒙菲莎大学</footer>
+</blockquote>
+<blockquote>
+<p>“整理扎实且开放的传染病数据集，是理解生物过程的基石，也为设计治疗干预方案开辟了可能。实践证明，Antigravity 极大地加速了这项工作。”</p>
+<footer>Bernardo Gutierrez — 博士后研究员，牛津大学</footer>
+</blockquote>
+<p>如需了解我们完整的方法论、基准套件及比较基因组学案例研究，请参阅我们的白皮书。</p>
+<h3>Citation Checker：自动化参考文献与论断核查</h3>
+<h4>捕获引文错误与缺乏依据的论断</h4>
+<p>科学的可信度建立在准确的引用之上。但随着论文发表量激增以及生成式 AI 进入写作流程，作者、同行审稿人和读者正面临两项日益加剧的风险：文献幻觉（不存在或错配的参考文献）以及缺乏依据的论断归因（引用了真实存在的论文，但该论文在逻辑上并不支持文中所作论断）。人工交叉核对数十条参考文献，并在被引 PDF 中逐篇寻找支撑段落，往往要耗费数小时。</p>
+<p>借助 Antigravity 中的 Citation Checker 技能，我们可以把这数小时的核查可靠地压缩到几分钟之内。</p>
+<h4>工作流程：面向存在性与蕴含关系的两级审计</h4>
+<p>假设某位作者或审稿人希望在投稿或发表阶段，对一份包含 60 条参考文献和 100 多条文中论断的论文手稿进行审计。</p>
+<figure class="source-figure" data-source-image="4"><img alt='An input field displaying the text "Check claims and references in paper_submission.pdf" with a "Carbon" dropdown menu.' class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/tytvYtW5rluRdBPk/Antigravity__prompt_figure_03__light.svg"/><img alt='An input field displaying the text "Check claims and references in paper_submission.pdf" with a "Carbon" dropdown menu.' class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/VKus1uGk2ntI7RE-/Antigravity__prompt_figure_03__dark.svg"/></figure>
+<p>智能体会调用底层的 Citation Checker 技能，提取每一条参考文献和文中论断，并执行两级审计：</p>
+<ul>
+<li><strong>参考文献存在性核查（Reference Existence Check）</strong>：将每条参考文献与 CrossRef、OpenAlex 及常规网页搜索中最接近的匹配结果进行比对，标记出可能需要修正的潜在不一致之处。</li>
+<li><strong>论断蕴含核查（Claim Entailment Check）</strong>：获取已匹配参考文献的可用开放获取全文，检验被引论文是否确实支持归因于它的各项论断。</li>
+</ul>
+<h4>在 Citation Check Viewer 中进行交互式审计</h4>
+<p>Citation Check Viewer（引文核查视图）让用户能在原始 PDF 的上下文之上，以交互方式直观查看参考文献存在性核查和论断归因核查的结果。</p>
+<p>Citation Check Viewer 会在手稿 PDF 上高亮标出论断与参考文献，并呈现逐字原文证据以说明其分类依据。</p>
+<p><strong>参考文献存在性</strong>：此项核查的目标是提醒用户注意有问题的参考文献（重大不一致，Major inconsistency），或在期刊、版本等属性上存在轻微差异的条目（轻微不一致，Minor inconsistency）。用户可以按类别筛选参考文献并排查发现的任何出入。如果在原稿中确认存在真实误差，用户可以直接采用格式正确的参考文献条目。</p>
+<p><strong>论断蕴含</strong>：Citation Check Viewer 会展示论断及其关联的参考文献，并在一旁列出被引参考文献全文中支持该论断的上下文段落。对于智能体未能找到确凿支撑证据的“尚无定论（Inconclusive）”论断，系统会邀请用户进一步复审。如果参考文献全文在线开放获取，系统会自动抓取；用户也可以直接上传。</p>
+<p>人机协作是发挥这项审计工具效用的关键。判断一项细微论断是否真正得到被引文献的支持，往往是一项带有模糊性的任务，需要领域专业判断。同一篇已发表成果还常常存在多个略有差异的不同版本。我们的目标不是取代人类判断，而是帮助研究人员与智能体并肩协作，亲自把好这些核查关。</p>
+<h4>性能指标</h4>
+<p>为了评估参考文献存在性核查，我们抽样了 17 篇论文（其中 8 篇为 GPTZero 标记的问题论文，9 篇为已发表的 ICLR 2026 对照论文），共计 969 条参考文献（74 条存在问题，895 条有效）。使用 Gemini 4 Argon 时，Citation Checker 取得了 90.2%（± 0.7%）的精确率和 70.1%（± 1.8%）的召回率。</p>
+<p>论断蕴含核查被拆解为两个基本原语：</p>
+<ul>
+<li><strong>归因论断识别（Attributed Claim Identification）</strong>：将文中逐字表述提炼为带有上下文的可验证归因论断。Gemini 4 Carbon 在此任务上的表现为精确率 74.1%、召回率 90.8%，且在施引论文中的有据性（groundedness）达到 89.1%。</li>
+<li><strong>归因论断验证（Attributed Claim Verification）</strong>：判断每条陈述的归因论断与所匹配源材料是否相关或在逻辑上得到支持。Gemini 4 Carbon 在此任务上的表现为精确率 95.1%、召回率 76.2%、准确率 86.0%，相对于评审员间一致性已达到饱和水平。</li>
+</ul>
+<p>我们已经在多位研究人员的实际工作中看到了 Citation Checker 技能带来的价值。</p>
+<blockquote>
+<p>“我分别以作者、学位论文评审人和课程讲师的身份测试了 Citation Checker——它既找出了缺乏依据的论断，也抓住了人工很容易漏掉的细微引文错误。在我自己的手稿草稿上，全文 PDF 核查在 14 条参考文献中精准定位出 2 条论据薄弱的引用。在审计一篇我此前人工批改过的 49 条引文硕士论文时，它标出了一篇未发表投稿以及 4 处我评审时漏掉的不一致之处。它甚至毫不费力地扩展到了 33 个学生项目的引文核查中。”</p>
+<footer>Cumhur Erkut — 工学博士、副教授，奥尔堡大学哥本哈根校区</footer>
+</blockquote>
+<blockquote>
+<p>“在辅助核查参考文献方面，Antigravity 的 Citation Checker 相比不透明的终端类智能体迈出了一大步。它让我能够系统性地发现各种不一致，以及那种只有其中一篇论文真正支持论断的习惯性共引。我尤其喜欢 Citations Viewer，它能让我直接在 PDF 中对照查看论断以及被引来源里的相关段落。”</p>
+<footer>Melih Barsbey — 博士后副研究员，伦敦帝国理工学院</footer>
+</blockquote>
+<blockquote>
+<p>“这是一款非常实用的工具。它帮我更清晰地阐述自己的研究，区分我的贡献与前人工作，并找出表述模糊之处或无意间的疏漏，比如遗漏了相关文献。总体而言，它帮助我提升了研究工作的清晰度和质量，我肯定会继续使用它。”</p>
+<footer>Çağatay Yıldız — 博士后研究员，图宾根大学</footer>
+</blockquote>
+<blockquote>
+<p>“我的癌症博士课题涉及评估 WHO ICTRP 和 ClinicalTrials.gov 中的 39 项临床试验，以支持东非地区小细胞肺癌的前瞻性计算机模拟新抗原发现。Citation Checker 在几分钟内就帮我分析并精准核查了论文中的 69 条参考文献和 129 条科学论断，而这项工作如果靠人工来做通常需要好几天。毫无疑问，这能让我把更多时间投入到真正的科学研究中，从而产出更高质量的成果。”</p>
+<footer>Eva Akurut — 博士生，马凯雷雷大学非洲生物信息学与数据密集型科学卓越中心</footer>
+</blockquote>
+<p>各个组件的更多技术细节与评估结果，请参阅我们的配套白皮书。</p>
+<h3>高效且负责任的文献检索</h3>
+<p>跨多种标识符（DOI、PMID、PMCID、arXiv ID、论文标题）检索开放获取全文、图表与补充材料时，必须实施负责任的速率限制，既要尊重网络基础设施，也要避免缺乏引导的 AI 网页浏览造成 token 浪费。</p>
+<p>全新的 Paper Finder 技能采用基于脚本的流水线，仅在必要时才调用智能体，从而最大限度降低 token 消耗。在初次配置时，Paper Finder 支持设置可选的礼貌池（polite-pool）凭据（例如 OpenAlex API 密钥，或 Unpaywall/NCBI 联系邮箱），以便管理访问速率限制和身份标识。如果所请求的出版物仅存在于付费墙或登录页面之后，智能体会按指令通知用户，而不会尝试访问该内容。该技能在 Antigravity 中可供智能体通用调用，同时也深度集成在数据集整理与引文核查工作流之中。</p>
+<h3>推进可信赖的、立足文献的科学研究</h3>
+<p>Dataset Curator 和 Citation Checker 将严谨的文献工作流带入了 Google Antigravity——把自动化提取、审计与检索同交互式视图相结合，让科学家始终与一手证据保持紧密相连。</p>
+<p>此次发布仅仅是一个开始：我们正持续致力于扩大文献工作流的规模、以负责任的方式拓展对开放科学语料的访问，并深化科学家与智能体之间的交互式协作。</p>
+<p>Dataset Curator、Citation Checker 与 Paper Finder 技能今日起已在 Google Antigravity 上线。下载 Antigravity 应用，并在自定义市场（Customizations Marketplace）的科学货架（Science Shelf）中安装 Scientific Literature 插件，即可开始使用这些技能。</p>
+<p>企业用户也可以在 Antigravity 上使用 Dataset Curator 和 Citation Checker：只需选择“使用企业账号（Use Business Account）”，并使用 Google Cloud 凭据登录应用即可开启。</p>
+<p>如果你想在 Antigravity 中探索其他文献相关工作流，不妨了解一下 Teamwork 中的文档评审（Document Review）功能，该功能最初在《Teamwork：当 AI 成为研究伙伴》（Teamwork: When AI Becomes a Research Partner）一文中发布。Document Review 基于 Antigravity 的多智能体编排框架构建，可将上传的 PDF 或 LaTeX 手稿拆分为若干逻辑章节，分派并行智能体从多个角度评议每个章节，并在综合生成按优先级排序的审稿报告前，对照源页面直接抽检所报告的问题。Document Review 是 Google Deep Review 在 Antigravity 上的具体实现；Google Deep Review 是 Google 面向技术文档验证打造的更广泛智能体 AI 系统，已在计算机科学与机器学习旗舰会议上为超过 16,000 篇手稿提供了评审反馈。</p>
+<div class="tr-appendix">
+<h3>致谢</h3>
+<p>我们感谢来自 Dataset Curator、Citation Checker、Impact Accelerator 以及 Google Antigravity for Science 团队的全体成员和贡献者：Kathryn Tunyasuvunakool、Karl Kremling、Silu Tang、Elias Hariz、Elisa Wong、Mouad Naciri、Ashley Mosuro、Victoria Johnston、Becky Evangelakos、Nigel Leung、Abi Ramanan、Sailesh Pati、Charlie Taylor、Taylor Applebaum、Josh Abramson、Doug Fritz、Filip Radlinski、Sam Blackwell、James King、Jack Mason、Agata Laydon、Roz Onions、Anna Trostanetski、Richard Green、Artem Sobolev、Ottavia Bertolli、Joshua Pan、Massimiliano Ciaramita、Zoi Tsangalidou、Sukhdeep Singh、Ngân Vũ、Uchechi Okereke、Rebecca Bland、Alex Wilkins、Chris Kwaku-Abdullahi、Rajesh Jayaram、Santiago Balseiro、Vincent Cohen-Addad、Drew Tyler、Yunhan Xu、Sebastian Nowozin 和 Pushmeet Kohli；同时感谢我们在 Pandemic Sciences Institute、The Sainsbury Laboratory、Crops For the Future（以及诺丁汉大学的 Sean Mayes）和杜克大学的研究合作伙伴。</p>
+<h3>参考文献</h3>
+<p>Curated Dataset Viewer 示例中展示的论文：“Thinning Effects on Biomass and Carbon Stock for Young Taiwania Plantations”，作者 Jiunn-Cheng Lin、Chih-Ming Chiu、Yu-Jen Lin、Wan-Yu Liu，载于 Scientific Reports 8, 3070 (2018)（PMC5814411），© The Author(s) 2018，采用 CC BY 4.0 许可协议。</p>
+<p>Citation Check Viewer 示例中展示的论文：“Google DeepMind Science Skills for Antigravity: Towards efficient and reliable scientific workflows.”，作者 Taylor Applebaum 等，Google DeepMind，2026 年 5 月。</p>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>CellGemma：预测细胞响应，加速癌症研究</title>
+<style>
+    :root {
+      --bg: #f6f7f9;
+      --bg-subtle: #edf1f7;
+      --surface: #ffffff;
+      --surface-alt: #f2f5fa;
+      --hero-bg: #111b2e;
+      --hero-ink: #f8fafc;
+      --hero-muted: #b7c5dd;
+      --hero-border: rgba(255, 255, 255, 0.14);
+      --hero-chip-bg: rgba(255, 255, 255, 0.09);
+      --ink: #162033;
+      --muted: #526178;
+      --line: #dbe2ec;
+      --line-strong: #b9c5d8;
+      --accent: #2457d6;
+      --accent-soft: #e9f0ff;
+      --accent2: #c93848;
+      --accent2-soft: #fdecef;
+      --accent3: #0f8a69;
+      --accent3-soft: #e6f7f1;
+      --accent4: #b96e08;
+      --accent4-soft: #fef5e3;
+      --hl: #fff0b8;
+      --hl-ink: #5a3600;
+      --hl2: #d6f4ea;
+      --hl2-ink: #094c3a;
+      --table-head-bg: #e8eef7;
+      --table-stripe: #f8fafd;
+      --dark-band-bg: #182338;
+      --dark-band-ink: #f1f5fb;
+      --dark-band-muted: #b8c6dc;
+      --shadow: 0 6px 24px rgba(17, 27, 46, 0.06);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f7f9;
+      --bg-subtle: #edf1f7;
+      --surface: #ffffff;
+      --surface-alt: #f2f5fa;
+      --hero-bg: #111b2e;
+      --hero-ink: #f8fafc;
+      --hero-muted: #b7c5dd;
+      --hero-border: rgba(255, 255, 255, 0.14);
+      --hero-chip-bg: rgba(255, 255, 255, 0.09);
+      --ink: #162033;
+      --muted: #526178;
+      --line: #dbe2ec;
+      --line-strong: #b9c5d8;
+      --accent: #2457d6;
+      --accent-soft: #e9f0ff;
+      --accent2: #c93848;
+      --accent2-soft: #fdecef;
+      --accent3: #0f8a69;
+      --accent3-soft: #e6f7f1;
+      --accent4: #b96e08;
+      --accent4-soft: #fef5e3;
+      --hl: #fff0b8;
+      --hl-ink: #5a3600;
+      --hl2: #d6f4ea;
+      --hl2-ink: #094c3a;
+      --table-head-bg: #e8eef7;
+      --table-stripe: #f8fafd;
+      --dark-band-bg: #182338;
+      --dark-band-ink: #f1f5fb;
+      --dark-band-muted: #b8c6dc;
+      --shadow: 0 6px 24px rgba(17, 27, 46, 0.06);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c121e;
+      --bg-subtle: #11192a;
+      --surface: #151f33;
+      --surface-alt: #1a263e;
+      --hero-bg: #0a101c;
+      --hero-ink: #f3f7ff;
+      --hero-muted: #9eb0ce;
+      --hero-border: rgba(158, 176, 206, 0.2);
+      --hero-chip-bg: rgba(110, 160, 255, 0.12);
+      --ink: #e8eef8;
+      --muted: #9eb0ca;
+      --line: #253450;
+      --line-strong: #374c72;
+      --accent: #6ea0ff;
+      --accent-soft: rgba(110, 160, 255, 0.14);
+      --accent2: #ff7a89;
+      --accent2-soft: rgba(255, 122, 137, 0.14);
+      --accent3: #3dd9ae;
+      --accent3-soft: rgba(61, 217, 174, 0.14);
+      --accent4: #f7ba50;
+      --accent4-soft: rgba(247, 186, 80, 0.15);
+      --hl: rgba(247, 186, 80, 0.22);
+      --hl-ink: #ffe0a3;
+      --hl2: rgba(61, 217, 174, 0.2);
+      --hl2-ink: #9bf5dc;
+      --table-head-bg: #1b2842;
+      --table-stripe: #131d30;
+      --dark-band-bg: #090e18;
+      --dark-band-ink: #eef4ff;
+      --dark-band-muted: #98abc9;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c121e;
+        --bg-subtle: #11192a;
+        --surface: #151f33;
+        --surface-alt: #1a263e;
+        --hero-bg: #0a101c;
+        --hero-ink: #f3f7ff;
+        --hero-muted: #9eb0ce;
+        --hero-border: rgba(158, 176, 206, 0.2);
+        --hero-chip-bg: rgba(110, 160, 255, 0.12);
+        --ink: #e8eef8;
+        --muted: #9eb0ca;
+        --line: #253450;
+        --line-strong: #374c72;
+        --accent: #6ea0ff;
+        --accent-soft: rgba(110, 160, 255, 0.14);
+        --accent2: #ff7a89;
+        --accent2-soft: rgba(255, 122, 137, 0.14);
+        --accent3: #3dd9ae;
+        --accent3-soft: rgba(61, 217, 174, 0.14);
+        --accent4: #f7ba50;
+        --accent4-soft: rgba(247, 186, 80, 0.15);
+        --hl: rgba(247, 186, 80, 0.22);
+        --hl-ink: #ffe0a3;
+        --hl2: rgba(61, 217, 174, 0.2);
+        --hl2-ink: #9bf5dc;
+        --table-head-bg: #1b2842;
+        --table-stripe: #131d30;
+        --dark-band-bg: #090e18;
+        --dark-band-ink: #eef4ff;
+        --dark-band-muted: #98abc9;
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Highlight tokens */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* 1. Hero Header */
+    .hero {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      padding: 46px 0 42px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--hero-muted);
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--hero-chip-bg);
+      border: 1px solid var(--hero-border);
+      color: var(--hero-ink);
+      font-weight: 500;
+    }
+
+    .hero-meta a {
+      color: var(--hero-muted);
+      border-bottom: 1px dashed var(--hero-border);
+    }
+
+    .hero-meta a:hover {
+      color: var(--hero-ink);
+      text-decoration: none;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-en-title {
+      margin: 0 0 24px;
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--hero-muted);
+      line-height: 1.45;
+    }
+
+    .tldr-box {
+      padding: 18px 22px;
+      border-radius: 10px;
+      background: var(--hero-chip-bg);
+      border-left: 4px solid var(--accent3);
+    }
+
+    .tldr-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent3);
+      margin-bottom: 6px;
+    }
+
+    .tldr-box p {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--hero-ink);
+    }
+
+    /* 2. Horizontal KPI Strip */
+    .kpi-band {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 26px 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-item {
+      padding: 14px 16px;
+      background: var(--bg);
+      border-radius: 8px;
+      border-top: 3px solid var(--accent);
+    }
+
+    .kpi-item.kpi-data { border-top-color: var(--accent); }
+    .kpi-item.kpi-signal { border-top-color: var(--accent4); }
+    .kpi-item.kpi-bench { border-top-color: var(--accent3); }
+    .kpi-item.kpi-sim { border-top-color: var(--accent2); }
+
+    .kpi-num {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .kpi-item.kpi-data .kpi-num { color: var(--accent); }
+    .kpi-item.kpi-signal .kpi-num { color: var(--accent4); }
+    .kpi-item.kpi-bench .kpi-num { color: var(--accent3); }
+    .kpi-item.kpi-sim .kpi-num { color: var(--accent2); }
+
+    .kpi-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Shared section spacing */
+    .summary-section {
+      padding: 40px 0;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow-data { background: var(--accent-soft); color: var(--accent); }
+    .eyebrow-risk { background: var(--accent2-soft); color: var(--accent2); }
+    .eyebrow-opp { background: var(--accent3-soft); color: var(--accent3); }
+    .eyebrow-insight { background: var(--accent4-soft); color: var(--accent4); }
+
+    .summary-section h2 {
+      margin: 0 0 18px;
+      font-size: 24px;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    .insight-tail {
+      margin: 20px 0 0;
+      padding: 13px 18px;
+      border-left: 4px solid var(--accent4);
+      background: var(--accent4-soft);
+      border-radius: 0 8px 8px 0;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .insight-tail strong {
+      color: var(--accent4);
+    }
+
+    /* 3. Split Section (Challenge vs Lightweight Approach) */
+    .split-section {
+      background: var(--bg);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .split-left {
+      padding: 24px;
+      border-radius: 12px;
+      background: var(--accent2-soft);
+      border-left: 4px solid var(--accent2);
+    }
+
+    .split-left h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--accent2);
+    }
+
+    .split-left p {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .split-left p:last-child {
+      margin-bottom: 0;
+    }
+
+    .split-right {
+      padding: 24px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .split-right h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .split-right p {
+      margin: 0 0 14px;
+      font-size: 15px;
+    }
+
+    .intervention-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .intervention-list li {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .intervention-list strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .intervention-list span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* 4. Technical Architecture Table Section */
+    .table-section {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-intro {
+      margin: 0 0 18px;
+      font-size: 15.5px;
+      color: var(--muted);
+      max-width: 78ch;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      min-width: 640px;
+    }
+
+    table.data-table caption {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line);
+    }
+
+    table.data-table th {
+      text-align: left;
+      padding: 12px 16px;
+      background: var(--table-head-bg);
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    table.data-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.6;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-dim {
+      font-weight: 700;
+      color: var(--accent);
+      width: 19%;
+    }
+
+    .dark-callout {
+      margin-top: 20px;
+      padding: 18px 22px;
+      border-radius: 10px;
+      background: var(--dark-band-bg);
+      color: var(--dark-band-ink);
+      border-left: 4px solid var(--accent3);
+    }
+
+    .dark-callout p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.68;
+    }
+
+    .dark-callout strong {
+      color: var(--accent3);
+    }
+
+    /* 5. Lab Validation Pipeline & Comparison */
+    .pipeline-section {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 24px;
+    }
+
+    .step-node {
+      position: relative;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent3);
+      color: var(--hero-bg);
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .step-node h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: var(--ink);
+    }
+
+    .step-node p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--muted);
+    }
+
+    .ab-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .ab-panel {
+      padding: 18px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .ab-control {
+      background: var(--accent2-soft);
+      border-color: var(--accent2);
+    }
+
+    .ab-treated {
+      background: var(--accent3-soft);
+      border-color: var(--accent3);
+    }
+
+    .ab-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .ab-control .ab-tag {
+      background: var(--accent2);
+      color: var(--hero-ink);
+    }
+
+    .ab-treated .ab-tag {
+      background: var(--accent3);
+      color: var(--hero-bg);
+    }
+
+    .ab-panel h4 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .ab-panel p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.62;
+    }
+
+    /* 6. Mosaic Takeaways */
+    .takeaways-section {
+      background: var(--bg);
+    }
+
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .takeaway-tile {
+      padding: 20px 22px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .takeaway-tile.t-data { border-top-color: var(--accent); }
+    .takeaway-tile.t-risk { border-top-color: var(--accent2); }
+    .takeaway-tile.t-opp { border-top-color: var(--accent3); }
+    .takeaway-tile.t-insight { border-top-color: var(--accent4); }
+
+    .takeaway-num {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .takeaway-tile.t-data .takeaway-num { color: var(--accent); }
+    .takeaway-tile.t-risk .takeaway-num { color: var(--accent2); }
+    .takeaway-tile.t-opp .takeaway-num { color: var(--accent3); }
+    .takeaway-tile.t-insight .takeaway-num { color: var(--accent4); }
+
+    .takeaway-tile h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .takeaway-tile p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    /* Section Divider before Translation */
+    .translation-divider {
+      background: var(--dark-band-bg);
+      color: var(--dark-band-ink);
+      padding: 16px 0;
+      border-top: 2px solid var(--accent);
+    }
+
+    .translation-divider p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--dark-band-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* 7. Full Translation (Continuous Reading) */
+    #translation {
+      background: var(--surface);
+      padding: 46px 0 68px;
+    }
+
+    .prose {
+      max-width: 74ch;
+      margin: 0 auto;
+    }
+
+    #translation h2 {
+      margin: 0 0 22px;
+      font-size: 28px;
+      line-height: 1.3;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+
+    #translation h3 {
+      margin: 34px 0 12px;
+      font-size: 21px;
+      line-height: 1.36;
+      color: var(--ink);
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 16.5px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    .article-dateline {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .article-lead {
+      font-size: 18px;
+      line-height: 1.75;
+      color: var(--ink);
+      font-weight: 500;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+      margin: 14px 0 22px;
+    }
+
+    .author-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 32px;
+      margin: 0 0 28px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .author-item {
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .author-item strong {
+      display: block;
+      color: var(--ink);
+    }
+
+    .author-item span {
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    #translation ul {
+      margin: 12px 0 20px;
+      padding-left: 22px;
+    }
+
+    #translation li {
+      margin-bottom: 10px;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+
+    .figure-note-block {
+      margin: 24px 0;
+      padding: 16px 20px;
+      border-left: 3px solid var(--line-strong);
+      background: var(--bg);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .figure-note-block p {
+      margin: 0 0 8px;
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--muted);
+    }
+
+    .figure-note-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .figure-note-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Source images */
+    .source-figure {
+      margin: 26px 0 30px;
+      padding: 0;
+      text-align: center;
+    }
+
+    .source-figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .source-figure figcaption {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      text-align: left;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 880px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .split-grid,
+      .pipeline-steps,
+      .ab-compare,
+      .mosaic-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid,
+      .intervention-list {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 34px 0 30px;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<!-- 1. Hero Header -->
+<header class="hero">
+<div class="container">
+<div class="hero-meta">
+<span class="hero-chip">Google DeepMind</span>
+<span class="hero-chip">Science</span>
+<span class="hero-chip">Apache 2.0 开源</span>
+<span>2026年12月1日</span>
+<span>·</span>
+<a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma" rel="noopener noreferrer" target="_blank">查看英文原文</a>
+</div>
+<h1>CellGemma：预测细胞响应，加速癌症研究</h1>
+<p class="hero-en-title">CellGemma: Predicting cell responses to help accelerate cancer research</p>
+<div class="tldr-box">
+<span class="tldr-label">一句话总括</span>
+<p>Google DeepMind 开源的轻量级细胞响应预测模型 CellGemma，仅凭单块工作站 GPU 就在全部 32 项基准上击败了群体均值基线，并在湿实验中找出能让耐药肿瘤细胞重新被 CAR T 清除的候选药物。</p>
+</div>
+</div>
+</header>
+<!-- 2. Horizontal KPI Strip -->
+<section aria-label="核心关键指标" class="kpi-band">
+<div class="container">
+<div class="kpi-grid">
+<div class="kpi-item kpi-data">
+<div class="kpi-num">1/6 体积</div>
+<div class="kpi-desc">基于 Gemma 4 E4B 架构，仅为去年 27B 模型的六分之一，单块工作站 GPU 即可运行</div>
+</div>
+<div class="kpi-item kpi-data">
+<div class="kpi-num">5.64 亿+</div>
+<div class="kpi-desc">训练涵盖的人体细胞状态数量，覆盖四类主要生物干预方式</div>
+</div>
+<div class="kpi-item kpi-signal">
+<div class="kpi-num">+近 50%</div>
+<div class="kpi-desc">相比简单统计均值多捕获的真实生物信号比例</div>
+</div>
+<div class="kpi-item kpi-bench">
+<div class="kpi-num">32 / 32</div>
+<div class="kpi-desc">研究中唯一在全部 32 项基因活性预测基准上超越群体均值的模型</div>
+</div>
+<div class="kpi-item kpi-sim">
+<div class="kpi-num">100 万+ 次</div>
+<div class="kpi-desc">CAR T 肿瘤验证完成的虚拟模拟次数（近 20,000 基因 + 15,000 药物）</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Two-Column Split: Challenge vs Approach -->
+<section class="summary-section split-section">
+<div class="container">
+<span class="section-eyebrow eyebrow-data">背景与架构定位</span>
+<h2>用单块工作站 GPU 替代高成本试错，把大规模虚拟筛选带进普通实验室</h2>
+<div class="split-grid">
+<div class="split-left">
+<h3>核心瓶颈：细胞响应高度复杂，实验试错代价极高</h3>
+<p>一种药物进入细胞后，很少只触发单一效应。击中某个靶点往往会在多条关联通路引发连锁反应，而且具体反应还取决于细胞类型等背景条件。</p>
+<p>因此，科研人员常被迫依赖直觉，在实验台上直接测试作用于已知基因的药物。这种物理试错既慢又贵，最终只有极小一部分潜在治疗策略真正得到检验。</p>
+</div>
+<div class="split-right">
+<h3>CellGemma 方案：轻量、本地化、覆盖四类核心生物干预</h3>
+<p>CellGemma 基于 <span class="hl">Gemma 4 E4B</span> 架构构建，摆脱了对昂贵云计算集群的依赖。全球生物科学家可以在<span class="hl2">单块现代工作站 GPU</span> 上快速、私密且低成本地运行大规模虚拟筛选。</p>
+<p>模型在超过 <span class="hl">5.64 亿</span>个细胞状态上训练，能够预测以下四类生物干预下的细胞反应，并可同时模拟多个基因改变的相互作用：</p>
+<ul class="intervention-list">
+<li><strong>化学药物</strong><span>小分子药物（small-molecule drugs）</span></li>
+<li><strong>免疫信号蛋白</strong><span>细胞因子（cytokines）</span></li>
+<li><strong>基因扰动</strong><span>CRISPR 基因扰动</span></li>
+<li><strong>真实临床治疗</strong><span>来自患者肿瘤数据集的治疗反应</span></li>
+</ul>
+</div>
+</div>
+<p class="insight-tail"><strong>洞见与意义：</strong>生物基础模型的实用门槛正在从“超算中心”下沉到“单卡工作站”，这改变了 AI 赋能药物发现的普及速度，让中小型学术实验室和药企团队也能本地保护敏感数据并开展高通量筛选。</p>
+</div>
+</section>
+<!-- 4. Technical Innovations Table -->
+<section class="summary-section table-section">
+<div class="container">
+<span class="section-eyebrow eyebrow-insight">底层方法突破</span>
+<h2>三项核心设计打破均值瓶颈，小模型在全部 32 项基准上反超</h2>
+<p class="table-intro">过去，细胞响应预测模型很难持续击败“简单统计均值”这条看似朴素的基线。CellGemma 体积仅为去年 27B 模型的六分之一，却多捕获近 50% 的真实生物信号，关键在于改变了模型表示基因和输出预测的方式。</p>
+<div class="table-wrap">
+<table class="data-table">
+<caption>表 1：传统标准模型与 CellGemma 在生物建模上的三项核心设计对比（数据与范围均来自原文研究）</caption>
+<thead>
+<tr>
+<th>设计维度</th>
+<th>传统标准模型的做法与局限</th>
+<th>CellGemma 的设计与量化规格</th>
+<th>带来的预测优势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="col-dim">1. 基因词表表示</td>
+<td>将不熟悉的基因名拆分成多个零碎词元，破坏基因完整性并占用上下文空间。</td>
+<td>内置近 <span class="hl">20,000 个专用词元</span>，每个人类基因作为独立完整单元，将细胞编码为按活性排序的“细胞句子”。</td>
+<td>保留每个基因的身份并压缩数据，让模型在内存中容纳更丰富的生物序列信息。</td>
+</tr>
+<tr>
+<td class="col-dim">2. 生物上下文输入</td>
+<td>面对全新药物或靶点时缺乏结构与互作先验，泛化能力受限。</td>
+<td>将“细胞句子”与深层生物上下文配对：化学药物读取<span class="hl2">分子结构</span>，基因与细胞因子靶点读取<span class="hl2">局部蛋白网络</span>。</td>
+<td>能够对从未见过的全新候选药物预测细胞响应。</td>
+</tr>
+<tr>
+<td class="col-dim">3. 预测目标聚焦</td>
+<td>耗费模型容量预测成千上万个未变化的背景基因，或各类药物共通的泛化应激反应。</td>
+<td>仅生成相对预期平均响应显著上调或下调的紧凑基因列表，剥离背景噪声。</td>
+<td>精准捕捉特定细胞的耐药机制与备用生存通路，成为唯一在全部 <span class="hl">32 项</span>基准上击败群体均值的模型。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="dark-callout">
+<p><strong>为什么这改变了我们对科学 AI 的理解：</strong>在生物领域，盲目堆大参数量并不能自动带来真实信号。将领域结构（完整基因词元、分子图谱、蛋白互作网络）与“预测相对均值的净变化”结合，能用六分之一的参数量实现更可靠的泛化。</p>
+</div>
+</div>
+</section>
+<!-- 5. Lab Validation Pipeline & Comparison -->
+<section class="summary-section pipeline-section">
+<div class="container">
+<span class="section-eyebrow eyebrow-opp">实验室湿实验验证</span>
+<h2>超百万次虚拟筛选直通细胞实验，成功破解 CAR T 疗法的抗原低表达难题</h2>
+<p class="table-intro">CAR T 细胞疗法彻底改变了血液肿瘤治疗，但在其他恶性肿瘤中面临瓶颈：如果癌细胞表面目标抗原（如多癌种关注靶点 GPNMB）表达不足，CAR T 细胞就无法有效识别和攻击。研究团队与学术伙伴合作，用实验室真实细胞检验了 CellGemma 的预测。</p>
+<div class="pipeline-steps">
+<div class="step-node">
+<div class="step-badge">1</div>
+<h3>锁定肿瘤耐药难题</h3>
+<p>针对表面抗原 GPNMB 低表达或阴性的肿瘤细胞，寻找能将其重新致敏、响应 GPNMB CAR T 疗法的手段。</p>
+</div>
+<div class="step-node">
+<div class="step-badge">2</div>
+<h3>超 100 万次虚拟模拟</h3>
+<p>运行全基因组筛选（近 <span class="hl">20,000</span> 个人类基因）与化学药物筛选（<span class="hl">15,000</span> 种药物），联合排序候选分子。</p>
+</div>
+<div class="step-node">
+<div class="step-badge">3</div>
+<h3>湿实验验证蛋白上调</h3>
+<p>在 GPNMB 低表达或未检出的甲状腺癌细胞系中测试优选药物，多种候选药物成功提升细胞表面 GPNMB 蛋白表达。</p>
+</div>
+<div class="step-node">
+<div class="step-badge">4</div>
+<h3>48 小时活细胞共培养</h3>
+<p>用候选小分子药物预处理肿瘤细胞后，再与人类 GPNMB CAR T 细胞共培养，通过活细胞荧光显微成像追踪 48 小时。</p>
+</div>
+</div>
+<div class="ab-compare">
+<div class="ab-panel ab-control">
+<span class="ab-tag">对照组：无药物预处理</span>
+<h4>单独使用 CAR T 细胞无法清除肿瘤</h4>
+<p>在 48 小时活细胞荧光显微观测下，未接受药物预处理的甲状腺癌细胞表面 GPNMB 水平不足，人类 GPNMB CAR T 细胞无法有效清除肿瘤细胞。</p>
+</div>
+<div class="ab-panel ab-treated">
+<span class="ab-tag">实验组：CellGemma 优选药物预处理</span>
+<h4>表面 GPNMB 上调，CAR T 成功清除癌细胞</h4>
+<p>经 CellGemma 优先推荐的小分子药物预处理后，肿瘤细胞表面 GPNMB 蛋白水平升高，人类 GPNMB CAR T 细胞随之清除了原本耐药的甲状腺癌细胞。</p>
+</div>
+</div>
+<p class="insight-tail"><strong>洞见与意义：</strong>这一概念验证表明，AI 细胞模型已不再停留于论文榜单上的相关性指标，而是开始在“计算假设生成 → 湿实验验证 → 新联合疗法路径发现”的闭环中发挥直接作用。</p>
+</div>
+</section>
+<!-- 6. Mosaic Takeaways -->
+<section class="summary-section takeaways-section">
+<div class="container">
+<span class="section-eyebrow eyebrow-data">全文综合</span>
+<h2>最值得带走的 4 条洞见</h2>
+<div class="mosaic-grid">
+<div class="takeaway-tile t-data">
+<div class="takeaway-num">Takeaway 01 · 效率革命</div>
+<h3>“小而专”打破算力垄断</h3>
+<p>相比去年 27B 模型缩小到六分之一，却能在单块工作站 GPU 上完成百万级虚拟模拟。模型轻量化与 Apache 2.0 开源叠加，让本地、私密、低成本的高通量生物筛选成为现实。</p>
+</div>
+<div class="takeaway-tile t-insight">
+<div class="takeaway-num">Takeaway 02 · 建模范式</div>
+<h3>预测“相对均值的差异”比全量复刻更有效</h3>
+<p>放弃去拟合千篇一律的背景基因与通用应激反应，转而聚焦特定细胞偏离平均响应的净变化，是 CellGemma 成为唯一攻克全部 32 项基准的决定性设计。</p>
+</div>
+<div class="takeaway-tile t-opp">
+<div class="takeaway-num">Takeaway 03 · 临床启示</div>
+<h3>联合疗法思路：先“改写靶点”，再引入免疫攻击</h3>
+<p>通过小分子药物诱导低表达肿瘤上调 GPNMB 抗原，再由 CAR T 细胞实施清除，展示了 AI 探索“老药新用 + 免疫疗法增敏”组合策略的巨大空间。</p>
+</div>
+<div class="takeaway-tile t-risk">
+<div class="takeaway-num">Takeaway 04 · 审慎边界</div>
+<h3>当前成果仍是细胞系层面的概念验证</h3>
+<p>本次湿实验验证完成于甲状腺癌细胞系与 48 小时体外共培养体系。它证明了疾病建模与靶点优先排序的有效性，但走向真实临床应用仍需后续转化与体内外研究验证。</p>
+</div>
+</div>
+</div>
+</section>
+<div class="translation-divider">
+<div class="container">
+<p>以下为原文完整中文译文，保留原始章节顺序、全部事实细节与专有名词。</p>
+</div>
+</div>
+<!-- 7. Complete Translation -->
+<section id="translation">
+<div class="container">
+<div class="prose">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="CellGemma" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/CellGemma-V2.width-200.format-webp.webp"/></figure>
+<p class="article-dateline">2026年12月1日</p>
+<p class="article-lead">我们推出的全新开源模型能够预测人体细胞对候选疗法的响应。在与学术伙伴的合作中，该模型帮助研究人员找出了能让原本耐药的肿瘤细胞重新对 CAR T 免疫疗法敏感的药物——这一发现已在实验室中得到验证。</p>
+<div class="author-list">
+<div class="author-item">
+<strong>Shekoofeh Azizi</strong>
+<span>高级主任研究科学家兼研究负责人，Google DeepMind</span>
+</div>
+<div class="author-item">
+<strong>Joelle Barral</strong>
+<span>研究与工程高级总监，Google DeepMind</span>
+</div>
+</div>
+<p>今天，我们正式推出 CellGemma。它是 Google DeepMind 新一代开源基础模型，专门用于预测细胞对候选疗法的响应。通过模拟人体细胞对药物的反应，CellGemma 帮助研究人员在线虚拟筛选数千种药物和基因靶点，从而优先锁定最有潜力的治疗策略。</p>
+<p>我们已与学术伙伴合作，在实验室中对 CellGemma 的预测进行了实地检验。这项研究找出了能让原本耐药的肿瘤细胞重新对人类 CAR T 免疫疗法敏感的候选药物。</p>
+<h3>挑战：预测细胞如何适应变化</h3>
+<p>药物在细胞内很少只产生单一作用。击中某一个靶点，可能会在多条相互关联的信号通路中引发连锁反应。此外，细胞的具体响应还高度依赖所处背景，例如特定的细胞类型。</p>
+<p>由于这种复杂性，研究人员往往缺乏可靠方法来决定该尝试哪些药物，或优先研究哪些基因靶点。他们常常不得不依赖直觉，在实验台上直接测试作用于已知基因的药物。这种物理试错过程既缓慢又昂贵，导致在所有潜在治疗策略中，真正能被测试的只有极小一部分。</p>
+<h3>我们的方法：适用于各类实验室环境的单一轻量级模型</h3>
+<p>CellGemma 正是为改变这一局面而设计的。它基于 Gemma 4 E4B 架构构建，处理繁重任务时无需昂贵的云计算集群。相反，CellGemma 小巧的体积意味着全球生物科学家可以直接在单块现代工作站 GPU 上，快速、私密且经济高效地运行大规模虚拟筛选。</p>
+<p>CellGemma 在超过 5.64 亿个细胞状态上完成了训练，能够预测细胞在以下四类主要生物干预下的反应：</p>
+<ul>
+<li>化学药物（小分子药物，small-molecule drugs）</li>
+<li>免疫信号蛋白（细胞因子，cytokines）</li>
+<li>CRISPR 基因扰动</li>
+<li>真实世界治疗（来自患者肿瘤数据集）</li>
+</ul>
+<p>它甚至可以同时模拟多种基因变化的组合，预测它们之间的相互作用。这有助于研究人员探索多个基因如何协同工作，以及癌细胞如何找到备用通路来躲避治疗并存活下来。</p>
+<div class="figure-note-block">
+<p class="figure-note-title">CellGemma 如何在不同背景和治疗条件下预测细胞响应。</p>
+<p>从细胞的基线状态（无论是来自患者肿瘤、免疫细胞还是实验室细胞系）以及给定的药物、免疫信号或基因变化出发，CellGemma 会预测该特定细胞与典型平均响应之间的差异。这种方式剥离出了真正由治疗驱动的基因活性变化。</p>
+</div>
+<h3>底层原理：CellGemma 如何捕获生物信号</h3>
+<p>CellGemma 的体量仅为我们去年发布的 27B 模型的六分之一，却能比简单统计均值多捕获近 50% 的真实生物信号——而现有模型一直难以跨越这一门槛。为了做到这一点，我们在模型处理细胞和治疗方案的方式上做出了三项关键设计选择：</p>
+<ul>
+<li><strong>内置完整基因词表：</strong>标准语言模型会将不熟悉的基因名称拆分成更小的片段，即词元（tokens）。相比之下，我们为 CellGemma 配备了近 20,000 个专用词元，使每个人类基因都作为单一的完整单元来处理。这既保留了每个基因的独立身份，又压缩了数据，让 CellGemma 能在内存中容纳丰富得多的生物序列，并将任意细胞表示为“细胞句子”（cell sentence）——一段按顺序排列的活性基因序列。</li>
+<li><strong>内置生物上下文：</strong>为了预测细胞对全新药物的反应，CellGemma 会将每个“细胞句子”与深层生物上下文配对。面对化学药物时，它读取分子结构；面对基因和细胞因子靶点时，它读取局部蛋白质网络。</li>
+<li><strong>聚焦真正的治疗特异性变化：</strong>标准模型会把大量容量浪费在预测成千上万个毫无变化的背景基因上，或是去预测各种药物都会引发的通用细胞应激反应。CellGemma 则只生成一份紧凑列表，仅包含相对于预期平均响应发生上调或下调的基因。这使得模型能够精准捕获特定细胞如何抵抗治疗或激活备用生存通路。因此，在衡量基因活性变化预测准确度的全部 32 项基准评测中，CellGemma 成为我们研究中唯一一个全部超越群体均值的模型。</li>
+</ul>
+<h3>从预测走向实验室：CellGemma 取得了哪些成果</h3>
+<p>一项预测只有在真实细胞中起效时才具备价值。我们与学术伙伴一起，给 CellGemma 设定了一项肿瘤学挑战，并在实验室中检验了它的预测结果：我们能否让低表达或不表达特定抗原的肿瘤细胞，重新对靶向该抗原的 CAR T 细胞变得敏感？</p>
+<p>CAR T 细胞疗法是一种免疫疗法，它通过基因工程改造免疫细胞，使其能够识别并攻击表面展示特定靶点——即抗原（antigen）——的癌细胞。该疗法已经彻底改变了血液癌症的治疗格局，但在其他恶性肿瘤中仍面临重大挑战。其中一个难题在于，如果癌细胞表面表达的抗原数量不足，它们就可能对疗法没有响应。近年来，将 CAR T 细胞靶向一种名为 GPNMB 的抗原以治疗多种癌症，正受到越来越多关注。我们利用 CellGemma 运行了超过 100 万次虚拟模拟，覆盖近 20,000 个人类基因的全基因组筛选以及 15,000 种药物的化学筛选，旨在寻找提高肿瘤细胞 GPNMB 表达水平的方法。</p>
+<p>通过结合基因筛选与化学筛选的结果，CellGemma 优先排序出了预计能提升 GPNMB 表达的候选药物。在这些预测的指导下，研究人员在 GPNMB 表达极低或无法检出的甲状腺癌细胞系中测试了这些药物。其中有几种优先候选药物成功提高了肿瘤细胞上的 GPNMB 蛋白表达。值得注意的是，在将肿瘤细胞与人类 GPNMB CAR T 细胞共培养之前，先用这些药物进行预处理，成功清除了肿瘤细胞；而单独使用 CAR T 细胞则无法做到这一点。这项实验室概念验证展示了 CellGemma 如何助力疾病建模研究并发现新的治疗通路。</p>
+<div class="figure-note-block">
+<p class="figure-note-title">让耐药癌细胞对 CAR T 疗法重新敏感。</p>
+<p>长达 48 小时的活细胞荧光显微成像展示了甲状腺癌细胞（绿色）与人类 GPNMB CAR T 细胞共培养的过程。（左图）未经药物预处理时，单独使用 CAR T 细胞无法清除肿瘤细胞。（右图）用 CellGemma 优先筛选出的小分子药物预处理肿瘤细胞后，细胞表面 GPNMB 水平升高，使 CAR T 细胞得以清除癌细胞。</p>
+</div>
+<h3>开始使用 CellGemma</h3>
+<p>我们采用开源的 Apache 2.0 协议发布 CellGemma，希望将这些工具直接交到科学界手中。无论你是高校和科研院所的学术研究者，还是制药公司的计算生物学家，都可以在本地运行虚拟筛选。你可以借此发掘应对治疗耐药性的候选联合方案，在新的细胞背景中探索已知化合物，并为肿瘤学及其他领域的实验台研究优先锁定最具潜力的靶点：</p>
+<ul>
+<li>阅读完整科学预印本：《Predicting Transcriptional Responses to Diverse Perturbations with CellGemma》</li>
+<li>试用 CellGemma：现已上线 Hugging Face、Google Colab 和 Google AI Studio。</li>
+<li>下载模型：在 Hugging Face 获取 CellGemma 模型权重。</li>
+<li>表达合作意向：我们正在寻找部分科研团队开展合作——你可以通过该表单分享你计划探索的应用场景。</li>
+</ul>
+</div>
+</div>
+</section>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

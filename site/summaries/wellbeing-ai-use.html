@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>幸福感与 AI 使用：一项针对 2,000 名 Claude 用户的研究</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --surface-alt: #f2efe9;
+    --ink: #191b1f;
+    --muted: #5a616e;
+    --line: #e2dfd8;
+    --shadow: 0 1px 3px rgba(25, 27, 31, 0.06);
+
+    --accent: #2b59c3;
+    --accent-soft: #eef3ff;
+    --accent2: #147a66;
+    --accent2-soft: #eaf7f4;
+    --accent3: #c2522b;
+    --accent3-soft: #fdf1ec;
+    --accent4: #6f42c1;
+    --accent4-soft: #f4effc;
+
+    --hl: #fff1b8;
+    --hl-ink: #191b1f;
+    --hl2: #dff3ee;
+    --hl2-ink: #0f4c3f;
+
+    --band-bg: #1b2232;
+    --band-card: #242d41;
+    --band-ink: #f3f5f8;
+    --band-muted: #b2bdd0;
+    --band-line: #34405a;
+    --band-bar: #7aa2ff;
+    --band-bar2: #4fd1b5;
+    --band-track: #313d56;
+
+    --table-head: #f5f3ee;
+    --table-hover: #f9f8f5;
+    --quote-bg: #f6f4ef;
+    --fig-bg: #f5f4f0;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --surface-alt: #f2efe9;
+    --ink: #191b1f;
+    --muted: #5a616e;
+    --line: #e2dfd8;
+    --shadow: 0 1px 3px rgba(25, 27, 31, 0.06);
+
+    --accent: #2b59c3;
+    --accent-soft: #eef3ff;
+    --accent2: #147a66;
+    --accent2-soft: #eaf7f4;
+    --accent3: #c2522b;
+    --accent3-soft: #fdf1ec;
+    --accent4: #6f42c1;
+    --accent4-soft: #f4effc;
+
+    --hl: #fff1b8;
+    --hl-ink: #191b1f;
+    --hl2: #dff3ee;
+    --hl2-ink: #0f4c3f;
+
+    --band-bg: #1b2232;
+    --band-card: #242d41;
+    --band-ink: #f3f5f8;
+    --band-muted: #b2bdd0;
+    --band-line: #34405a;
+    --band-bar: #7aa2ff;
+    --band-bar2: #4fd1b5;
+    --band-track: #313d56;
+
+    --table-head: #f5f3ee;
+    --table-hover: #f9f8f5;
+    --quote-bg: #f6f4ef;
+    --fig-bg: #f5f4f0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121316;
+      --card: #1a1c22;
+      --surface-alt: #20232b;
+      --ink: #eceef2;
+      --muted: #9ca3b0;
+      --line: #2d313d;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+      --accent: #7aa2ff;
+      --accent-soft: #1b2540;
+      --accent2: #4fd1b5;
+      --accent2-soft: #132c28;
+      --accent3: #f58b66;
+      --accent3-soft: #331e18;
+      --accent4: #b794f4;
+      --accent4-soft: #261d38;
+
+      --hl: #423514;
+      --hl-ink: #fde68a;
+      --hl2: #163832;
+      --hl2-ink: #7ef0d6;
+
+      --band-bg: #161b26;
+      --band-card: #1f2636;
+      --band-ink: #eef1f6;
+      --band-muted: #9aa6bc;
+      --band-line: #2c364d;
+      --band-bar: #7aa2ff;
+      --band-bar2: #4fd1b5;
+      --band-track: #283247;
+
+      --table-head: #222630;
+      --table-hover: #252935;
+      --quote-bg: #1f222a;
+      --fig-bg: #181a20;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #121316;
+    --card: #1a1c22;
+    --surface-alt: #20232b;
+    --ink: #eceef2;
+    --muted: #9ca3b0;
+    --line: #2d313d;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+    --accent: #7aa2ff;
+    --accent-soft: #1b2540;
+    --accent2: #4fd1b5;
+    --accent2-soft: #132c28;
+    --accent3: #f58b66;
+    --accent3-soft: #331e18;
+    --accent4: #b794f4;
+    --accent4-soft: #261d38;
+
+    --hl: #423514;
+    --hl-ink: #fde68a;
+    --hl2: #163832;
+    --hl2-ink: #7ef0d6;
+
+    --band-bg: #161b26;
+    --band-card: #1f2636;
+    --band-ink: #eef1f6;
+    --band-muted: #9aa6bc;
+    --band-line: #2c364d;
+    --band-bar: #7aa2ff;
+    --band-bar2: #4fd1b5;
+    --band-track: #283247;
+
+    --table-head: #222630;
+    --table-hover: #252935;
+    --quote-bg: #1f222a;
+    --fig-bg: #181a20;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.72;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 36px 20px 80px;
+  }
+
+  /* Highlights */
+  .hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 0.08em 0.34em;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 0.08em 0.34em;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .num-accent { color: var(--accent); font-weight: 700; }
+  .num-pos { color: var(--accent2); font-weight: 700; }
+  .num-warn { color: var(--accent3); font-weight: 700; }
+  .num-ins { color: var(--accent4); font-weight: 700; }
+
+  /* Hero */
+  .hero {
+    border-top: 4px solid var(--accent);
+    padding: 28px 0 24px;
+    margin-bottom: 24px;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .badge-data { background: var(--accent-soft); color: var(--accent); }
+  .badge-pos { background: var(--accent2-soft); color: var(--accent2); }
+  .badge-warn { background: var(--accent3-soft); color: var(--accent3); }
+  .badge-ins { background: var(--accent4-soft); color: var(--accent4); }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .en-title {
+    margin: 0 0 22px;
+    font-size: 1.05rem;
+    color: var(--muted);
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .one-liner {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .one-liner-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .one-liner p {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  /* Horizontal Key Metrics Ribbon */
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin: 0 0 40px;
+  }
+
+  .metric-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top-width: 3px;
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .metric-item.m-data { border-top-color: var(--accent); }
+  .metric-item.m-pos { border-top-color: var(--accent2); }
+  .metric-item.m-warn { border-top-color: var(--accent3); }
+  .metric-item.m-ins { border-top-color: var(--accent4); }
+
+  .metric-val {
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 6px;
+  }
+
+  .metric-item.m-data .metric-val { color: var(--accent); }
+  .metric-item.m-pos .metric-val { color: var(--accent2); }
+  .metric-item.m-warn .metric-val { color: var(--accent3); }
+  .metric-item.m-ins .metric-val { color: var(--accent4); }
+
+  .metric-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .metric-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Summary Sections Common */
+  .summary-wrap > section {
+    margin-bottom: 38px;
+  }
+
+  .sec-kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .sec-title {
+    margin: 0 0 14px;
+    font-size: 1.38rem;
+    line-height: 1.35;
+  }
+
+  .insight-foot {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+
+  .insight-foot strong {
+    font-weight: 700;
+  }
+
+  /* Block 1: Table + Compact Breakdown */
+  .sec-table {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .sec-table .sec-kicker { color: var(--accent); }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--table-head);
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: var(--table-hover);
+  }
+
+  .table-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 8px 0 16px;
+  }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .mini-box {
+    background: var(--surface-alt);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .mini-box h4 {
+    margin: 0 0 8px;
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+
+  .mini-box ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .mini-box li {
+    margin-bottom: 5px;
+  }
+
+  .sec-table .insight-foot {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+  }
+
+  /* Block 2: Dark Editorial Band with Correlation Bars */
+  .sec-band {
+    background: var(--band-bg);
+    color: var(--band-ink);
+    border: 1px solid var(--band-line);
+    border-radius: 16px;
+    padding: 28px 26px;
+  }
+
+  .sec-band .sec-kicker { color: var(--band-bar2); }
+  .sec-band .sec-title { color: var(--band-ink); }
+  .sec-band p { color: var(--band-muted); margin: 0 0 12px; }
+
+  .band-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: start;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .band-grid { grid-template-columns: 1fr; }
+  }
+
+  .bar-list {
+    background: var(--band-card);
+    border: 1px solid var(--band-line);
+    border-radius: 12px;
+    padding: 18px 18px 14px;
+  }
+
+  .bar-list-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--band-ink);
+    margin: 0 0 14px;
+  }
+
+  .bar-row {
+    margin-bottom: 13px;
+  }
+
+  .bar-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    margin-bottom: 5px;
+  }
+
+  .bar-name { color: var(--band-ink); font-weight: 600; }
+  .bar-val { color: var(--band-bar); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar-val.age-v { color: var(--band-bar2); }
+
+  .bar-track {
+    height: 9px;
+    background: var(--band-track);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--band-bar);
+  }
+
+  .bar-fill.age-f { background: var(--band-bar2); }
+  .w-72 { width: 72%; }
+  .w-58 { width: 58%; }
+  .w-52 { width: 52%; }
+  .w-42 { width: 42%; }
+  .w-34 { width: 34%; }
+
+  .age-panel {
+    background: var(--band-card);
+    border: 1px solid var(--band-line);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .age-panel h4 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    color: var(--band-ink);
+  }
+
+  .age-stat-list {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    font-size: 0.88rem;
+  }
+
+  .age-stat-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--band-line);
+    color: var(--band-muted);
+  }
+
+  .age-stat-list li:last-child { border-bottom: none; }
+  .age-stat-list strong { color: var(--band-ink); font-variant-numeric: tabular-nums; }
+
+  .sec-band .insight-foot {
+    background: var(--band-card);
+    border-left: 3px solid var(--band-bar2);
+    color: var(--band-ink);
+  }
+
+  /* Block 3: Contrast Split (Augmentation vs Resignation) */
+  .sec-split {
+    padding: 6px 0;
+  }
+
+  .sec-split .sec-kicker { color: var(--accent2); }
+
+  .split-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 720px) {
+    .split-cols { grid-template-columns: 1fr; }
+  }
+
+  .contrast-card {
+    border-radius: 12px;
+    padding: 20px 20px 18px;
+    border: 1px solid var(--line);
+    border-left-width: 5px;
+  }
+
+  .contrast-pos {
+    background: var(--accent2-soft);
+    border-left-color: var(--accent2);
+  }
+
+  .contrast-warn {
+    background: var(--accent3-soft);
+    border-left-color: var(--accent3);
+  }
+
+  .contrast-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.08rem;
+  }
+
+  .contrast-pos h3 { color: var(--accent2); }
+  .contrast-warn h3 { color: var(--accent3); }
+
+  .contrast-card ul {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    font-size: 0.92rem;
+  }
+
+  .contrast-card li { margin-bottom: 6px; }
+
+  .sample-quote {
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .sec-split .insight-foot {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent4);
+  }
+
+  /* Block 4: Tinted Surface Usage Comparison */
+  .sec-usage {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 24px;
+  }
+
+  .sec-usage .sec-kicker { color: var(--accent4); }
+  .sec-usage .table-wrap { background: var(--card); }
+
+  .sec-usage .insight-foot {
+    background: var(--accent4-soft);
+    border-left: 3px solid var(--accent4);
+  }
+
+  /* Block 5: Two-Track Limitations & Next Steps Timeline */
+  .sec-limits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 760px) {
+    .sec-limits { grid-template-columns: 1fr; }
+  }
+
+  .limits-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent3);
+    border-radius: 12px;
+    padding: 22px;
+  }
+
+  .limits-box .sec-kicker { color: var(--accent3); }
+
+  .limits-list {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    font-size: 0.91rem;
+  }
+
+  .limits-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .limits-list li:last-child { border-bottom: none; }
+
+  .timeline-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent4);
+    border-radius: 12px;
+    padding: 22px;
+  }
+
+  .timeline-box .sec-kicker { color: var(--accent4); }
+
+  .timeline {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0 0 0 18px;
+    border-left: 2px solid var(--line);
+  }
+
+  .timeline li {
+    position: relative;
+    padding: 0 0 14px 16px;
+    font-size: 0.91rem;
+  }
+
+  .timeline li:last-child { padding-bottom: 0; }
+
+  .timeline li::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent4);
+    border: 2px solid var(--card);
+  }
+
+  .timeline strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* Takeaways Mosaic */
+  .sec-takeaways {
+    padding-top: 4px;
+  }
+
+  .sec-takeaways .sec-kicker { color: var(--accent); }
+
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 700px) {
+    .mosaic { grid-template-columns: 1fr; }
+  }
+
+  .takeaway-tile {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .tile-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .t1 .tile-num { background: var(--accent-soft); color: var(--accent); }
+  .t2 .tile-num { background: var(--accent2-soft); color: var(--accent2); }
+  .t3 .tile-num { background: var(--accent3-soft); color: var(--accent3); }
+  .t4 .tile-num { background: var(--accent4-soft); color: var(--accent4); }
+
+  .takeaway-tile h3 {
+    margin: 0 0 8px;
+    font-size: 1.02rem;
+    line-height: 1.4;
+  }
+
+  .takeaway-tile p {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* Divider & Full Translation */
+  .section-divider {
+    border: none;
+    border-top: 2px solid var(--line);
+    margin: 56px 0 40px;
+  }
+
+  #translation {
+    max-width: 74ch;
+    margin: 0 auto;
+    font-size: 1.02rem;
+    line-height: 1.85;
+  }
+
+  #translation > h2 {
+    font-size: 1.65rem;
+    margin: 0 0 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  #translation h3 {
+    font-size: 1.3rem;
+    margin: 38px 0 14px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  #translation h4 {
+    font-size: 1.08rem;
+    margin: 26px 0 10px;
+    color: var(--ink);
+  }
+
+  #translation p {
+    margin: 0 0 16px;
+  }
+
+  #translation ul, #translation ol {
+    margin: 0 0 18px;
+    padding-left: 22px;
+  }
+
+  #translation li {
+    margin-bottom: 10px;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 16px 20px;
+    margin: 0 0 28px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.94rem;
+  }
+
+  .toc-list li {
+    margin-bottom: 6px;
+  }
+
+  .toc-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .toc-num {
+    display: inline-block;
+    min-width: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #translation blockquote {
+    margin: 16px 0 20px;
+    padding: 14px 18px;
+    background: var(--quote-bg);
+    border-left: 3px solid var(--accent4);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  #translation blockquote p {
+    margin: 0;
+  }
+
+  .footnote-block {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .ack-block {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .ack-block h3, .footnote-block h3 {
+    font-size: 1.12rem;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+
+  .ack-block h4 {
+    font-size: 0.98rem;
+    color: var(--ink);
+    margin: 18px 0 8px;
+  }
+
+  /* Source Figures */
+  .source-figure {
+    margin: 28px 0;
+    padding: 14px;
+    background: var(--fig-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .source-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 6px;
+  }
+
+  .source-figure figcaption {
+    margin-top: 12px;
+    font-size: 0.88rem;
+    line-height: 1.62;
+    color: var(--muted);
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://www.anthropic.com/research/wellbeing-ai-use" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+<header class="hero">
+<div class="meta-row">
+<span class="badge badge-data">Anthropic Research</span>
+<span>2026 年 12 月 2 日</span>
+<span><a href="https://www.anthropic.com/research/wellbeing-ai-use" rel="noopener" target="_blank">查看原文</a></span>
+</div>
+<h1>幸福感与 AI 使用：一项针对 2,000 名 Claude 用户的研究</h1>
+<p class="en-title">Wellbeing and AI use: A study of 2,000 Claude users</p>
+<div class="one-liner">
+<span class="one-liner-label">一句话总括</span>
+<p>这项研究首次把<span class="hl">大样本问卷、AI 引导访谈、六个月纵向追踪与真实产品使用日志</span>结合起来，证明预测用户幸福感的关键不是“用了多久 Claude”，而是<span class="hl2">是否带着明确意图主动使用</span>，以及把 AI 视为能力延伸还是无奈接受。</p>
+</div>
+</header>
+<section aria-label="核心数据一览" class="metrics-strip">
+<div class="metric-item m-data">
+<div class="metric-val">2,192 / 624</div>
+<div class="metric-label">样本与半年追踪</div>
+<div class="metric-sub">3 月 2,192 名 Claude.ai 用户参与，9 月 624 人（28%）完成复测</div>
+</div>
+<div class="metric-item m-pos">
+<div class="metric-val">80%</div>
+<div class="metric-label">对 AI 整体持正面评价</div>
+<div class="metric-sub">15% 中立，6% 负面；55 岁以上正面比例达 89%，18–24 岁为 75%</div>
+</div>
+<div class="metric-item m-warn">
+<div class="metric-val">−0.27 分</div>
+<div class="metric-label">18–24 岁能力感降幅</div>
+<div class="metric-sub">5 分制半年变化，为全体降幅（−0.09 分）的 3 倍，但与 Claude 用量无关</div>
+</div>
+<div class="metric-item m-ins">
+<div class="metric-val">r = 0.36</div>
+<div class="metric-label">意图性与自我认知相关</div>
+<div class="metric-sub">四项幸福感指标均与使用意图性正相关，自我认知最强、人际关系次之（r = 0.29）</div>
+</div>
+</section>
+<main class="summary-wrap">
+<section class="sec-table">
+<span class="sec-kicker">01 整体状态与半年变化</span>
+<h2 class="sec-title">用户整体幸福感与大众相当，但年轻人的能力感在半年内明显回落</h2>
+<p>研究基于自我决定理论（self-determination theory），追踪了生活满意度及三项核心心理需求（能力感、自我认知、人际关系）。3 月基线显示，<span class="hl">70% 的参与者认为生活顺利或非常顺利</span>，与美国和全球公众水平相近。绝大多数人在能力感（92%）和自我认知（85%）上偏正面，人际关系（60%）相对偏低。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>指标（1–5 分制）</th>
+<th>3 月达 ≥3.5 分比例（n = 2,192）</th>
+<th>3 月均分（n = 624）</th>
+<th>9 月均分（n = 624）</th>
+<th>半年变化</th>
+<th>统计说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>生活满意度</strong></td>
+<td>70%</td>
+<td>3.88</td>
+<td>3.81</td>
+<td>−0.07</td>
+<td>无显著变化</td>
+</tr>
+<tr>
+<td><strong>能力感</strong></td>
+<td>92%</td>
+<td>4.21</td>
+<td>4.12</td>
+<td><span class="num-warn">−0.09*</span></td>
+<td>唯一显著变化（校正后 p &lt; .001）；18–24 岁降 <span class="num-warn">0.27</span></td>
+</tr>
+<tr>
+<td><strong>自我认知</strong></td>
+<td>85%</td>
+<td>4.13</td>
+<td>4.10</td>
+<td>−0.03</td>
+<td>无显著变化</td>
+</tr>
+<tr>
+<td><strong>人际关系</strong></td>
+<td>60%</td>
+<td>3.68</td>
+<td>3.67</td>
+<td>−0.02</td>
+<td>无显著变化</td>
+</tr>
+<tr>
+<td><strong>AI 使用意图性</strong></td>
+<td>73%</td>
+<td>3.88</td>
+<td>3.81</td>
+<td>−0.06</td>
+<td>总分无显著变化，但“可控感”与“主动选择”两题下降</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">数据范围：3 月基线为全部 2,192 名参与者；均分与变化来自完成 3 月和 9 月两次调查的 624 名复测者。负向表述题项已反向计分。</p>
+<div class="mini-grid">
+<div class="mini-box">
+<h4>受访者眼中 AI 对技能的影响</h4>
+<ul>
+<li><span class="num-pos">17%</span> 学到并内化了新技能；<span class="num-pos">16%</span> 跨入全新领域</li>
+<li><span class="num-accent">16%</span> 加快既有工作但技能本身未变</li>
+<li><span class="num-warn">13%</span> 感到能力被削弱或产生依赖</li>
+</ul>
+</div>
+<div class="mini-box">
+<h4>受访者眼中 AI 对人际关系的影响</h4>
+<ul>
+<li><span class="num-accent">48%</span> 表示没有任何变化</li>
+<li><span class="num-pos">13%</span> 能力提升改善他人看法；<span class="num-pos">10%</span> 借此梳理情绪；<span class="num-pos">8%</span> 聊天前演练</li>
+<li><span class="num-warn">7%</span> 改问 AI 而非问人；<span class="num-warn">5%</span> 引发关系摩擦；<span class="num-warn">4%</span> 部分替代真实连接</li>
+</ul>
+</div>
+</div>
+<div class="insight-foot">
+<strong>结论与洞见：</strong>能力感降幅最大的题项是“我正在培养新的技能和知识”，说明下滑更像“成长放缓感”而非绝对能力退化。由于 Claude 用量增加反而与能力感微弱正相关，且 9 月恰逢开学入职节点，目前不能把这一回落直接归因于 AI，但年轻群体的波动值得重点跟踪。
+      </div>
+</section>
+<section class="sec-band">
+<span class="sec-kicker">02 使用意图性与年龄规律</span>
+<h2 class="sec-title">越有意识地使用 AI，四项幸福感越高，且年龄越大越明显</h2>
+<p>有 86% 的用户认为使用 AI 是主动选择，76% 觉得能掌控频率，69% 能轻松停用一整天，但仍有 38% 偶尔出于习惯随手打开 AI。相关性分析表明，使用意图性是这项研究中与幸福感挂钩最稳定的信号。</p>
+<div class="band-grid">
+<div class="bar-list">
+<div class="bar-list-title">AI 使用意图性与各指标的相关系数（r）</div>
+<div class="bar-row">
+<div class="bar-meta"><span class="bar-name">自我认知（稳健通过偏差检验）</span><span class="bar-val">r = 0.36</span></div>
+<div class="bar-track"><div class="bar-fill w-72"></div></div>
+</div>
+<div class="bar-row">
+<div class="bar-meta"><span class="bar-name">人际关系（稳健通过偏差检验）</span><span class="bar-val">r = 0.29</span></div>
+<div class="bar-track"><div class="bar-fill w-58"></div></div>
+</div>
+<div class="bar-row">
+<div class="bar-meta"><span class="bar-name">年龄（控制四项幸福感后仍为 0.20）</span><span class="bar-val age-v">r = 0.26</span></div>
+<div class="bar-track"><div class="bar-fill age-f w-52"></div></div>
+</div>
+<div class="bar-row">
+<div class="bar-meta"><span class="bar-name">能力感</span><span class="bar-val">r = 0.21</span></div>
+<div class="bar-track"><div class="bar-fill w-42"></div></div>
+</div>
+<div class="bar-row">
+<div class="bar-meta"><span class="bar-name">生活满意度</span><span class="bar-val">r = 0.17</span></div>
+<div class="bar-track"><div class="bar-fill w-34"></div></div>
+</div>
+</div>
+<div class="age-panel">
+<h4>跨年龄段得分跃升（18–24 岁 → 65 岁以上，n = 2,012）</h4>
+<ul class="age-stat-list">
+<li><span>AI 使用意图性</span><strong>3.54 → 4.50</strong></li>
+<li><span>人际关系</span><strong>3.52 → 4.29</strong></li>
+<li><span>生活满意度</span><strong>3.77 → 4.26</strong></li>
+<li><span>自我认知</span><strong>3.96 → 4.32</strong></li>
+<li><span>能力感（35–44 岁后趋平）</span><strong>4.11 → ~4.3 → 4.13</strong></li>
+</ul>
+<p>即使控制了作答偏好偏差，意图性与自我认知、人际关系的相关性依然稳固；而与能力感和生活满意度的相关性相对脆弱。</p>
+</div>
+</div>
+<div class="insight-foot">
+<strong>结论与洞见：</strong>这一规律与西方国家关于智能手机的既往研究高度一致。清楚自己要什么的人更能克制地调用 AI；而工作习惯尚未定型、社交连接较弱的年轻人，更容易滑向习惯性依赖，因而成为最需要关注的风险人群。
+      </div>
+</section>
+<section class="sec-split">
+<span class="sec-kicker">03 心理定位与技能叙事</span>
+<h2 class="sec-title">把 AI 当能力延伸还是无奈接受，对应截然不同的幸福感</h2>
+<p>控制年龄与性别后，访谈中人们如何描述自己的技能变化以及对待 AI 的心态，与幸福感形成了鲜明分化。</p>
+<div class="split-cols">
+<div class="contrast-card contrast-pos">
+<h3>能力增强与技能提升</h3>
+<ul>
+<li>自述某项技能提升或习得全新技能者，能力感分别高出 <span class="num-pos">+0.33 SD</span> 和 <span class="num-pos">+0.27 SD</span>。</li>
+<li>提升多集中在通用认知与判断能力，全新技能多直接与 AI 相关（如构建应用）。</li>
+<li>把 AI 视为能力延伸（增强感）的受访者，四项幸福感指标均略高（<span class="num-pos">β = 0.09 至 0.17</span>）。</li>
+</ul>
+<blockquote class="sample-quote">“AI 让我能接手以前耗时得多的任务，比如整理文献汇编，扩大了我的产出上限。”</blockquote>
+</div>
+<div class="contrast-card contrast-warn">
+<h3>无奈接受与技能退步</h3>
+<ul>
+<li>自述技能退步者，人际关系明显更弱（<span class="num-warn">−0.34 SD</span>），AI 意图性更低（<span class="num-warn">−0.47 SD</span>），自我认知与生活满意度也偏低。</li>
+<li>年轻群体提及技能退步的比例高得多：18–24 岁占 <span class="num-warn">25%</span>，45 岁以上仅占 <span class="num-pos">7%</span>。</li>
+<li>流露出被迫无奈心态的受访者，四项幸福感指标全面偏低（<span class="num-warn">β = −0.10 至 −0.15</span>）。</li>
+</ul>
+<blockquote class="sample-quote">“我确实怀念自己写代码，但现在已经回不去了。历史的车轮就是这样滚滚向前的。”</blockquote>
+</div>
+</div>
+<div class="insight-foot">
+<strong>结论与洞见：</strong>有趣的是，自述技能退步者的“能力感”并未显著下降（−0.17 SD，p = .20），反而是人际关系和整体状态更差。一种可能是：用户已开始把“借助 AI 能完成的事”算作自身能力的一部分，而技能退步感往往是缺乏掌控感与整体低迷状态的外在信号。把具体任务外包给 AI 本身，则与幸福感无明显关联。
+      </div>
+</section>
+<section class="sec-usage">
+<span class="sec-kicker">04 行为日志揭示的真相</span>
+<h2 class="sec-title">怎么用比用多久更有信息量，Claude Code 与使用模式浮现细微差异</h2>
+<p>与社交媒体和电子游戏研究类似，最容易抓取的“使用时长”几乎预测不了幸福感。真正出现关联的，是产品形态、用途以及互动方式。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>观测维度</th>
+<th>核心发现与效应量</th>
+<th>适用范围与细节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Claude.ai 使用量</strong></td>
+<td>活跃时长、对话数、使用年限与四项幸福感<span class="hl">几乎零相关</span></td>
+<td>前 5% 和前 1% 重度用户亦未见幸福感下降（样本较小）；半年内 Claude.ai 用量上升与能力感上升有微弱关联（β = 0.13，跨全部指标校正后不显著）</td>
+</tr>
+<tr>
+<td><strong>Claude Code 使用</strong></td>
+<td>时长与生活满意度（<span class="num-pos">β = 0.12</span>）、能力感（<span class="num-pos">β = 0.13</span>）呈微弱正相关</td>
+<td>活跃天数也与生活满意度正相关（β = 0.11）；相比非使用者，Claude Code 用户能力感略高，但使用意图性略低</td>
+</tr>
+<tr>
+<td><strong>用途与互动方式</strong></td>
+<td>能力感更高者更常用于工作（<span class="num-pos">β = 0.17</span>）和自动化委派（<span class="num-pos">β = 0.08</span>）</td>
+<td>同时收到更少奉承式回复（β = −0.08），对 Claude 的敌意也更低（β = −0.09）</td>
+</tr>
+<tr>
+<td><strong>性别差异</strong></td>
+<td>女性使用 Claude Code 比例更低（<span class="num-warn">14%</span> vs 其他人 <span class="num-accent">36%</span>）</td>
+<td>春季女性对话收到明显奉承回复的比例为 8%（男性 2.6%），控制话题类型后差距由约 6 个百分点缩至 2 个百分点，9 月分别降至 1% 与 0.5%；用 Claude 寻求情感支持的男性能力感略低（β = −0.11）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">数据来源：3 月及 9 月个人账号 Claude.ai 与 Claude Code 使用日志（不含工作账号及 Cowork）；对话类型与奉承度抽样自 5 月对话记录。</p>
+<div class="insight-foot">
+<strong>结论与洞见：</strong>“自动化委派任务”与“感到 AI 增强了自己”并不矛盾——把繁琐环节自动化，恰恰让人在整体上觉得能力被放大了。不过，重度工具使用与高幸福感的微弱正相关也可能受收入、既有能力等混杂因素驱动，或者掩盖了不同人群一升一降的抵消效应。
+      </div>
+</section>
+<section class="sec-limits">
+<div class="limits-box">
+<span class="sec-kicker">05 研究边界</span>
+<h2 class="sec-title">解读数据时必须留意的六个局限</h2>
+<ul class="limits-list">
+<li><strong>相关不等于因果：</strong>观察性研究无法判断是 AI 改变了幸福感、幸福感塑造了用法，还是第三方因素同时影响两者。</li>
+<li><strong>自编量表尚在迭代：</strong>未采用临床验证量表，内部一致性偏中低（Cronbach’s alpha = 0.60–0.69），部分题项趋于饱和（如 92% 认同正在学新技能），且缺少对“自主性”的完整测量。</li>
+<li><strong>自我报告偏差：</strong>受访者可能高估或低估自身状态，部分人倾向于全盘给高分。</li>
+<li><strong>样本选择与流失：</strong>仅覆盖自愿参加的有偿活跃 Claude.ai 用户，偏向重度与付费人群，缺少非用户对照组；9 月复测留存率仅 28%（624/2,192），且 Claude Code 核心用户代表性不足。</li>
+<li><strong>时间与季节错位：</strong>3 月到 9 月跨越开学与入职季，半年周期对慢变量可能过短，且使用模式抽样自 5 月而非问卷当月。</li>
+<li><strong>行为数据范围有限：</strong>问卷问的是广义 AI，日志只统计个人 Claude 账号，不含工作账号、Cowork 或其他 AI 产品。</li>
+</ul>
+</div>
+<div class="timeline-box">
+<span class="sec-kicker">06 下一步行动</span>
+<h2 class="sec-title">Anthropic 计划推进的四项工作</h2>
+<ol class="timeline">
+<li>
+<strong>专门研究年轻成年人</strong>
+            启动针对年轻群体 AI 体验的新研究，不再局限于 Claude 用户，纳入更广泛的对照组。
+          </li>
+<li>
+<strong>把指标转化为产品实验</strong>
+            测试旨在提升使用意图性的功能——例如让用户与 Claude 讨论期望的互动方式并由 Claude 记住偏好，检验这能否增强掌控感。
+          </li>
+<li>
+<strong>引入跨界外部专家</strong>
+            已于 9 月召集幸福感科学、产品设计、信仰与智慧传统以及健康 AI 治理领域专家，继续审视并完善自我决定理论测量框架。
+          </li>
+<li>
+<strong>向外部研究者开放数据</strong>
+            试点研究者访问项目，在保护隐私的前提下开放 Claude 使用数据，支持独立第三方开展更多 AI 社会影响研究。
+          </li>
+</ol>
+</div>
+</section>
+<section class="sec-takeaways">
+<span class="sec-kicker">总结提炼</span>
+<h2 class="sec-title">最值得带走的 4 条洞见</h2>
+<div class="mosaic">
+<article class="takeaway-tile t1">
+<span class="tile-num">01</span>
+<h3>放弃“屏幕时长焦虑”，转向“意图性”评估</h3>
+<p>后台最容易统计的时长和对话数几乎与幸福感无关。判断 AI 对个人是助力还是消耗，核心看你是在解决明确需求，还是在无意识地习惯性求助。</p>
+</article>
+<article class="takeaway-tile t2">
+<span class="tile-num">02</span>
+<h3>能力感最先被重塑，甚至正在包含“人机合力”</h3>
+<p>AI 使用方式最直接关联的是能力感，而非宽泛的生活满意度。不少人即便觉得某项手工技能生疏，仍认为自己足够胜任——因为他们已把 AI 视为自身能力版图的一部分。</p>
+</article>
+<article class="takeaway-tile t3">
+<span class="tile-num">03</span>
+<h3>18–24 岁年轻人是最需要保护和观察的群体</h3>
+<p>年轻用户在意图性、正面态度、四项幸福感上均低于年长群体，半年能力感降幅最大（−0.27），提及技能退步的比例（25%）更是 45 岁以上群体（7%）的三倍多。</p>
+</article>
+<article class="takeaway-tile t4">
+<span class="tile-num">04</span>
+<h3>仅靠后台日志看不清 AI 的真实影响</h3>
+<p>真正揭示幸福感差异的意图性、增强感与无奈感，都来自问卷和访谈，而非产品遥测数据。评估 AI 是否“对人有益”，必须结合主观体验研究与产品级因果实验。</p>
+</article>
+</div>
+</section>
+</main>
+<hr class="section-divider"/>
+<section id="translation">
+<h2>完整译文</h2>
+<ul class="toc-list">
+<li><span class="toc-num">01</span>Claude 用户的状态怎么样？</li>
+<li><span class="toc-num">02</span>AI 使用意图性与幸福感及年龄相关</li>
+<li><span class="toc-num">03</span>技能变化、增强感或无奈感：人们对 AI 的看法如何映射其幸福感</li>
+<li><span class="toc-num">04</span>人们怎么用 Claude，往往比用了多久更能说明幸福感</li>
+<li><span class="toc-num">05</span>局限性</li>
+<li><span class="toc-num">06</span>结论与下一步计划</li>
+</ul>
+<p>AI 对使用者来说是好事吗？人们曾对智能手机、电子游戏和社交媒体提出过类似问题，但往往是在这些技术早已深度融入日常生活之后。对于 AI，我们有机会更早地研究它的影响。这项研究正是我们尝试回答这一宏大而崭新问题的早期探索。</p>
+<p>针对早期技术的研究提供了一个起点。人们如何以及为何使用一项技术——例如，使用过程感觉是深思熟虑的还是强迫性的，是自己想用还是迫于压力——往往比花费在上面的时间长短更能反映幸福感。使用行为与幸福感之间的关系，也可能因年龄、性别和平台的不同而存在差异。</p>
+<p>为了弄清 AI 是否也符合这一规律，我们开展了一项有偿观察性研究，调查了约 2,000 名 Claude 用户，考察他们的幸福感与 AI 使用之间的关系。研究还包含在六个月后对其中约 600 名用户进行的纵向追踪。我们向参与者询问了四项与幸福感相关的指标——总体生活满意度（一项标准的幸福感指标），以及支撑幸福感的三项心理需求：</p>
+<ul>
+<li><strong>能力感（Capabilities）：</strong>你对自身技能有多自信。</li>
+<li><strong>自我认知（Self-knowledge）：</strong>你对自己的思维、想法和决策过程有多了解。</li>
+<li><strong>人际关系（Relationships）：</strong>你感觉自己与他人的连接有多紧密。</li>
+</ul>
+<p>这些指标大致基于自我决定理论（self-determination theory）。这是心理学家自 20 世纪 80 年代以来一直沿用的理论框架。该理论认为，不同文化背景下的幸福感都由一小套基本心理需求支撑，且此前已被用于技术使用研究。我们选择这三项指标，还因为我们预计 AI 的影响可能会最先在这些领域显现。这三点在以往研究中也都反复出现，尤其是我们此前对 81,000 人开展的访谈研究——受访者在其中向我们讲述了 AI 如何影响他们的个人生活。</p>
+<p>在那项研究中，人们在这三个领域都同时表达了期待与担忧。人们希望 AI 能帮助自己培养技能，但又担心失去原有技能（能力感）。他们希望 AI 帮助自己学习和理清思路，而不是替自己思考（自我认知）。他们对使用 AI 获得情感支持感到兴奋，但又担心这会取代人与人之间的连接（人际关系）。</p>
+<p>为了衡量人们的 AI 使用情况，我们综合了三个数据来源。首先，我们设计了一项自我报告的“使用意图性（intentionality）”指标，衡量某人使用 AI 有多刻意和主动（例如，感觉自己是出于习惯随手打开 AI，还是为了特定任务有意识地选择使用 AI）。<sup>1</sup> 其次，我们利用 Anthropic Interviewer，由 Claude 主导对每位参与者进行访谈，探讨 AI 使用如何影响了他们的生活。最后，我们分析了参与者在 Claude 上花费的时间及其他使用指标（严格遵循向参与者告知的隐私声明）。更多方法学细节见附录 A1 和 A2。</p>
+<p>我们的发现如下：</p>
+<ul>
+<li><strong>参与者的生活满意度与普通公众相当，大多数人对 AI 的整体影响持正面态度。</strong>人们对自身能力感和自我认知的评分最高，对人际关系的评分略低。80% 的受访者对 AI 整体持净正面评价（见表 1、图 2、第 1 节）。</li>
+<li><strong>人们对自己能力的感受在六个月内略有下降，年轻成年人尤为明显。</strong>在完成两次调查的 624 人中，平均能力感得分从 4.21 降至 4.12（5 分制下下降 0.09 分）。在 18 至 24 岁群体中，该得分下降了 0.27 分。但我们没有发现任何迹象表明人们 Claude 使用量的变化能够解释这一下降（见表 1、图 3、第 1 节）。</li>
+<li><strong>更有意识地使用 AI 的人报告了更高的幸福感，且年龄往往偏大。</strong>AI 使用意图性得分更高的人，往往在能力感、人际关系、自我认知和生活满意度上得分更高，而且通常年龄更大（见图 4–5、第 2 节）。</li>
+<li><strong>将 AI 视为能力延伸的人往往幸福感更高，而对使用 AI 感到无奈接受的人幸福感更低。</strong>表示自从使用 AI 以来某项技能变差，或对使用 AI 流露出无奈感的人，报告的幸福感往往更低；描述 AI 带来技能提升或将 AI 视为自身增强工具的人，报告的幸福感往往更高（见第 3 节）。</li>
+<li><strong>人们使用 Claude.ai 的时长与幸福感没有可辨别的关联；他们用它做什么、怎么用，则存在微弱关联，主要体现在能力感上。</strong>对于 Claude.ai，活跃分钟数、活跃天数、对话数量和使用年限与任何一项幸福感得分都几乎没有关联（不过 Claude Code 的使用与生活满意度和能力感均存在微弱正相关）。人们使用 Claude 的用途和方式与能力感有微弱关联——尤其是 Claude Code 用户，他们往往报告更高的能力感和较低的使用意图性（见第 4 节）。</li>
+</ul>
+<p>由于我们的研究属于观察性研究，我们无法断定究竟是幸福感塑造了 AI 使用、AI 使用塑造了幸福感，还是其他因素同时塑造了两者。答案很可能是三者的结合。我们在第 5 节列出了其他值得注意的局限性。展望未来，我们正着手研究 AI 如何融入年轻成年人的生活，开展相关的产品实验，并试点帮助外部研究者从事此类工作的项目。我们在结论部分详细介绍了后续计划。</p>
+<figure class="source-figure" data-source-image="0"><img alt="Three-part study overview. Left: three data sources, which are survey questions, AI-led interviews, and Claude.ai chats. Middle: four wellbeing measures are compared with intentionality, attitudes, amount, and patterns of AI use. Right: in an illustrative chart, intentional use and feeling augmented link to higher wellbeing, feeling resigned and reporting a worsening skill link to lower wellbeing, and amount of use is nearly flat with respect to wellbeing. Life satisfaction and intentionality rise with age. From March to September, capabilities scores fell 0.09 points overall and 0.27 among 18- to 24-year-olds." decoding="async" height="3656" loading="lazy" src="https://assets.claude.com/df3411c99c4253cb374100dda554d41cc7180eeb.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="6128"/>
+<figcaption>研究概览。（左）2026 年 3 月，我们使用 Anthropic Interviewer 对约 2,000 名 Claude.ai 用户进行了问卷调查和访谈，并于 9 月对其中的 624 人进行了追踪回访。（中）我们考察了四项幸福感指标与 AI 使用各个维度之间的关系。（右上）上升线条表示与更高幸福感相关的指标，下降线条表示与更低幸福感相关的指标。人们对待 AI 的方式（如使用意图性）与幸福感相关，而 Claude.ai 的使用量与幸福感几乎没有关联。（右下）年轻成年人（18–24 岁）在所有幸福感指标和 AI 使用意图性上的得分均低于年长参与者。在整体样本中，能力感得分在 3 月至 9 月间有所下降，其中年轻成年人降幅最大。</figcaption>
+</figure>
+<h3>01 Claude 用户的状态怎么样？</h3>
+<p>我们查看了参与者 3 月份的问卷得分，将他们的生活满意度与大型国际调查结果进行了比较，并核查了 9 月份再次作答的 624 人的分数变化。我们还让 Claude 将受访者在访谈中关于 AI 如何影响其技能和人际关系的回答归类为常见主题，并对每位受访者对 AI 的总体态度进行打分（更多细节见附录 A4）。</p>
+<p><strong>参与者报告的生活满意度与普通公众持平，且平均而言对能力感和自我认知的评分高于人际关系。</strong>3 月份，70% 的人表示生活顺利或非常顺利，这与美国和全球调查结果相似（见图 2、附录 A4）。大多数人在各项幸福感指标上也偏向正面——也就是说，在从“强烈反对”到“强烈同意”的 5 分制量表上，他们的平均得分达到 3.5 分及以上（见表 1）。具体来看，92% 的人在能力感上偏向正面，自我认知为 85%，人际关系为 60%。</p>
+<figure class="source-figure" data-source-image="1"><img alt="Grouped bar chart of the share of respondents in five life satisfaction bins. All three groups peak in the second-highest bin: 43.9% of our sample, 45.1% of the US, and 36.1% of the world. The top bin holds 25.9%, 27.3%, and 30.2%, and the bottom bin holds under 5% of each group." decoding="async" height="1916" loading="lazy" src="https://assets.claude.com/e23cf41a294dbdbe96ac114091bc5d706d92fd09.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="3840"/>
+<figcaption>本研究样本与美国及全球公众的生活满意度对比。每根柱子显示处于该区间的受访者比例。本研究使用一道 1–5 分制问题（3 月，n = 2,192）；美国和全球数据来自世界价值观调查（World Values Survey，第 7 轮），我们将其 1–10 分制合并为五个两分区间。由于量表和措辞存在差异，请将此视为分布形态的大致比较（详情见附录 A4）。</figcaption>
+</figure>
+<p><strong>六个月后，人们报告的能力感略有下降。</strong>在完成两次调查的 624 人中，平均能力感得分在 5 分制下下降了 0.09 分（见表 1），而在 18 至 24 岁群体中下降了 0.27 分（见图 3）。其他各项得分没有显著变化。但 Claude 的使用情况无法解释能力感得分的下降——恰恰相反，Claude.ai 使用量的增加反而与能力感上升存在微弱关联（见附录 A10）。</p>
+<figure class="source-figure" data-source-image="2"><img alt="Table of five self-reported measures, scored out of 5. It shows the share of people scoring 3.5 or higher in March (n = 2,192), then the average score in March and September and the change (n = 624). Life satisfaction: 70%; 3.88 to 3.81 (−0.07). Capabilities: 92%; 4.21 to 4.12 (−0.09, bolded and asterisked for significance). Self-knowledge: 85%; 4.13 to 4.10 (−0.03). Relationships: 60%; 3.68 to 3.67 (−0.02). Intentionality: 73%; 3.88 to 3.81 (−0.06). The table also lists the survey questions behind each measure." decoding="async" height="2848" loading="lazy" src="https://assets.claude.com/fe1bc9d8c5ceb1a488736197a77d7f084f74a015.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="3840"/>
+<figcaption>3 月至 9 月间幸福感与使用意图性得分的变化。“3 月占比”列涵盖全部 2,192 名 3 月参与者，统计在 1–5 分制（负向表述题项已反向计分）上平均分达到 3.5 分及以上的人群比例。“变化”列涵盖完成两次调查的 624 人。星号表示变化具有统计显著性（配对 t 检验）。只有能力感得分的变化具有显著性（校正后 p &lt; .001）。Claude 使用量下降的用户更可能退出回访，但年龄、性别和 3 月份幸福感均不能预测流失情况（见附录 A10）。完整结果见表 A4.1。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="3"><img alt="Dot plot of average capabilities scores in March and September, overall and for five age groups. The overall average falls from about 4.2 to 4.1 over the six months, and ages 18 to 24 fall the most, from about 4.1 to 3.9. The drop shrinks in each older group, and ages 55 and over rise slightly. Only the overall, 18 to 24, and 25 to 34 changes are significant (p below 0.05)." decoding="async" height="2178" loading="lazy" src="https://assets.claude.com/950c24ee862fdaee9772da9c8f704f06a90824d2.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="3840"/>
+<figcaption>参与者的能力感在 3 月至 9 月间略有下降，18 至 24 岁群体降幅最大。圆点表示 600 名提供年龄信息的回访参与者在 1–5 分制上的 3 月与 9 月平均分，先列总体再按年龄分组。竖线代表 95% 置信区间。纵轴未展示完整的 1–5 分范围。由于样本量较小，55–64 岁与 65 岁以上两组进行了合并。</figcaption>
+</figure>
+<p>能力感维度的全部四道题得分降幅相近（0.07 至 0.12 分，见表 A4.1），其中降幅最大的是对“我正在培养新的技能和知识”这一陈述的认同度。这表明，分数下降可能更多反映的是感知到的能力成长放缓，而非绝对能力水平的倒退。时间节点也可能有影响，因为 9 月正是许多年轻成年人开始新学期或步入新工作的时期。此外，由于我们没有调查非 Claude 用户，也没有开展因果实验，我们无法把这一现象归因于 AI，而非更广泛的社会趋势。</p>
+<p><strong>大多数人将 AI 的影响描述为中立到正面。</strong>Claude 按 1–7 分制对每位受访者对待 AI 的整体态度进行了评分。结果显示，80% 的受访者对 AI 整体持正面态度，15% 持中立态度，6% 持负面态度（见附录 A4）。年长参与者更为积极：55 岁及以上人群中有 89% 得分在 5 至 7 分之间，而 18–24 岁人群中这一比例为 75%。我们还直接询问了受访者 AI 如何影响他们的技能和人际关系。在技能方面，最常见的回答是：学会了如今视为自身本领的新技能（17%）、AI 加快了既有工作但技能本身未变（16%），以及 AI 让他们得以学习全新领域（16%）。另有 13% 表示 AI 削弱了他们的能力或让他们产生依赖（见图 A4.2a）。在人际关系方面，48% 表示没有任何变化。也有一部分人报告了 AI 带来的关系变化：13% 表示 AI 让他们更有能力，从而改变了他人对自己的看法或能为他人做更多事；10% 用 AI 帮助梳理情绪，改变了自己面对他人时的状态；8% 在与人交谈前用 AI 做准备。还有 7% 表示自己转向问 AI 而不去问别人，6% 表示 AI 成了与人聊天或增进感情的共同话题。在较为负面的一侧，5% 描述使用 AI 在人际关系中引发了摩擦，4% 表示 AI 正在取代一部分人际连接（见图 A4.2b）。</p>
+<p><strong>大多数人表示自己是有意识地使用 AI 的。</strong>在我们的 AI 使用意图性指标上，73% 的人在 5 分制下得到 3.5 分及以上。大多数人表示使用 AI 是深思熟虑的选择（86%），觉得自己能掌控使用量和频率（76%），并且可以轻松一整天不用 AI（69%）。但有 38% 的人表示有时会出于习惯随手打开 AI。到 9 月时，意图性总分没有显著变化，不过关于“能掌控自己的 AI 使用”和“使用 AI 是主动选择”这两道题的得分确实有所下降（见表 A4.1）。</p>
+<h3>02 AI 使用意图性与幸福感及年龄相关</h3>
+<p>我们询问了参与者使用 AI 的刻意程度——例如是出于习惯随手调用，还是针对特定任务主动选择。随后，我们分别考察了三组相关性：1）意图性与四项幸福感得分之间的关系；2）年龄与幸福感得分之间的关系；3）意图性与年龄之间的关系。本节报告相关系数（r），其取值范围为 −1（完全负相关）经由 0（无相关）到 +1（完全正相关）。更多细节见附录 A5。</p>
+<p><strong>更有意识地使用 AI 的人在四项幸福感指标上得分均更高（见图 4）。</strong>其中与自我认知的关联最强（r = 0.36），其次是人际关系（r = 0.29）、能力感（r = 0.21）和生活满意度（r = 0.17）。也就是说，越有意识地使用 AI 的人，往往报告更高的自我认知；在稍弱的程度上，也报告更牢固的人际关系、更强的能力自信以及更高的生活满意度。</p>
+<figure class="source-figure" data-source-image="4"><img alt="Horizontal dot plot of correlations with intentional AI use, on an axis from 0 to 0.5. Self-knowledge is 0.36, relationships 0.29, capabilities 0.21, and life satisfaction 0.17. All four confidence intervals are above zero." decoding="async" height="1602" loading="lazy" src="https://assets.claude.com/b476061f81365afca73a00d2363c11c268785110.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="3840"/>
+<figcaption>更有意识地使用 AI 的人在四项幸福感指标上得分均更高，其中自我认知最为突出。圆点表示意图性使用与各项得分之间的相关系数，横线表示 95% 置信区间。</figcaption>
+</figure>
+<p>当我们固定年龄和性别后，这些相关性仅略有缩小（见表 A5.1）。在某一项幸福感指标上得分高的人，往往在另外三项上也得分较高（见表 A3.2），因此我们推测这些关联可能反映了某种共同因素：有些人可能天生习惯在所有题目上都给自己打高分。为验证这一点，我们进行了两项作答风格偏差检验（见表 A5.3）。在两项检验下，意图性与自我认知和人际关系的相关性依然稳固，而与能力感和生活满意度的相关性则不够稳健。</p>
+<p><strong>年龄越大的人，使用 AI 的意图性越强（r = 0.26，见表 A3.2）。</strong>即便我们将四项幸福感相关得分全部固定不变，这一发现依然成立（r = 0.20）。因此，它不能单纯归因于年长者整体幸福感更高。</p>
+<figure class="source-figure" data-source-image="5"><img alt="Five line charts of average score across six age brackets. From the youngest group (18 to 24) to the oldest (65 and over), intentionality rises from 3.54 to 4.50, relationships from 3.52 to 4.29, life satisfaction from 3.77 to 4.26, and self-knowledge from 3.96 to 4.32. Capabilities rises from 4.11 to about 4.3, then dips to 4.13 in the oldest group." decoding="async" height="2922" loading="lazy" src="https://assets.claude.com/a57259bd354ffb932b575ebe9436ddfd18311a3e.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="3840"/>
+<figcaption>各项幸福感得分与使用意图性总体上随年龄增长而上升（n = 2,012），不过能力感得分在 35–44 岁之后趋于平稳。阴影带表示 95% 置信区间。</figcaption>
+</figure>
+<p><strong>我们如何解读这些发现。</strong>更有意识地使用 AI 的人，在生活满意度、自我认知、人际关系和能力感这四项主要指标上都报告了更高的幸福感。年长参与者同样往往在这四项上得分更高，且使用 AI 更有意图性。这些结果大致与外部研究一致——外部研究同样发现，更有意识地使用其他数字技术与更高的幸福感相关。多个西方国家的研究还发现，年长者较不容易陷入习惯性或问题性智能手机使用，而且大约自 2020 年以来，年长者普遍报告了更高的幸福感。由此看来，我们在 AI 使用意图性、幸福感与年龄之间看到的关联，大致吻合其他技术以及多个西方国家中年龄与幸福感的既定规律。</p>
+<p>这项研究无法告诉我们这些关联为何存在，但我们可以做一些合理推测。意图性与自我认知相关似乎并不令人意外：当你了解自己、清楚自己想要什么时，就更容易决定何时以及如何使用 AI。意图性与人际关系的关联则没那么直观——或许在人际关系上得分较低的人感到更孤立，因此在别人可能会向朋友倾诉或求助时，他们会条件反射地转向 AI。至于意图性与年龄的关联，有可能无论幸福感水平高低，年长者都拥有更成熟稳定的工作方式，因而能够更有计划地将 AI 融入日常生活。</p>
+<p>总体而言，AI 使用意图性似乎是反映幸福感的一个有一定价值的指标。年龄分布规律也提醒我们，应当密切关注年轻成年人正在如何使用 AI，以及他们正如何受到 AI 的影响。</p>
+<h3>03 技能变化、增强感或无奈感：人们对 AI 的看法如何映射其幸福感</h3>
+<p>在本文余下部分，我们以标准差（SD）为单位报告差异，用于衡量参与者之间分数的离散程度。在比较两个群体时，我们给出两组平均分之间的标准差差距。对于按量表测量的变量，我们使用标准化回归系数（β）：当另一个指标升高 1 个标准差时，该指标得分通常会升高或降低多少个标准差。β 为 0 表示未发现关联。我们在所有分析中均控制了年龄和性别。</p>
+<p><strong>表示 AI 提升了自己某项技能的人报告了更高的能力感；表示 AI 让某项技能变差的人报告了更弱的人际关系。</strong>我们对询问 AI 如何改变其技能的访谈内容进行了分类，记录每位受访者是否提到了技能变差、技能提升、将技能交由 AI 代劳，或习得全新技能（更多细节见附录 A6）。提到某项技能提升或获得全新技能的人，报告了更高的能力感（分别为 +0.33 SD 和 +0.27 SD）。相反，提到某项技能变差的人，报告了更弱的人际关系（−0.34 SD），自我认知和生活满意度也略低。令人意外的是，他们的能力感得分并未明显偏低（−0.17 SD，p = .20）。他们使用 AI 的意图性也更低（−0.47 SD），而且往往更年轻：18 至 24 岁群体中有 25% 提到了技能变差，而在 45 岁及以上群体中这一比例仅为 7%。不过，将某项技能交由 AI 代劳与任何一项幸福感指标之间都没有明显关联。</p>
+<p><strong>人们倾向于将哪些技能归为提升、代劳或退步？</strong>人们似乎在更通用的认知理解和判断技能上有所提升，而将实操性、任务型技能交给了 AI 代劳。全新习得的技能往往直接与 AI 相关（例如开发应用）。而被认为变差的技能总体上则更加五花八门（更多分析见附录 A7）。</p>
+<p><strong>感到被 AI 增强与更高的幸福感相伴；感到无奈接受则与更低的幸福感相伴。</strong>我们对每份访谈进行了评分，衡量受访者在多大程度上觉得 AI 正在增强自己（扩展自身的思维与能力），以及在多大程度上对使用 AI 感到无奈（勉强接受自己使用 AI 的现实）。随后，我们将每项幸福感指标同时对这两项得分进行回归分析，并控制年龄、性别及分配到的访谈主题（更多细节见附录 A8）。</p>
+<blockquote>
+<p><strong>增强感示例：</strong>“AI 让我能够承担以前耗时得多的任务，比如文献汇编，扩大了我的产出能力。”</p>
+</blockquote>
+<blockquote>
+<p><strong>无奈感示例：</strong>“我确实［怀念自己写代码］，但现在已经没有回头路了。历史的车轮就是这样滚滚向前的。”</p>
+</blockquote>
+<p>描述 AI 帮助增强自己工作的参与者，在全部四项幸福感指标上的得分往往略高（β = 0.09 至 0.17）。对使用 AI 流露出无奈感的参与者，则在全部四项指标上得分更低（β = −0.10 至 −0.15）（见表 A8.1）。</p>
+<p><strong>我们如何解读这些发现。</strong>这些结果并不一定意味着 AI 让人们的技能变好或变差，进而导致幸福感上升或下降。报告技能提升仅与更高的能力感相关。报告技能退步则似乎是整体幸福感偏低、AI 使用缺乏意图性的一个外在标志，且在年轻成年人中更为常见。本身能力感更强的人，也许更善于充分利用 AI，无论是借此扩展自身能力还是学习新技能。与此同时，整体状态欠佳的人——报告技能退步与人际关系感受较差的关联最为清晰——可能会对使用 AI 感到更加无奈、使用时缺乏明确意图，并因此报告自己的技能出现退步。因果方向也可能相反：也许缺乏意图性的 AI 使用导致了感知上的技能退步，进而削弱了幸福感（尤其是当 AI 使用替代了人际接触时，对人际关系的影响更大）。两者也可能互相强化，形成自我循环，尽管我们在纵向分析中并未看到这种循环的明确证据（见附录 A12）。</p>
+<p>耐人寻味的是，报告技能变差的参与者在能力感上的得分并未明显偏低——相反，他们在其他几项幸福感指标上得分更低（见表 A6.1）。一种可能的解释是，人们把如今借助 AI 所能完成的事，也看作自己能力的一部分。举个例子，某人手写代码的技巧可能生疏了，但他依然觉得自己和以前一样有能力，因为 AI 让他能够完成和过去一样的工作。我们没有直接询问受访者是否这样看待 AI，但这值得留待未来研究去探索。</p>
+<h3>04 人们怎么用 Claude，往往比用了多久更能说明幸福感</h3>
+<p>面对任何一项技术，人们自然会问：花在上面的时间如何影响我们？是否存在“用得太多”的临界点？使用时长是最容易追踪的数据之一，但针对广泛数字技术、社交媒体和电子游戏的研究都表明，时长并不总是预测幸福感最有效的指标。为了考察在 Claude 上花费的时间与幸福感有何关联，我们将参与者 3 月份的问卷得分与他们当月的 Claude 使用数据进行了对比。对于 9 月再次受访的人群，我们还比较了分数的变化与使用量的变化。我们原本预期使用时长可能会与幸福感相关，同时也对其他指标（例如人们用 Claude 做什么）进行了探索性检验（更多细节见附录 A9–A11）。</p>
+<p>我们发现，人们使用 Claude 的“量”与幸福感的关联相对很小，在 Claude.ai 上尤为如此：</p>
+<ul>
+<li><strong>使用量：</strong>3 月份在 Claude.ai 上的活跃时长、对话量和使用年限，与任何一项幸福感得分都没有关联。在 Claude Code 用户中，更多的活跃分钟数和活跃天数与更高的生活满意度相关（β = 0.12 和 β = 0.11），更多的活跃分钟数也与更高的能力感相关（β = 0.13）。在最重度的前 5% 或前 1% 用户中，我们没有发现幸福感下降的迹象，不过这些子群体的样本量较小（见表 A9.1、附录 A9）。</li>
+<li><strong>使用量变化：</strong>3 月至 9 月间人们使用 Claude.ai 或 Claude Code 的时长变化，大体上并未伴随幸福感的变化。能力感是六个月内唯一显著下降的指标，但我们发现 Claude.ai 使用量上升与能力感上升存在微弱关联（β = 0.13）。这一结果在仅针对能力感内部进行多重检验校正时成立，但在跨全部指标校正后不再显著（见表 A10.1、附录 A10）。</li>
+</ul>
+<p>然而，参与者使用 Claude 的“方式”与其他指标存在一些微弱关联，主要集中在能力感上：</p>
+<ul>
+<li><strong>Claude Code：</strong>在我们样本中，Claude Code 用户报告的能力感略高于非 Claude Code 用户，而使用意图性略低（见表 A9.1、附录 A9）。</li>
+<li><strong>人们用 Claude 做什么，以及如何对待 Claude：</strong>能力感得分更高的人，往往更常将个人 Claude.ai 账号用于工作相关任务（β = 0.17），也更倾向于以“自动化（automating）”而非“增强（augmenting）”的方式使用 Claude——即把任务直接交给它去完成，而不是共同协作（β = 0.08）。他们收到的奉承式回复（sycophantic replies）也往往更少（β = −0.08），对 Claude 表现出敌意的程度也更低（β = −0.09）（见表 A11.1、附录 A11）。</li>
+<li><strong>性别差异：</strong>我们样本中的女性使用 Claude Code 的比例较低（14%，其他人为 36%），在个人 Claude.ai 账号中工作对话所占的比例也较小（见表 A11.1）。春季时，女性的对话中有 8% 收到了明显的奉承式回复，男性则为 2.6%——当我们控制了人们进行的对话类型后，这一差距大幅缩小（从约 6 个百分点降至 2 个百分点）；到 9 月份，该比例在女性中已降至 1%，男性降至 0.5%（见附录 A11）。在男性中，更常使用 Claude 寻求情感支持的人，报告的能力感略低（β = −0.11）（见表 A11.2、附录 A11）。</li>
+</ul>
+<p><strong>我们如何解读这些发现。</strong>人们怎么使用 AI，似乎比用了多久与幸福感的关联更紧密——即便在时长与幸福感确实存在关联的地方，它也出现在 Claude Code（而非 Claude.ai）的使用上，且与能力感和生活满意度呈正相关。这些关联之所以显得微弱或难以察觉，也可能是因为因人而异：如果一部分人越用状态越好，另一部分人越用状态越差，把所有人平均在一起就会掩盖这些效应。</p>
+<p>感觉自己更有能力的参与者，往往更常把 Claude 用于工作，并用它自动化更多任务；在 Claude Code 用户中，花更多时间使用的人也报告了更高的能力感。对此有几种可能的解释。最简单的一种是，能力感本身塑造了人们使用 Claude 的方式：原本就觉得自己更有能力的人，可能会借此承接更具挑战性的工作。使用 Claude 也可能反过来让人感到更有能力，尤其是在 Claude Code 中，智能体工具（agentic tools）让人能够上手更大规模的项目。混杂因素同样存在：例如，更高的收入既能支持人们支付更多的 Claude Code 使用费用，也有助于提升幸福感。</p>
+<p>我们发现自动化更多任务与更高的能力感相关，而在第 3 节中我们又发现觉得被 AI 增强的人往往幸福感更高。这两项发现表面上看似乎矛盾，实则未必冲突：人们完全可能因为能够自动化处理一个个具体任务，而在整体上感到自身能力得到了增强。此外，这些初步结果也提示，人们使用 Claude 或其他 AI 工具的方式正在浮现性别差异，这需要进一步深入研究。</p>
+<h3>05 局限性</h3>
+<ul>
+<li><strong>相关而非因果：</strong>这是一项观察性研究，因此我们无法判断是 AI 使用影响了幸福感、幸福感影响了 AI 使用，还是某个混杂变量同时驱动了两者。</li>
+<li><strong>我们的测量工具：</strong>我们基于自我决定理论自行编写了问卷题项，而非采用经过验证或临床级别的量表。自我认知和意图性都触及了“自主性（autonomy）”，但两者都未能完整刻画这一概念；事后回看，我们本应加入一项针对自主性的通用指标。量表的内部一致性为低至中等（Cronbach’s alpha 在 0.60 至 0.69 之间），且部分题项出现天花板效应（例如 92% 的人同意“我正在培养新技能”这一陈述）。我们正在为后续研究持续迭代这些题项。</li>
+<li><strong>自我报告偏差：</strong>人们可能并未察觉、或无法准确汇报自己的真实状态以及 AI 对自己的影响。有些人也可能倾向于对一切给出正面评价（我们在表 A5.3 中对此进行了检验，结果削弱了意图性与部分幸福感指标之间的相关性）。</li>
+<li><strong>选择效应：</strong>我们只研究了自愿报名参与这项有偿调查的活跃 Claude.ai 用户，他们偏向重度用户和付费用户。从 Claude 中获益最多的人，可能也最有可能持续使用它。3 月份的 2,192 名参与者中，只有 624 人（28%）完成了 9 月份调查并通过了全部两道注意力检测题（尽管年龄、性别和 3 月份得分并不能预测谁会退出）。我们也没有接触非 Claude 用户，因此缺乏对照组。正因如此，我们无法判断参与者能力感随时间推移的下降是否与 AI 使用有关。此外，由于我们是从 Claude.ai 用户中招募样本，主要使用 Claude Code 的人群代表性不足。我们关于 Claude Code 的发现（包括使用时长与幸福感之间的关联）未必适用于更广泛的 Claude Code 用户群体。</li>
+<li><strong>时间因素：</strong>3 月到 9 月之间的季节性变化（尤其是对学生群体）或其他生活变动，可能使结果产生偏差。与此同时，两次调查相隔六个月，对于某些变化缓慢的幸福感维度来说可能又太短了。此外，我们对使用模式（如奉承度、工作对话占比）的测量来自 5 月抽样的对话记录，可能无法准确反映两个问卷时间点上的使用情况——这或许削弱了我们观察到的与幸福感之间的关联。</li>
+<li><strong>使用数据的边界：</strong>我们在问卷中询问的是人们对广义 AI 的看法，但只分析了个人账号下的 Claude.ai 和 Claude Code 使用指标（例如排除了 Cowork 的使用数据）。工作账号或其他 AI 产品中的使用模式可能会有所不同。</li>
+</ul>
+<h3>06 结论与下一步计划</h3>
+<p>在这项研究中，人们怎么使用 AI，比用了多久更能反映他们的幸福感。尤其是与幸福感关联最紧密的指标，是使用意图性——也就是人们花在 AI 上的时间，究竟是经过审慎选择、有意识投入的，还是随波逐流的。</p>
+<p>我们发现的 AI 使用方式与幸福感之间的显著关联，大多集中在能力感上。这在直觉上说得通：人们主要把 AI 当作把事情办成的工具，因此它直接关系到人们觉得自己能做什么。事实上，有些人可能已经开始把借助 AI 所能取得的成果，视作自身技能体系的内在组成部分。自我认知和人际关系则主要与意图性以及对待 AI 的态度（如增强感或无奈感）相关。作为最宽泛的指标，生活满意度与意图性和增强感的关联弱于其他三项指标。如果这些关联中存在因果关系——尽管本研究尚不能下此结论——一种可能的解释是，AI 的影响会先体现在构成幸福感的要素（如能力感）上，再假以时日传导至人们对整体生活的感受。</p>
+<p>我们还看到了 AI 使用与年龄之间的清晰关联。年长参与者往往呈现出更积极的模式——更高的 AI 使用意图性、更高的幸福感得分、更少报告 AI 导致技能退步。年轻参与者则倾向于相反，且在六个月内能力感降幅居所有年龄段之首。重点研究年轻成年人与 AI 的关系，是未来工作的重中之重。</p>
+<p>衡量人们用了多少 AI 很容易，但要判断这对他们是否有益、以及原因为何，却要困难得多。至少在这项研究中，我们最容易获取的数据（例如使用 Claude 的时长）对幸福感的预测力，反而不如只能通过问卷或访谈收集的指标。当然，这项研究存在局限：它是一项针对 Claude 用户的观察性研究，不能确立因果关系，也未必能推广到受访群体之外。然而，随着 AI 使用日益普及，这些问题变得愈发重要，我们不能等到拥有完美测量工具才开始行动。我们公开发布这些发现，希望其他人能在此基础上继续推进，让所有人都能更快地找到答案。</p>
+<p>以下是我们接下来的计划：</p>
+<ul>
+<li><strong>直接聚焦年轻成年人研究：</strong>我们正在开展一项专门针对年轻成年人 AI 体验的新研究（无论他们是否为 Claude 用户）。</li>
+<li><strong>将这些指标与产品功能挂钩：</strong>相关性无法告诉我们如果人们换一种方式使用 AI 会发生什么，因此我们开始测试旨在改善人们 Claude 使用体验的产品改动。例如，我们正在开发一项功能，让你可以和 Claude 讨论你希望怎样与它互动，由 Claude 记住你的偏好，以检验选择使用该功能的用户是否会对自己使用 Claude 的方式更有意图感。</li>
+<li><strong>向 Anthropic 之外的专家学习：</strong>今年 9 月，我们召集了来自幸福感科学、产品设计、信仰与智慧传统以及健康 AI 治理领域的外部专家，共同探讨幸福感及其测量方式，并评估我们以自我决定理论为起点的做法。我们将继续评估这套评估与测量幸福感的框架，并持续拓展这些对话。</li>
+<li><strong>开放研究数据：</strong>我们正在试点一项研究者访问项目，在保护隐私的前提下向外部研究者开放 Claude 使用数据，供其开展独立研究，从而推动更多关于 AI 如何被使用以及如何影响人们生活的研究。</li>
+</ul>
+<div class="footnote-block">
+<h3>脚注</h3>
+<p><strong>01</strong> 我们曾考虑测量“自动化行为程度（automaticity）”，这是一种被广泛研究、用于捕捉习惯性行为的方法。在 3 月调查后的一项试点研究（n = 229）中，我们将自我报告行为自动化指数（Self-Report Behavioural Automaticity Index，Gardner et al. 2012）改编用于 AI 场景，结果得分很低：仅 14%–27% 的人同意其四项陈述中的每一项。人们可能会排斥偏向“无意识”的措辞，也可能确实较难在毫无察觉的情况下使用 AI，因为撰写提示词毕竟需要一定思考。我们认为“没有明确需求”这一表述更为贴切，而且我们的意图性量表涵盖面也更广，包括主动选择、对使用行为的掌控感以及脱离 AI 的能力。</p>
+</div>
+<div class="ack-block">
+<h3>致谢</h3>
+<h4>贡献者</h4>
+<p>Saffron Huang*、Jerry Hong*、Jane Leibrock、Mo Julapalli、Thomas Millar、Jake Eaton、Chelsea Larsson、Kunal Handa、Chloe Lubinski、Ryn Linthicum、Adam Farina、Miranda Zhang、Monika Tuchowska、Deep Ganguli、Michael Stern</p>
+<p>* 同等贡献</p>
+<h4>鸣谢</h4>
+<p>Saffron Huang 与 Jerry Hong 共同领导了本项目。Jerry Hong 与 Jane Leibrock 设计了问卷和访谈方案，Saffron Huang 与 Jerry Hong 设计了纵向分析方案并完成了数据分析。Saffron Huang 撰写了这篇博文，Jake Eaton 提供了编辑支持。Mo Julapalli 与 Thomas Millar 协助完成了研究的工程与落地实施。Chelsea Larsson 与 Kunal Handa 参与了研究设计。Chloe Lubinski 与 Ryn Linthicum 界定了关切领域，为后续问卷指标设计奠定了基础。Adam Farina 负责传播沟通，Miranda Zhang 协助了项目运营，Jerry Hong 与 Monika Tuchowska 设计了图表，Deep Ganguli 与 Michael Stern 为项目提供了指导与支持。</p>
+<p>Suzanne Wang 与 Miles McCain 协助搭建了支持分析的基础设施。Heather Whitney、Ankur Rathi、Aisling Keenan、Lindsay Harris、Katie Kennedy 与 David Saunders 提供了法律与隐私指导。此外，我们感谢 Ruth Appel、Ishita Dasgupta、Alex Foss、Jenn Guadagno、Esther Howe、Matt Kearney、Sarah Pollack、Szymon Sacher 以及整个社会影响（Societal Impacts）团队提供的宝贵想法、讨论、反馈与支持。</p>
+<p>我们也衷心感谢 Nathanael Fast（南加州大学，University of Southern California）、Matt Killingsworth（宾夕法尼亚大学，University of Pennsylvania）、Tim Lomas（哈佛大学，Harvard University）以及 Jacqueline Nesi（布朗大学，Brown University）提供的意见与讨论。</p>
+<p>这项工作的完成离不开 Anthropic 的每一位成员。</p>
+<h4>引用</h4>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
