@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Nano Banana 3 为图像创作带来精准控制</title>
+<style>
+    :root,
+    :root[data-theme="light"] {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --surface-alt: #eef2f7;
+      --surface-tint: #eff5ff;
+      --surface-trust: #f4f0ff;
+      --surface-kpi: #ffffff;
+      --dark-surface: #121826;
+      --dark-card: #1b2436;
+      --dark-ink: #f3f6fb;
+      --dark-muted: #a6b3c9;
+      --dark-line: #2b3852;
+      --ink: #161c26;
+      --ink-soft: #2e3847;
+      --muted: #5a6578;
+      --line: #dde3ec;
+      --line-strong: #c5cfde;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent2: #059669;
+      --accent2-soft: #d1fae5;
+      --accent3: #d97706;
+      --accent3-soft: #fef3c7;
+      --accent4: #7c3aed;
+      --accent4-soft: #ede9fe;
+      --hl: #fef08a;
+      --hl-ink: #422006;
+      --hl2: #dbeafe;
+      --hl2-ink: #1e3a8a;
+      --hl3: #d1fae5;
+      --hl3-ink: #064e3b;
+      --hl4: #ede9fe;
+      --hl4-ink: #4c1d95;
+      --hero-bg: #0f172a;
+      --hero-ink: #f8fafc;
+      --hero-muted: #94a3b8;
+      --hero-border: #24324a;
+      --hero-callout: #1a253d;
+      --table-head: #edf2f9;
+      --table-stripe: #f9fbfd;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0f17;
+        --card: #131a26;
+        --surface-alt: #182130;
+        --surface-tint: #121e33;
+        --surface-trust: #1c162e;
+        --surface-kpi: #141c2b;
+        --dark-surface: #0e1420;
+        --dark-card: #172033;
+        --dark-ink: #eef2fa;
+        --dark-muted: #9aa7bd;
+        --dark-line: #27344d;
+        --ink: #eaf0f8;
+        --ink-soft: #cbd5e4;
+        --muted: #93a1b8;
+        --line: #232e42;
+        --line-strong: #33425c;
+        --accent: #60a5fa;
+        --accent-soft: #172a4a;
+        --accent2: #34d399;
+        --accent2-soft: #103329;
+        --accent3: #fbbf24;
+        --accent3-soft: #36260d;
+        --accent4: #a78bfa;
+        --accent4-soft: #281d45;
+        --hl: #3d3110;
+        --hl-ink: #fde68a;
+        --hl2: #172d52;
+        --hl2-ink: #bfdbfe;
+        --hl3: #11362a;
+        --hl3-ink: #a7f3d0;
+        --hl4: #2b1e4d;
+        --hl4-ink: #ddd6fe;
+        --hero-bg: #101726;
+        --hero-ink: #f1f5f9;
+        --hero-muted: #94a3b8;
+        --hero-border: #25334d;
+        --hero-callout: #182338;
+        --table-head: #1a2436;
+        --table-stripe: #101724;
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --surface-alt: #182130;
+      --surface-tint: #121e33;
+      --surface-trust: #1c162e;
+      --surface-kpi: #141c2b;
+      --dark-surface: #0e1420;
+      --dark-card: #172033;
+      --dark-ink: #eef2fa;
+      --dark-muted: #9aa7bd;
+      --dark-line: #27344d;
+      --ink: #eaf0f8;
+      --ink-soft: #cbd5e4;
+      --muted: #93a1b8;
+      --line: #232e42;
+      --line-strong: #33425c;
+      --accent: #60a5fa;
+      --accent-soft: #172a4a;
+      --accent2: #34d399;
+      --accent2-soft: #103329;
+      --accent3: #fbbf24;
+      --accent3-soft: #36260d;
+      --accent4: #a78bfa;
+      --accent4-soft: #281d45;
+      --hl: #3d3110;
+      --hl-ink: #fde68a;
+      --hl2: #172d52;
+      --hl2-ink: #bfdbfe;
+      --hl3: #11362a;
+      --hl3-ink: #a7f3d0;
+      --hl4: #2b1e4d;
+      --hl4-ink: #ddd6fe;
+      --hero-bg: #101726;
+      --hero-ink: #f1f5f9;
+      --hero-muted: #94a3b8;
+      --hero-border: #25334d;
+      --hero-callout: #182338;
+      --table-head: #1a2436;
+      --table-stripe: #101724;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Inline highlight markers */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl3 {
+      background: var(--hl3);
+      color: var(--hl3-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl4 {
+      background: var(--hl4);
+      color: var(--hl4-ink);
+      padding: 0.08em 0.36em;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* Block 1: Hero */
+    .hero {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      border: 1px solid var(--hero-border);
+      border-radius: 20px;
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--hero-muted);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--hero-callout);
+      border: 1px solid var(--hero-border);
+      color: var(--hero-ink);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .meta-link {
+      color: var(--accent);
+      margin-left: auto;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--hero-ink);
+    }
+
+    .orig-title {
+      margin: 0 0 24px;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--hero-muted);
+      font-weight: 400;
+    }
+
+    .tldr-bar {
+      background: var(--hero-callout);
+      border-left: 4px solid var(--accent3);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .tldr-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent3);
+      margin-bottom: 6px;
+    }
+
+    .tldr-bar p {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--hero-ink);
+    }
+
+    /* Block 2: Horizontal KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .kpi-item {
+      background: var(--surface-kpi);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-item.kpi-emerald {
+      border-top-color: var(--accent2);
+    }
+
+    .kpi-item.kpi-amber {
+      border-top-color: var(--accent3);
+    }
+
+    .kpi-item.kpi-violet {
+      border-top-color: var(--accent4);
+    }
+
+    .kpi-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* Section typography */
+    .section-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tag-blue {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-emerald {
+      background: var(--accent2-soft);
+      color: var(--accent2);
+    }
+
+    .tag-amber {
+      background: var(--accent3-soft);
+      color: var(--accent3);
+    }
+
+    .tag-violet {
+      background: var(--accent4-soft);
+      color: var(--accent4);
+    }
+
+    .summary-section-title {
+      margin: 0 0 12px;
+      font-size: 1.42rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .insight-line {
+      margin: 18px 0 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      font-size: 0.96rem;
+      color: var(--ink-soft);
+    }
+
+    /* Block 3: Split two-column band with step flow */
+    .split-band {
+      background: var(--surface-tint);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 28px;
+      align-items: start;
+      margin-top: 12px;
+    }
+
+    .split-copy p {
+      margin: 0 0 14px;
+      color: var(--ink-soft);
+    }
+
+    .step-flow {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 16px;
+      border-left: 2px dashed var(--line-strong);
+    }
+
+    .step-node {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .step-node::before {
+      content: "";
+      position: absolute;
+      left: -23px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface-tint);
+    }
+
+    .step-node strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .step-node span {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Block 4: Dark Contrast Band */
+    .dark-band {
+      background: var(--dark-surface);
+      color: var(--dark-ink);
+      border: 1px solid var(--dark-line);
+      border-radius: 18px;
+      padding: 30px 32px;
+      margin-bottom: 28px;
+    }
+
+    .dark-band .summary-section-title {
+      color: var(--dark-ink);
+    }
+
+    .dark-band-intro {
+      margin: 0 0 20px;
+      color: var(--dark-muted);
+      max-width: 72ch;
+    }
+
+    .upgrade-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .upgrade-cell {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-line);
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+
+    .upgrade-cell.wide {
+      grid-column: span 2;
+    }
+
+    .upgrade-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .upgrade-head strong {
+      font-size: 0.98rem;
+      color: var(--dark-ink);
+    }
+
+    .upgrade-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent3-soft);
+      color: var(--accent3);
+      white-space: nowrap;
+    }
+
+    .upgrade-cell p {
+      margin: 0;
+      font-size: 0.91rem;
+      color: var(--dark-muted);
+      line-height: 1.58;
+    }
+
+    .dark-insight {
+      margin: 20px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--dark-line);
+      color: var(--dark-ink);
+      font-size: 0.96rem;
+    }
+
+    /* Block 5: Structured Data Table Band */
+    .table-band {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-band-desc {
+      margin: 0 0 18px;
+      color: var(--ink-soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      text-align: left;
+    }
+
+    table.data-table thead {
+      background: var(--table-head);
+    }
+
+    table.data-table th {
+      padding: 12px 14px;
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line-strong);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: var(--accent2-soft);
+      color: var(--accent2);
+      white-space: nowrap;
+    }
+
+    .partner-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+
+    .partner-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    /* Block 6: Trust & Provenance Strip */
+    .trust-strip {
+      background: var(--surface-trust);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent4);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 30px;
+    }
+
+    .trust-cols {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 22px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .trust-strip p {
+      margin: 0 0 10px;
+      color: var(--ink-soft);
+    }
+
+    .trust-strip p:last-child {
+      margin-bottom: 0;
+    }
+
+    .verify-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .verify-list li {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Block 7: Mosaic Takeaways */
+    .takeaways-block {
+      margin-bottom: 48px;
+    }
+
+    .takeaways-heading {
+      font-size: 1.35rem;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+
+    .takeaway-mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .takeaway-tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .takeaway-num {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .num-1 { background: var(--accent-soft); color: var(--accent); }
+    .num-2 { background: var(--accent2-soft); color: var(--accent2); }
+    .num-3 { background: var(--accent3-soft); color: var(--accent3); }
+    .num-4 { background: var(--accent4-soft); color: var(--accent4); }
+
+    .takeaway-tile h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+
+    .takeaway-tile p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Divider before full translation */
+    .section-divider {
+      border: 0;
+      height: 1px;
+      background: var(--line-strong);
+      margin: 44px 0 36px;
+    }
+
+    /* Full Translation Section */
+    #translation {
+      max-width: 74ch;
+      margin: 0 auto;
+      color: var(--ink);
+    }
+
+    #translation > h2 {
+      font-size: 1.7rem;
+      margin: 0 0 22px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent);
+      color: var(--ink);
+    }
+
+    .article-byline {
+      margin: 18px 0 24px;
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .article-byline p {
+      margin: 0 0 6px;
+    }
+
+    .article-byline p:last-child {
+      margin-bottom: 0;
+    }
+
+    .article-byline strong {
+      color: var(--ink);
+    }
+
+    #translation h3 {
+      font-size: 1.32rem;
+      margin: 34px 0 14px;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: var(--ink-soft);
+    }
+
+    #translation ul {
+      margin: 0 0 20px;
+      padding-left: 1.35em;
+    }
+
+    #translation li {
+      margin-bottom: 12px;
+      font-size: 1.01rem;
+      line-height: 1.82;
+      color: var(--ink-soft);
+    }
+
+    #translation ul ul {
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    #translation strong {
+      color: var(--ink);
+    }
+
+    .source-figure {
+      margin: 24px 0 28px;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .source-figure img {
+      display: block;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    .source-figure figcaption {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--muted);
+      text-align: left;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .split-grid,
+      .upgrade-grid,
+      .trust-cols,
+      .takeaway-mosaic {
+        grid-template-columns: 1fr;
+      }
+      .upgrade-cell.wide {
+        grid-column: span 1;
+      }
+      .hero {
+        padding: 26px 22px;
+      }
+      .split-band,
+      .dark-band,
+      .table-band,
+      .trust-strip {
+        padding: 22px 20px;
+      }
+      .meta-link {
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .verify-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page-wrap">
+<!-- Hero -->
+<header class="hero">
+<div class="meta-row">
+<span class="meta-pill">Google DeepMind</span>
+<span>Models</span>
+<span>2026 年 12 月 8 日</span>
+<a class="meta-link" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3" rel="noopener noreferrer" target="_blank">查看原文</a>
+</div>
+<h1>Nano Banana 3 为图像创作带来精准控制</h1>
+<p class="orig-title">Nano Banana 3 brings precise creative control to your images</p>
+<div class="tldr-bar">
+<span class="tldr-label">一句话总括</span>
+<p>Nano Banana 3 不再把 AI 生图停留在“生成一张静态扁平图”，而是引入空间抠选、图层拆分与 SVG 实时可编辑输出，直接把生成式图像改造成可逐步精修的真实设计工作流。</p>
+</div>
+</header>
+<!-- Key Metrics Band -->
+<section aria-label="核心关键数据" class="kpi-strip">
+<div class="kpi-item">
+<div class="kpi-label">原生画质与超分上限</div>
+<div class="kpi-num">1K / 2K → 8K</div>
+<p class="kpi-note">原生 1K 与 2K 输出，支持放大至 4K 与 8K</p>
+</div>
+<div class="kpi-item kpi-amber">
+<div class="kpi-label">精准编辑新能力</div>
+<div class="kpi-num">5 项新功能</div>
+<p class="kpi-note">抠选、分层、精确色值/字体、透明底、SVG 实时编辑</p>
+</div>
+<div class="kpi-item kpi-emerald">
+<div class="kpi-label">主流创意软件集成</div>
+<div class="kpi-num">4 大平台首发</div>
+<p class="kpi-note">Adobe、Figma Weave、Comfy、Unreal Engine</p>
+</div>
+<div class="kpi-item kpi-violet">
+<div class="kpi-label">默认内容溯源机制</div>
+<div class="kpi-num">双重核验</div>
+<p class="kpi-note">所有生成与编辑图均嵌入 SynthID 与 C2PA</p>
+</div>
+</section>
+<!-- Summary Block 1: Split Explainer + Step Flow -->
+<section class="split-band">
+<span class="section-tag tag-blue">核心突破 · 空间理解与分层</span>
+<h2 class="summary-section-title">用“局部精修与图层拆分”终结反复重来式生图</h2>
+<div class="split-grid">
+<div class="split-copy">
+<p>过去使用图像模型修改细节，往往牵一发而动全身。Nano Banana 3 针对过去一年呼声最高的用户反馈，重点强化了<span class="hl2">空间理解能力</span>，能够识别画面中独立的物体、主体和文字边界。</p>
+<p>在 API 和 Google Flow 中，模型还支持输出 <span class="hl">SVG 矢量文件</span>。用户不再被困在静态像素图里，而是可以直接改写文字、替换字形，并让阴影、曲面贴合与水面反光随编辑动态适配。</p>
+<p class="insight-line"><strong>为什么重要：</strong>这意味着 AI 图像工具正在从“灵感草图机”跨入“可交付资产编辑器”。精确的十六进制色值（hex code）、指定字体与透明背景导出，直接打通了商业设计的最后一公里。</p>
+</div>
+<div aria-label="精准编辑工作流" class="step-flow">
+<div class="step-node">
+<strong>1. 单击或描述即隔离物体</strong>
+<span>通过点击、涂鸦或提示词精准锁定像素边界，只改目标物体，其余场景保持不动。</span>
+</div>
+<div class="step-node">
+<strong>2. 扁平图一键拆解为独立图层</strong>
+<span>将画面拆分为背景、物体与文字层，并自动补全被遮挡的底层区域。</span>
+</div>
+<div class="step-node">
+<strong>3. 精确控制色值、字体与透明底</strong>
+<span>支持按精确 hex 色值重新上色、指定字体样式，或直接导出透明背景贴纸与图标。</span>
+</div>
+<div class="step-node">
+<strong>4. SVG 实时文本与场景自适应光影</strong>
+<span>在矢量文件中自由排版文案，阴影、曲面标签与倒影会根据场景元素自动联动调整。</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Summary Block 2: Dark Contrast Band -->
+<section class="dark-band">
+<span class="section-tag tag-amber">底层体验 · 7 项核心升级</span>
+<h2 class="summary-section-title">高分辨率、跨场景一致与现实知识全面补齐生产短板</h2>
+<p class="dark-band-intro">除了 5 项新控制能力，Google DeepMind 还同步打磨了用户在日常创作中最依赖的 7 项基础能力，使连续迭代和成套视觉输出更可靠。</p>
+<div class="upgrade-grid">
+<div class="upgrade-cell">
+<div class="upgrade-head">
+<strong>画质与分辨率放大</strong>
+<span class="upgrade-badge">1K/2K → 4K/8K</span>
+</div>
+<p>原生 1K 与 2K 输出带来更丰富光影、更细腻纹理和更强指令遵循，并支持放大至 4K 和 8K。</p>
+</div>
+<div class="upgrade-cell">
+<div class="upgrade-head">
+<strong>多轮编辑与主体一致性</strong>
+<span class="upgrade-badge">连续稳定</span>
+</div>
+<p>支持逐步微调而构图不漂移；角色与产品跨场景切换时依然保持高辨识度。</p>
+</div>
+<div class="upgrade-cell">
+<div class="upgrade-head">
+<strong>文字渲染与视觉本地化</strong>
+<span class="upgrade-badge">多语种适配</span>
+</div>
+<p>不仅能渲染清晰易读的文字，还能直接将现有视觉素材中的文案翻译为其他语言。</p>
+</div>
+<div class="upgrade-cell">
+<div class="upgrade-head">
+<strong>多参考图品牌风格控制</strong>
+<span class="upgrade-badge">统一设计规范</span>
+</div>
+<p>借助多张参考图锁定同一套视觉系统，确保系列物料风格一致，并灵活适配不同画幅比例。</p>
+</div>
+<div class="upgrade-cell wide">
+<div class="upgrade-head">
+<strong>接入 Gemini 现实知识与网络搜索</strong>
+<span class="upgrade-badge">事实准确</span>
+</div>
+<p>依托 Gemini 模型的现实世界知识与搜索能力，更准确地还原特定主体、物理现象与真实概念。</p>
+</div>
+</div>
+<p class="dark-insight"><strong>洞见：</strong>单张惊艳早已不是竞争门槛。把多轮一致性、品牌规范、跨语种本地化与最高 8K 放大组合在一起，才真正决定 AI 能否进入广告、电商、建筑和游戏团队的常规管线。</p>
+</section>
+<!-- Summary Block 3: Structured Rollout & Ecosystem Table -->
+<section class="table-band">
+<span class="section-tag tag-emerald">生态落地 · 4 类用户上线通道</span>
+<h2 class="summary-section-title">面向全球 4 类群体同步开放，直接嵌入既有创作工作流</h2>
+<p class="table-band-desc">2026 年 12 月 8 日起，Nano Banana 3 面向全球分通道推送。以下汇总原文明确的开放范围、对应产品与订阅条件（具体功能因产品而异）：</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>目标群体</th>
+<th>基础开放渠道</th>
+<th>进阶工具与订阅条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="role-badge">普通用户</span></td>
+<td>Gemini app、Google Search、Gemini Notebook</td>
+<td>Google AI Pro、Ultra 或 AI Pro for Education 订阅用户可在 Google Pics 及 Google Docs、Slides、Drive 中使用</td>
+</tr>
+<tr>
+<td><span class="role-badge">创意与设计师</span></td>
+<td>Google Flow，以及 Adobe、Comfy、Figma Weave 等第三方工具</td>
+<td>Google AI Pro 与 Ultra 订阅用户在 Google Flow 中享有额外工具权限</td>
+</tr>
+<tr>
+<td><span class="role-badge">开发者与构建者</span></td>
+<td>Google Antigravity、Gemini API（付费层）</td>
+<td>Google AI Studio（需付费 API Key，或持有 Google AI Pro / Ultra 订阅）</td>
+</tr>
+<tr>
+<td><span class="role-badge">企业客户</span></td>
+<td>Gemini for business（API 已开放，正陆续推向智能体）、Google Ads</td>
+<td>指定 Google Workspace Business 与 Enterprise 订阅可在 Google Pics 及 Docs、Slides、Drive 中使用</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="partner-ribbon">
+<span><strong>首批集成平台：</strong></span>
+<span class="partner-chip">Adobe</span>
+<span class="partner-chip">Figma Weave</span>
+<span class="partner-chip">Comfy</span>
+<span class="partner-chip">Unreal Engine</span>
+<span><strong>深度合作创作者：</strong></span>
+<span class="partner-chip">Zaha Hadid Architects</span>
+<span class="partner-chip">Temi Coker</span>
+</div>
+<p class="insight-line"><strong>策略信号：</strong>Google 没有要求专业创作者放弃现有工具，而是把模型直接塞进 Adobe、Figma Weave、Comfy 和 Unreal Engine，同时用 Workspace 和 Google Ads 承接企业分发，大幅降低迁移阻力。</p>
+</section>
+<!-- Summary Block 4: Verification & Trust Strip -->
+<section class="trust-strip">
+<span class="section-tag tag-violet">内容安全 · 透明溯源</span>
+<h2 class="summary-section-title">所有生成与编辑图像默认绑定双重溯源凭证</h2>
+<div class="trust-cols">
+<div>
+<p>随着图像编辑逼真度大幅提升，辨别来源变得尤为关键。每一张由 Nano Banana 3 生成或编辑的图像，都会默认嵌入不可见的 <span class="hl4">SynthID 水印</span> 和 <span class="hl4">C2PA Content Credentials</span>，记录图像来源与编辑历史。</p>
+<p><strong>结论：</strong>内容验证不再是可选项，而是高可控生成模型规模化商用的前置基础设施。</p>
+</div>
+<ul aria-label="4 个官方核验入口" class="verify-list">
+<li>Gemini app 直接核验</li>
+<li>Google Search 溯源查询</li>
+<li>Gemini in Chrome 核验</li>
+<li>SynthID Detector 上传检测</li>
+</ul>
+</div>
+</section>
+<!-- Summary Block 5: Mosaic Takeaways -->
+<section class="takeaways-block">
+<h2 class="takeaways-heading">最值得带走的 4 条洞见</h2>
+<div class="takeaway-mosaic">
+<div class="takeaway-tile">
+<div class="takeaway-num num-1">01</div>
+<div>
+<h3>AI 图像竞争重心转向“可编辑性”</h3>
+<p>画质提升已成常态，真正拉开差距的是像素级抠选、自动补全图层和 SVG 矢量实时编辑这类贴近专业设计习惯的细粒度控制。</p>
+</div>
+</div>
+<div class="takeaway-tile">
+<div class="takeaway-num num-2">02</div>
+<div>
+<h3>工作流嵌入比独立应用更重要</h3>
+<p>同步打通 Adobe、Figma Weave、Comfy 与 Unreal Engine，说明头部厂商已经共识：赢得专业用户，必须成为现有管线的底层引擎。</p>
+</div>
+</div>
+<div class="takeaway-tile">
+<div class="takeaway-num num-3">03</div>
+<div>
+<h3>品牌级生产需要组合拳能力</h3>
+<p>精确 hex 色值、多参考图风格锁定、透明底导出与最高 8K 放大结合，才能让一套营销或设计物料真正达到交付标准。</p>
+</div>
+</div>
+<div class="takeaway-tile">
+<div class="takeaway-num num-4">04</div>
+<div>
+<h3>默认溯源正成为行业标配</h3>
+<p>SynthID 与 C2PA 同时覆盖“生成”与“编辑”全过程，并接入搜索与浏览器端检测，为企业合规与公众信任建立闭环。</p>
+</div>
+</div>
+</div>
+</section>
+<hr class="section-divider"/>
+<!-- Full Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="an illustration of a person standing on a landscape with colorful carpets" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana__blog-header-no-brand.width-200.format-webp.webp"/></figure>
+<div class="article-byline">
+<p><strong>发布日期：</strong>2026 年 12 月 8 日</p>
+<p><strong>作者：</strong>Bea Alessio（Google DeepMind 集团产品经理）、Nicole Segaran（Google DeepMind 助理产品经理）</p>
+</div>
+<p>Nano Banana 3 是我们迄今为止最出色、最精准的图像模型。你可以从图像中挑出任意物体进行编辑，同时让画面其余部分保持原样。它还带来了透明背景、更高的一致性角色表现，以及历经多轮修改依然稳固的编辑效果。</p>
+<p>今天，我们正式推出 Nano Banana 3——我们迄今最好的图像模型，旨在为用户的图像创作提供更高的精准度与控制力。它直接回应了过去一年里最受关注的用户反馈，引入了更细粒度的控制功能、透明背景、可靠的角色一致性，以及高质量的多轮编辑体验。</p>
+<p>Nano Banana 3 让你可以一步步微调、构建并打磨作品。你可以在不破坏版式的前提下替换海报标题，移动产品位置的同时让光影自动适配，使用精确的十六进制色值（hex codes）为素材重新配色，或直接导出带有透明背景的干净徽标。</p>
+<p>以下是 Nano Banana 3 API 中提供的全部新能力，具体功能会因产品而有所不同。</p>
+<h3>Nano Banana 3 有哪些新功能？</h3>
+<p>Nano Banana 3 对图像内容的理解更加深入。它能够识别独立的物体、主体和细节，并将它们拆分成彼此独立的组件。这意味着你每次只需修改其中一个部分，而不必为了改一点东西就推倒重来。</p>
+<ul>
+<li><strong>轻点或输入提示即可隔离任意元素：</strong>Nano Banana 3 利用空间理解能力，仅凭一次轻点、简单涂鸦或文字描述，就能识别并隔离物体的像素边界。用户可以精准锁定并编辑单个物体，同时让场景其余部分完全不受影响。</li>
+<li><strong>将任意图像拆分为图层：</strong>只需输入提示，即可把一张扁平图像拆分为独立图层，包括背景、物体与文字。Nano Banana 3 会自动补全每个元素背后原本被遮挡的部分，让你在编辑某一图层时不会干扰其他图层。</li>
+<li><strong>颜色与字体控制：</strong>支持使用指定的十六进制色值（hex code）为物体重新上色，或直接输入字体名称来更改文字样式。</li>
+<li><strong>让任意背景变为透明：</strong>可直接生成带透明背景的贴纸、图标和素材，也可以将主体从现有图像中完整抠出。</li>
+</ul>
+<figure class="source-figure" data-source-image="1"><img alt="Stickers with transparent backgrounds" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/04_-_Transparent_stickers.width-1200.format-webp.webp"/></figure>
+<ul>
+<li>
+<strong>实时可编辑文本与场景感知特效：</strong>在 API 或 Google Flow 中请求 SVG 输出，即可从静态图层升级为实时可编辑文本和场景感知特效，获得分层、可自定义的文件，而非扁平图像。
+          <ul>
+<li><strong>完全可编辑的文本：</strong>直接在矢量文件内部改写文案、调整样式或移动文字位置。</li>
+<li><strong>自适应场景特效：</strong>阴影会随编辑动态变化，标签能自然贴合曲面，倒影也会与水面等背景元素实时呼应。</li>
+</ul>
+</li>
+</ul>
+<h3>Nano Banana 3 有哪些提升？</h3>
+<p>无论你在哪个产品中使用 Nano Banana 3，我们也对你最常依赖的核心体验做了全面打磨。</p>
+<ul>
+<li><strong>多轮一致性：</strong>逐步精修你的画面。随着需求不断演进，模型能更贴合你的每一步指令，同时保持其余构图不变。</li>
+<li><strong>主体一致性：</strong>让角色和产品在不同场景切换中始终保持高度可辨识。</li>
+</ul>
+<figure class="source-figure" data-source-image="2"><img alt="a pair of glasses shown across multiple images" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Consistency.height-605.format-webp.webp"/></figure>
+<ul>
+<li><strong>文字渲染与本地化：</strong>渲染清晰、易读的文字，或直接翻译现有视觉素材中的文案。</li>
+</ul>
+<figure class="source-figure" data-source-image="3"><img alt="Original language text" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana-text-rendering-09-wm.height-605.format-webp.webp"/></figure>
+<figure class="source-figure" data-source-image="4"><img alt="Localized text" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Translation.height-605.format-webp.webp"/></figure>
+<ul>
+<li><strong>画质与分辨率放大：</strong>在原生 1K 和 2K 输出下，体验更丰富的光影、更细腻的纹理和更准确的指令遵循，并提供放大至 4K 和 8K 的选项。</li>
+</ul>
+<figure class="source-figure" data-source-image="5"><img alt="High quality visual" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana-visual-quality-03-wm.height-605.format-webp.webp"/></figure>
+<ul>
+<li><strong>品牌与风格控制：</strong>通过多张参考图在多幅图像间保持统一风格，使一整套视觉作品遵循相同的设计系统。</li>
+</ul>
+<figure class="source-figure" data-source-image="6"><img alt='a collage of pictures showing boxes, a book and a room with similar script reading "trace"' decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/BrandControl.height-605.format-webp.webp"/></figure>
+<ul>
+<li><strong>现实世界知识：</strong>依托 Gemini 模型的现实世界知识与网络搜索能力，Nano Banana 3 能更准确地呈现特定主体与现实世界概念。</li>
+</ul>
+<figure class="source-figure" data-source-image="7"><img alt="A magnet attracting small particles of metal" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana-world-knowledge-02-w.height-605.format-webp.webp"/></figure>
+<ul>
+<li><strong>画幅比例：</strong>可将图像灵活适配至不同的画幅比例。</li>
+</ul>
+<figure class="source-figure" data-source-image="8"><img alt="A vase at different aspect ratios" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana-aspect-ratios-03-wm.height-605.format-webp.webp"/></figure>
+<h3>与创作者同行，为创作者打造</h3>
+<p>Nano Banana 3 的诞生旨在拓展设计与创意开发的边界，放大人类的匠心，并成为创作者手中的得力工具。我们倾听了创作者、构建者和设计师的需求，并以此塑造了这款模型；现在，我们很高兴将这些能力直接带入他们日常工作与创作的产品之中。我们将率先在 Adobe、Figma Weave、Comfy 和 Unreal Engine 等平台陆续推出集成，让用户在既有工作流中更自由地探索。</p>
+<p>凭借空间智能、原生分层与精准的品牌控制能力，该模型在建筑、时尚、游戏设计、字体排印等众多领域开辟了全新的创作可能。</p>
+<p>我们正与这些领域的领先创意团队和创作者紧密合作，例如 Zaha Hadid Architects 和 Temi Coker，共同将 Nano Banana 3 融入真实的创意工作流中。我们期待在未来几个月里分享更多他们的作品。</p>
+<h3>合作伙伴的评价</h3>
+<p>我们已经看到开发者、创意平台和企业团队正在将 Nano Banana 3 集成到各自的产品中。以下是早期合作伙伴的反馈：</p>
+<h3>提供清晰的内容核验方式</h3>
+<p>随着图像模型的能力越来越强，我们认为必须为用户提供清晰的工具，以便核验图像是否由 AI 生成或编辑。每一张经由 Nano Banana 3 生成或编辑的图像，都会带有我们不可见的 SynthID 水印和 C2PA Content Credentials，方便查看图像的来源与编辑历史。你可以直接在 Gemini app、Google Search 和 Gemini in Chrome 中核验图像来源，或将媒体文件上传至 SynthID Detector 进行检测。</p>
+<h3>体验 Nano Banana 3</h3>
+<p>即日起，Nano Banana 3 面向全球陆续开放：</p>
+<ul>
+<li><strong>面向所有用户<sup>1</sup>：</strong>可在 Gemini app、Google Search 和 Gemini Notebook 中体验。如果你是 Google AI Pro、Ultra 或 AI Pro for Education 订阅用户，还可在 Google Pics 应用以及 Google Docs、Slides 和 Drive 中使用。</li>
+<li><strong>面向创作者与设计师：</strong>可在 Google Flow 中体验（Google AI Pro 与 Ultra 订阅用户可获得额外工具权限），也可在你日常使用的 Adobe、Comfy、Figma Weave 等众多创意工具中直接使用。</li>
+<li><strong>面向构建者：</strong>可在 Google Antigravity 中体验，通过 Gemini API 付费层进行开发，或凭借付费 API 密钥（以及 Google AI Pro 或 Ultra 订阅身份）在 Google AI Studio 中体验。</li>
+<li><strong>面向企业客户：</strong>可通过 Gemini for business 的 API 使用（并正陆续推向智能体），也可在指定 Google Workspace Business 与 Enterprise 订阅中的 Google Pics 应用以及 Google Docs、Slides、Drive 内使用，同时已登陆 Google Ads。</li>
+</ul>
+<p>Nano Banana 3 将图像生成转变为真正意义上的编辑工作流。我们期待看到用户用它不断突破创意的边界。</p>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
