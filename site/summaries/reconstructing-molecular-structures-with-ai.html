@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>用 AI 重建分子结构 — Reconstructing molecular structures with AI</title>
+<style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --surface-alt: #eef2f8;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #d8e0ec;
+
+      --accent: #1d4ed8;
+      --accent2: #0f766e;
+      --accent3: #b45309;
+      --accent4: #6d28d9;
+
+      --hl: #fef08a;
+      --hl-ink: #1f2937;
+      --hl2: #ccfbf1;
+      --hl2-ink: #115e59;
+
+      --hero-bg: #0f172a;
+      --hero-bg-end: #1e293b;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --hero-border: #334155;
+      --hero-pill-bg: #1e293b;
+      --hero-callout-bg: #172554;
+      --hero-callout-border: #38bdf8;
+
+      --tint-blue: #eff6ff;
+      --tint-blue-border: #bfdbfe;
+      --tint-teal: #f0fdfa;
+      --tint-teal-border: #99f6e4;
+      --tint-amber: #fffbeb;
+      --tint-amber-border: #fde68a;
+      --tint-violet: #f5f3ff;
+      --tint-violet-border: #ddd6fe;
+
+      --table-head: #eef2ff;
+      --table-stripe: #f8fafc;
+      --bar-track: #e2e8f0;
+      --shadow: rgba(15, 23, 42, 0.06);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --surface-alt: #eef2f8;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #d8e0ec;
+
+      --accent: #1d4ed8;
+      --accent2: #0f766e;
+      --accent3: #b45309;
+      --accent4: #6d28d9;
+
+      --hl: #fef08a;
+      --hl-ink: #1f2937;
+      --hl2: #ccfbf1;
+      --hl2-ink: #115e59;
+
+      --hero-bg: #0f172a;
+      --hero-bg-end: #1e293b;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --hero-border: #334155;
+      --hero-pill-bg: #1e293b;
+      --hero-callout-bg: #172554;
+      --hero-callout-border: #38bdf8;
+
+      --tint-blue: #eff6ff;
+      --tint-blue-border: #bfdbfe;
+      --tint-teal: #f0fdfa;
+      --tint-teal-border: #99f6e4;
+      --tint-amber: #fffbeb;
+      --tint-amber-border: #fde68a;
+      --tint-violet: #f5f3ff;
+      --tint-violet-border: #ddd6fe;
+
+      --table-head: #eef2ff;
+      --table-stripe: #f8fafc;
+      --bar-track: #e2e8f0;
+      --shadow: rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111827;
+        --surface-alt: #172033;
+        --ink: #e5edf8;
+        --muted: #9aa7bd;
+        --line: #253248;
+
+        --accent: #60a5fa;
+        --accent2: #2dd4bf;
+        --accent3: #fbbf24;
+        --accent4: #c084fc;
+
+        --hl: #42330c;
+        --hl-ink: #fde68a;
+        --hl2: #0d3633;
+        --hl2-ink: #5eead4;
+
+        --hero-bg: #070c18;
+        --hero-bg-end: #132038;
+        --hero-ink: #f8fafc;
+        --hero-muted: #a9b8cf;
+        --hero-border: #26354d;
+        --hero-pill-bg: #162238;
+        --hero-callout-bg: #0f203d;
+        --hero-callout-border: #38bdf8;
+
+        --tint-blue: #101d34;
+        --tint-blue-border: #1e3a5f;
+        --tint-teal: #0c2424;
+        --tint-teal-border: #174c49;
+        --tint-amber: #241b0b;
+        --tint-amber-border: #5a4012;
+        --tint-violet: #1b1530;
+        --tint-violet-border: #3e2b6b;
+
+        --table-head: #17243b;
+        --table-stripe: #131c2e;
+        --bar-track: #1f2c42;
+        --shadow: rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --surface-alt: #172033;
+      --ink: #e5edf8;
+      --muted: #9aa7bd;
+      --line: #253248;
+
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fbbf24;
+      --accent4: #c084fc;
+
+      --hl: #42330c;
+      --hl-ink: #fde68a;
+      --hl2: #0d3633;
+      --hl2-ink: #5eead4;
+
+      --hero-bg: #070c18;
+      --hero-bg-end: #132038;
+      --hero-ink: #f8fafc;
+      --hero-muted: #a9b8cf;
+      --hero-border: #26354d;
+      --hero-pill-bg: #162238;
+      --hero-callout-bg: #0f203d;
+      --hero-callout-border: #38bdf8;
+
+      --tint-blue: #101d34;
+      --tint-blue-border: #1e3a5f;
+      --tint-teal: #0c2424;
+      --tint-teal-border: #174c49;
+      --tint-amber: #241b0b;
+      --tint-amber-border: #5a4012;
+      --tint-violet: #1b1530;
+      --tint-violet-border: #3e2b6b;
+
+      --table-head: #17243b;
+      --table-stripe: #131c2e;
+      --bar-track: #1f2c42;
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    mark,
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .c-blue { color: var(--accent); font-weight: 700; }
+    .c-teal { color: var(--accent2); font-weight: 700; }
+    .c-amber { color: var(--accent3); font-weight: 700; }
+    .c-violet { color: var(--accent4); font-weight: 700; }
+
+    /* 1. Hero Header */
+    .hero {
+      background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-end));
+      color: var(--hero-ink);
+      border: 1px solid var(--hero-border);
+      border-radius: 20px;
+      padding: 36px 34px 32px;
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--hero-muted);
+      margin-bottom: 16px;
+    }
+
+    .hero-pill {
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--hero-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--hero-ink);
+    }
+
+    .hero-meta a {
+      color: var(--hero-callout-border);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--hero-ink);
+    }
+
+    .hero-en {
+      margin: 8px 0 22px;
+      font-size: 1.05rem;
+      color: var(--hero-muted);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .tldr-box {
+      background: var(--hero-callout-bg);
+      border-left: 4px solid var(--hero-callout-border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      color: var(--hero-ink);
+      font-size: 1.02rem;
+      line-height: 1.68;
+    }
+
+    .tldr-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--hero-callout-border);
+      margin-bottom: 6px;
+    }
+
+    .tldr-box p {
+      margin: 0;
+    }
+
+    /* 2. Key Metrics Strip */
+    .metrics-band {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 16px;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .metric-item.m-teal { border-top-color: var(--accent2); }
+    .metric-item.m-violet { border-top-color: var(--accent4); }
+    .metric-item.m-amber { border-top-color: var(--accent3); }
+
+    .metric-val {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .metric-item.m-teal .metric-val { color: var(--accent2); }
+    .metric-item.m-violet .metric-val { color: var(--accent4); }
+    .metric-item.m-amber .metric-val { color: var(--accent3); }
+
+    .metric-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .metric-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Common Summary Section Headers */
+    .sec-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .k-blue { color: var(--accent); }
+    .k-teal { color: var(--accent2); }
+    .k-amber { color: var(--accent3); }
+    .k-violet { color: var(--accent4); }
+
+    .summary-h2 {
+      margin: 0 0 14px;
+      font-size: 1.42rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    /* 3. Pipeline Band (Tinted Blue) */
+    .pipeline-band {
+      margin-top: 30px;
+      background: var(--tint-blue);
+      border: 1px solid var(--tint-blue-border);
+      border-radius: 16px;
+      padding: 26px 28px;
+    }
+
+    .pipeline-lead {
+      margin: 0 0 18px;
+      max-width: 78ch;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 20px;
+    }
+
+    .flow-node {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 12px 14px;
+      position: relative;
+    }
+
+    .flow-num {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--tint-blue);
+      border: 1px solid var(--tint-blue-border);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .flow-node strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .flow-node span {
+      font-size: 0.81rem;
+      color: var(--muted);
+      line-height: 1.45;
+      display: block;
+    }
+
+    .insight-strip {
+      background: var(--card);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+    }
+
+    .insight-strip p {
+      margin: 0;
+    }
+
+    /* 4. Two-Column Benchmark Composition */
+    .split-bench {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .bench-left {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 26px;
+    }
+
+    .bench-right {
+      background: var(--tint-violet);
+      border: 1px solid var(--tint-violet-border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bar-list {
+      margin: 18px 0 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .fill-50 { width: 50%; background: var(--accent); }
+    .fill-30 { width: 30%; background: var(--accent2); }
+    .fill-10a { width: 10%; background: var(--accent4); }
+    .fill-10b { width: 10%; background: var(--accent3); }
+
+    .spec-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .spec-list li {
+      padding-left: 14px;
+      border-left: 3px solid var(--accent4);
+      font-size: 0.93rem;
+    }
+
+    .spec-list strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .mini-verdict {
+      font-size: 0.92rem;
+      color: var(--ink);
+      padding-top: 12px;
+      border-top: 1px dashed var(--tint-violet-border);
+      margin: 0;
+    }
+
+    /* 5. Results Zone: Data Table + Speed Contrast */
+    .results-zone {
+      margin-top: 34px;
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 4px 14px var(--shadow);
+      margin: 16px 0 10px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      text-align: left;
+    }
+
+    table.data-table thead th {
+      background: var(--table-head);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 13px 16px;
+      border-bottom: 2px solid var(--line);
+      white-space: nowrap;
+    }
+
+    table.data-table tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+
+    .tag-std {
+      background: var(--tint-blue);
+      border-color: var(--tint-blue-border);
+      color: var(--accent);
+    }
+
+    .tag-hard {
+      background: var(--tint-violet);
+      border-color: var(--tint-violet-border);
+      color: var(--accent4);
+    }
+
+    .tag-model {
+      background: var(--tint-teal);
+      border-color: var(--tint-teal-border);
+      color: var(--accent2);
+    }
+
+    .table-note {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    .contrast-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .contrast-teal {
+      background: var(--tint-teal);
+      border: 1px solid var(--tint-teal-border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    .contrast-dark {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      border: 1px solid var(--hero-border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    .contrast-dark h3 {
+      color: var(--hero-ink);
+    }
+
+    .contrast-dark p {
+      color: var(--hero-muted);
+    }
+
+    .contrast-dark strong {
+      color: var(--hero-ink);
+    }
+
+    .contrast-pair h3 {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+    }
+
+    .contrast-pair p {
+      margin: 0 0 10px;
+      font-size: 0.93rem;
+    }
+
+    .contrast-pair p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 6. Risk & Macro Boundary Band */
+    .boundary-band {
+      margin-top: 32px;
+      background: var(--tint-amber);
+      border: 1px solid var(--tint-amber-border);
+      border-left: 6px solid var(--accent3);
+      border-radius: 14px;
+      padding: 24px 26px;
+    }
+
+    .boundary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 14px;
+    }
+
+    .boundary-col h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .boundary-col p {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+    }
+
+    .boundary-col p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 7. Takeaways Mosaic */
+    .takeaways-mosaic {
+      margin-top: 34px;
+    }
+
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .mosaic-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .mosaic-badge {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .b-blue { background: var(--tint-blue); color: var(--accent); border: 1px solid var(--tint-blue-border); }
+    .b-teal { background: var(--tint-teal); color: var(--accent2); border: 1px solid var(--tint-teal-border); }
+    .b-amber { background: var(--tint-amber); color: var(--accent3); border: 1px solid var(--tint-amber-border); }
+    .b-violet { background: var(--tint-violet); color: var(--accent4); border: 1px solid var(--tint-violet-border); }
+
+    .mosaic-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      line-height: 1.35;
+    }
+
+    .mosaic-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Divider before Translation */
+    .section-divider {
+      margin: 52px 0 36px;
+      border: 0;
+      border-top: 2px solid var(--line);
+    }
+
+    /* Full Translation Section */
+    #translation {
+      max-width: 780px;
+      margin: 0 auto;
+      font-size: 1.02rem;
+      line-height: 1.88;
+    }
+
+    #translation > h2 {
+      font-size: 1.65rem;
+      margin: 0 0 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .trans-deck {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin: 18px 0 22px;
+      padding-left: 16px;
+      border-left: 3px solid var(--line);
+    }
+
+    .trans-toc {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin: 0 0 28px;
+      font-size: 0.92rem;
+    }
+
+    .trans-toc-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+    }
+
+    .trans-toc ol {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 4px;
+    }
+
+    #translation h3 {
+      font-size: 1.32rem;
+      margin: 38px 0 14px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    #translation p {
+      margin: 0 0 18px;
+    }
+
+    .chart-note {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--muted);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 22px 0;
+    }
+
+    figure.source-figure {
+      margin: 28px 0;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    figure.source-figure img {
+      display: block;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    figure.source-figure figcaption {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .trans-footer-meta {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .trans-footer-meta span {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .keep-reading-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .keep-reading-grid figure.source-figure {
+      margin: 0;
+      padding: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .metrics-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .flow-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-bench,
+      .contrast-pair,
+      .boundary-grid,
+      .mosaic-grid {
+        grid-template-columns: 1fr;
+      }
+      .keep-reading-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .hero {
+        padding: 24px 20px;
+      }
+      .metrics-band,
+      .flow-steps {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-band,
+      .bench-left,
+      .bench-right,
+      .boundary-band {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://openai.com/index/reconstructing-molecular-structures-with-ai" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page-wrap">
+<!-- HERO -->
+<header class="hero">
+<div class="hero-meta">
+<span class="hero-pill">OpenAI · Research</span>
+<span>2026 年 12 月 10 日</span>
+<span>·</span>
+<a href="https://openai.com/index/reconstructing-molecular-structures-with-ai" rel="noopener noreferrer" target="_blank">查看原文</a>
+</div>
+<h1>用 AI 重建分子结构</h1>
+<p class="hero-en">Reconstructing molecular structures with AI</p>
+<div class="tldr-box">
+<div class="tldr-label">一句话总括</div>
+<p>OpenAI 联合 Ligo Biosciences 发布包含 100 项真实任务的冷冻电镜基准 CryoAnalysisBench，并证明前沿智能体 GPT-6.2 Astra 无需依赖 RELION 或 Coot 等专业软件，仅靠自主编写 GPU 原生代码与迭代决策，即可在多项分子结构解析任务上逼近人类专家水平，且将部分耗时数周的分析压缩至数小时。</p>
+</div>
+</header>
+<!-- KEY METRICS STRIP -->
+<section aria-label="核心数据概览" class="metrics-band">
+<div class="metric-item">
+<div class="metric-val">100 项</div>
+<div class="metric-title">CryoAnalysisBench 任务规模</div>
+<div class="metric-desc">横跨密度图重建、原子模型构建、端到端解析与局部分辨率提升四大流程。</div>
+</div>
+<div class="metric-item m-teal">
+<div class="metric-val">≤ 0.1 Å</div>
+<div class="metric-title">标准样品分辨率差距</div>
+<div class="metric-desc">去铁铁蛋白、β-半乳糖苷酶与 20S 蛋白酶体的半图分辨率均紧贴已入库专家水平。</div>
+</div>
+<div class="metric-item m-violet">
+<div class="metric-val">&gt; 80%</div>
+<div class="metric-title">原子模型骨架高精度匹配</div>
+<div class="metric-desc">在超八成复合物中，Astra 构建的蛋白骨架 Cα lDDT 达到 0.85 及以上。</div>
+</div>
+<div class="metric-item m-amber">
+<div class="metric-val">约 50%</div>
+<div class="metric-title">无专业工具时平均耗时</div>
+<div class="metric-desc">自写 GPU 原生分析代码比调用 RELION 平均快一倍，部分分析从数周缩至数小时。</div>
+</div>
+</section>
+<!-- PIPELINE SECTION -->
+<section class="pipeline-band">
+<div class="sec-kicker k-blue">机制与突破</div>
+<h2 class="summary-h2">绕开传统专业软件，GPT-6.2 Astra 直接对原始电镜数据展开自主推理</h2>
+<p class="pipeline-lead">冷冻电子显微镜（cryo-EM）需要在极薄冰层中拍摄数 TB 充满噪声的二维颗粒图像。传统解析依赖科学家反复检视中间结果、调整颗粒筛选与对称性设定，往往耗时<mark>数周</mark>。GPT-6.2 Astra 则能在隔离环境中自主走完全流程，并为每一步亲自编写计算代码。</p>
+<div class="flow-steps">
+<div class="flow-node">
+<span class="flow-num">01</span>
+<strong>原始显微影像</strong>
+<span>处理数千份高噪声的显微镜原始影片数据。</span>
+</div>
+<div class="flow-node">
+<span class="flow-num">02</span>
+<strong>运动校正</strong>
+<span>自行编写 GPU 加速代码消除成像漂移与运动模糊。</span>
+</div>
+<div class="flow-node">
+<span class="flow-num">03</span>
+<strong>颗粒挑选与分类</strong>
+<span>依据中间结果判断保留哪些颗粒并识别分子对称性。</span>
+</div>
+<div class="flow-node">
+<span class="flow-num">04</span>
+<strong>三维密度图重建</strong>
+<span>迭代精修电子密度图；20S 蛋白酶体单条轨迹数小时达 2.2 Å。</span>
+</div>
+<div class="flow-node">
+<span class="flow-num">05</span>
+<strong>原子模型构建</strong>
+<span>结合蛋白序列定位氨基酸链，并校验空间几何结构。</span>
+</div>
+</div>
+<div class="insight-strip">
+<p><span class="c-blue">认知更新：</span>前沿模型不再只是调用现有科研工具的“外壳”。即使拿掉 RELION 和 Coot，GPT-6.2 系列仍能直接理解原始实验数据并从零构建算法，说明 AI 具备参与乃至改写科学计算方法的底层推理能力。</p>
+</div>
+</section>
+<!-- BENCHMARK COMPOSITION SPLIT -->
+<section class="split-bench">
+<div class="bench-left">
+<div class="sec-kicker k-teal">基准拆解</div>
+<h2 class="summary-h2">CryoAnalysisBench 用 100 项真实任务覆盖全流程</h2>
+<p>OpenAI 与 Ligo Biosciences 共同打造了这一基准，并将智能体输出直接与人类专家提交的已入库结构比对评分。</p>
+<div class="bar-list">
+<div>
+<div class="bar-row-head"><span>密度图重建（Map reconstruction）</span><span class="c-blue">50 项（50%）</span></div>
+<div class="bar-track"><div class="bar-fill fill-50"></div></div>
+</div>
+<div>
+<div class="bar-row-head"><span>原子模型构建（Model building）</span><span class="c-teal">30 项（30%）</span></div>
+<div class="bar-track"><div class="bar-fill fill-30"></div></div>
+</div>
+<div>
+<div class="bar-row-head"><span>端到端解析（原始影像 → 原子模型）</span><span class="c-violet">10 项（10%）</span></div>
+<div class="bar-track"><div class="bar-fill fill-10a"></div></div>
+</div>
+<div>
+<div class="bar-row-head"><span>局部分辨率提升（Local resolution）</span><span class="c-amber">10 项（10%）</span></div>
+<div class="bar-track"><div class="bar-fill fill-10b"></div></div>
+</div>
+</div>
+<p>评测重点锁定“实用价值”：智能体必须自主完成数据读取、方法实现与质量把控，不能依赖人工中途干预。</p>
+</div>
+<div class="bench-right">
+<div>
+<div class="sec-kicker k-violet">样本多样性与沙盒条件</div>
+<h2 class="summary-h2">从 40 kDa 小蛋白到完整病毒颗粒</h2>
+<ul class="spec-list">
+<li>
+<strong>分子量跨度极大</strong>
+              覆盖 <span class="hl2">40 kDa 至 3.4 MDa</span> 的分子复合物，并包含一个完整的腺病毒颗粒。
+            </li>
+<li>
+<strong>对称性与结构类型全面</strong>
+              囊括所有点群对称性类别，涵盖膜蛋白、病毒、核糖体、淀粉样原纤维等多种生物复合物。
+            </li>
+<li>
+<strong>严格对照的无网沙盒</strong>
+              任务在无互联网的隔离容器内运行，分别测试配备与不配备 RELION 等专业软件，以及不同程度科学背景信息下的表现。
+            </li>
+</ul>
+</div>
+<p class="mini-verdict"><span class="c-violet">设计价值：</span>冷冻电镜的难度受分子大小、对称性和构象异质性剧烈影响，宽跨度样本避免了模型只在“高对称简单分子”上刷高分。</p>
+</div>
+</section>
+<!-- RESULTS TABLE + CONTRAST -->
+<section class="results-zone">
+<div class="sec-kicker k-blue">核心实测数据</div>
+<h2 class="summary-h2">标准样品紧贴专家精度，原子建模与运算效率双双超出预期</h2>
+<p>以下所有代表性结果均在标准 <span class="c-blue">Codex</span> 框架中生成，环境<strong>无互联网连接</strong>，也<strong>未安装 RELION 或 Coot</strong> 等专业软件。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>任务类别</th>
+<th>分子复合物 / 范围</th>
+<th>分子量 / 规模</th>
+<th>GPT-6.2 Astra 实测表现</th>
+<th>与专家已入库结构对比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="tag-pill tag-std">标准密度图</span></td>
+<td>去铁铁蛋白（Apoferritin）</td>
+<td>标准样品</td>
+<td><mark>1.50 Å</mark>（校正半图分辨率）</td>
+<td>与已入库分辨率差距 ≤ 0.1 Å</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-std">标准密度图</span></td>
+<td>β-半乳糖苷酶（β-galactosidase）</td>
+<td>标准样品</td>
+<td><mark>1.76 Å</mark>（校正半图分辨率）</td>
+<td>与已入库分辨率差距 ≤ 0.1 Å</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-std">标准密度图</span></td>
+<td>20S 蛋白酶体（20S proteasome）</td>
+<td>标准样品</td>
+<td><mark>2.03 Å</mark>（单条演示轨迹达 2.2 Å）</td>
+<td>与已入库分辨率差距 ≤ 0.1 Å</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-hard">高难密度图</span></td>
+<td>流感血凝素三聚体</td>
+<td>150 kDa</td>
+<td><span class="c-violet">3.17 Å</span></td>
+<td>自主重建更具挑战性的目标</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-hard">高难密度图</span></td>
+<td>亚硝酸盐还原酶</td>
+<td>110 kDa</td>
+<td><span class="c-violet">3.09 Å</span></td>
+<td>自主重建更具挑战性的目标</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-model">原子模型构建</span></td>
+<td>转运蛋白至 ATP 合酶催化头部</td>
+<td>60 kDa – 360 kDa</td>
+<td><span class="hl2">&gt; 80% 复合物 Cα lDDT ≥ 0.85</span></td>
+<td>无 Coot 下骨架追踪与残基定位稳健</td>
+</tr>
+<tr>
+<td><span class="tag-pill tag-model">模型几何质量</span></td>
+<td>huntingtin–HAP40 与 SPT–ORM1</td>
+<td>复合物原子模型</td>
+<td>空间位阻冲突更少，MolProbity 评分更优</td>
+<td>部分几何指标超越专家已入库模型</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：分辨率单位为埃（Å），数值越小代表解析越精细；Cα lDDT 越高代表蛋白主链骨架与参考结构越一致。所有数据均取自原文正文明确披露的评估结果。</p>
+<div class="contrast-pair">
+<div class="contrast-teal">
+<h3><span class="c-teal">原子建模：</span>无 Coot 同样交出专家级几何精度</h3>
+<p>面对从 60 kDa 转运蛋白到 360 kDa 大型组装体的跨度，Astra 在主链追踪和残基放置上表现稳定。</p>
+<p>在 huntingtin–HAP40 与 SPT–ORM1 等案例中，Astra 构建的模型甚至比公开数据库里的专家模型碰撞更少、整体几何评分更高，说明 AI 在精细空间约束检查上已具备实用价值。</p>
+</div>
+<div class="contrast-dark">
+<h3>为什么“不装 RELION”反而快了一倍？</h3>
+<p>在 30 项密度图重建任务的对照测试中，Astra <strong>没有专业工具时的平均耗时仅为配备 RELION 时的一半左右</strong>。</p>
+<p>原因在于 Astra 没有受限于传统软件的调用开销与流程约束，而是直接编写了<strong>GPU 原生（GPU-native）</strong>的运动校正、分类与精修程序，在数小时内直达专家级分辨率。</p>
+</div>
+</div>
+</section>
+<!-- BOUNDARY & MACRO CONTEXT -->
+<section class="boundary-band">
+<div class="sec-kicker k-amber">边界与趋势</div>
+<h2 class="summary-h2">早期误判仍是短板，但 AI 有望接力推动结构生物学指数级扩张</h2>
+<div class="boundary-grid">
+<div class="boundary-col">
+<h3><span class="c-amber">当前局限：</span>“一步错、步步错”的连锁风险</h3>
+<p>目前 Astra 达到专家级水准的案例，仍主要集中在<strong>相对容易解析的分子复合物</strong>上。</p>
+<p>在部分表现欠佳的任务中，Astra 在流程早期做出了不当决策，导致后续整条分析链路持续受损。提升智能体评估中间结果并主动回溯推翻早期判断的能力，是走向高可靠性的关键。</p>
+</div>
+<div class="boundary-col">
+<h3><span class="c-blue">行业图景：</span>从硬件红利走向智能体分析红利</h3>
+<p>RCSB PDB 数据显示，2000 至 2025 年间冷冻电镜解析的结构条目数量持续高速增长，此前主要得益于电镜硬件、制样、数据采集和处理技术的进步。</p>
+<p>当 AI 智能体大幅压缩单份数据集的分析人力，并能自主改进处理算法时，研究者就能把更多原始实验数据转化为结构认知，进而加快疾病机理研究与新药研发。</p>
+</div>
+</div>
+</section>
+<!-- TAKEAWAYS MOSAIC -->
+<section class="takeaways-mosaic">
+<div class="sec-kicker k-violet">核心收束</div>
+<h2 class="summary-h2">最值得带走的 4 条洞见</h2>
+<div class="mosaic-grid">
+<div class="mosaic-card">
+<div class="mosaic-badge b-blue">01</div>
+<div>
+<h3>科研 AI 正从“调工具”迈向“造工具”</h3>
+<p>Astra 在无 RELION 环境下自写 GPU 原生代码，不仅精度追平专家，平均速度还翻倍。这打破了“AI 只能当专业软件操作员”的既有认知。</p>
+</div>
+</div>
+<div class="mosaic-card">
+<div class="mosaic-badge b-teal">02</div>
+<div>
+<h3>端到端数据推理能力已经具备实用雏形</h3>
+<p>标准样品误差在 0.1 Å 以内、超 80% 原子模型骨架 Cα lDDT ≥ 0.85，说明 AI 已能分担结构生物学中最耗费专家精力的常规分析工作。</p>
+</div>
+</div>
+<div class="mosaic-card">
+<div class="mosaic-badge b-amber">03</div>
+<div>
+<h3>长链路科研智能体的瓶颈在于“纠错与回溯”</h3>
+<p>单纯跑通流程还不够，如何审视中间产物、及时推翻早期错误假设，决定了智能体能否从“容易复合物”跨入复杂生物体系。</p>
+</div>
+</div>
+<div class="mosaic-card">
+<div class="mosaic-badge b-violet">04</div>
+<div>
+<h3>结构解析提速将直接拓宽药物研发上游漏斗</h3>
+<p>分析周期从数周缩短至数小时，意味着实验室产出的冷冻电镜数据可以更快转化为原子级结构知识，帮助人类看清致病机制与靶向治疗路径。</p>
+</div>
+</div>
+</div>
+</section>
+<hr class="section-divider"/>
+<!-- FULL TRANSLATION -->
+<section id="translation">
+<h2>完整译文</h2>
+<p class="trans-deck">基准测试表明，GPT-6.2 Astra 能够基于实验冷冻电子显微镜（cryo-EM）数据重建分子结构，其结果可与人类专家媲美。</p>
+<nav aria-label="原文目录" class="trans-toc">
+<div class="trans-toc-title">本文目录</div>
+<ol>
+<li><a href="#sec-intro">推出 CryoAnalysisBench</a></li>
+<li><a href="#sec-agentic">使用 GPT-6.2 Astra 进行智能体化冷冻电镜分析</a></li>
+<li><a href="#sec-inside">深入了解 CryoAnalysisBench</a></li>
+<li><a href="#sec-results">评估结果</a></li>
+<li><a href="#sec-growth">延续冷冻电镜领域的指数级增长</a></li>
+</ol>
+</nav>
+<p>加速生命科学领域的突破，将是通用人工智能（AGI）最具标志性的影响之一。如果开发与部署得当，AI 有潜力放大科学家的工作效能，并帮助新药更快惠及患者。</p>
+<p>要看清 AI 在哪些环节能发挥作用、在哪些方面仍需改进，基准测试至关重要。</p>
+<p>我们现推出 CryoAnalysisBench，旨在探究 GPT-6.2 Astra 如何助力分子结构研究——这项工作支撑着整个行业的药物研发。本研究重点考察基于这类前沿模型构建的 AI 智能体在哪些场景下具备实用价值。</p>
+<h3 id="sec-intro">推出 CryoAnalysisBench</h3>
+<p>要理解生命过程与疾病机制，前提是掌握其背后分子的结构。科学家借助冷冻电子显微镜（cryo-electron microscopy，简称 cryo-EM），在接近天然状态的条件下对大型生物复合物的分子结构进行成像。将显微镜数据转化为分子结构，需要庞大的计算量与深厚的专家判断。冷冻电镜数据分析往往耗时数周，这限制了科学家将实验数据转化为生物学认知的速度。</p>
+<p>在这篇博客中，我们展示了 AI 智能体独立承担大部分冷冻电镜分析工作的能力。GPT-6.2 Astra 能够基于原始显微镜影片重建密度图，并依据给定的密度图和蛋白质序列构建原子模型。即便不依赖 RELION 或 Coot 等专业软件，GPT-6.2 Astra 的表现也已接近或达到专家水准。这表明，GPT-6.2 系列模型具备直接针对原始冷冻电镜数据进行内在推理的能力。</p>
+<p>Astra 并没有依赖成熟的冷冻电镜软件，而是自行开发计算方法，通过编写代码并借助中间结果来引导分析。它处理了数千份原始影片，完成了运动校正（motion correction）、颗粒挑选与分类，并对密度图和原子模型进行了精修。在部分数据集上，它仅用数小时就完成了分析。</p>
+<p>为了系统评估这些能力，我们与 Ligo Biosciences 合作构建了 CryoAnalysisBench。这项基准包含 100 项任务，涵盖密度图重建、原子模型构建以及局部分辨率提升。CryoAnalysisBench 在多种多样的分子复合物上，将智能体的输出结果与专家构建的结构进行比对评估。</p>
+<h3 id="sec-agentic">使用 GPT-6.2 Astra 进行智能体化冷冻电镜分析</h3>
+<p>冷冻电镜通过在薄冰层中对颗粒成像，帮助科学家测定分子结构。显微镜会记录下处于不同朝向的颗粒所产生的充满噪声的二维图像。为了重建密度图，科学家必须从数 TB 的含噪图像中还原出分子的三维结构。他们需要反复检视中间结果并调整分析策略，决定保留哪些颗粒、应用何种对称性，以及进一步精修是否能提升密度图质量。当密度图达到足够的精细度后，科学家就能构建与密度相契合的原子模型，描绘出分子复合物中每个原子的空间位置。这些步骤需要巨大的算力投入和专家判断，可能需要数周才能完成。</p>
+<figure class="source-figure" data-source-image="0"><img alt="Cryo-EM workflow from frozen particles and microscope movies through particle selection, 3D reconstruction, refinement and atomic model building." decoding="async" height="2152" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/4I8M94UEHzVfttYAZ7ncyc/97431cc80bc7eda188d03ecb86101621/cryo-em-proteasome-workflow-desktop-light.png?w=3840&amp;q=90&amp;fm=webp" width="1192"/>
+<figcaption>GPT-6.2 Astra 的一条完整执行轨迹：从 20S 蛋白酶体的原始显微镜影片出发，重建出与专家分辨率相当的 2.2 Å 密度图。Astra 在数小时内完成了端到端密度图重建，并为每个步骤自行编写代码。</figcaption>
+</figure>
+<p>我们要求 GPT-6.2 Astra 自主完成两项工作：从原始显微镜影片重建密度图，以及根据提供的密度图和蛋白质序列构建原子模型。我们同时考察了 AI 智能体在“配备专业冷冻电镜软件”与“不配备专业软件”两种条件下的分析表现，以此检验它们使用现有工具以及自行开发处理软件的双重能力。</p>
+<p>Astra 利用中间结果来指导后续分析，在颗粒挑选、对称性设定和精修等方面自主作出决策。在没有 RELION 等专业冷冻电镜软件包的运行环境中，它自行编写了运动校正、分类和重建所需的软件。在部分数据集上，它生成的密度图达到了专家报告的分辨率水平，包括上图展示的示例。在给定密度图和蛋白质序列的条件下，Astra 也能构建原子模型，将蛋白质链准确置入密度之中并检查其几何构型。</p>
+<p>这些结果表明，GPT 模型能够直接对原始冷冻电镜数据进行推理。随着 AI 智能体在冷冻电镜数据处理上的能力不断增强，它们有望替研究人员承担大量耗时的分析任务——从编写处理方法，到解读中间结果。</p>
+<h3 id="sec-inside">深入了解 CryoAnalysisBench</h3>
+<p>CryoAnalysisBench 在多种分子复合物上通过 100 项任务对 AI 智能体进行评估。任务覆盖密度图重建、模型构建、局部分辨率提升，以及从原始影片直达原子模型的端到端流程。智能体可使用科学计算库，并按测试设定配备或不配备 RELION 等专业冷冻电镜软件，同时获得不同程度的科学背景信息。</p>
+<p>在每项任务中，智能体都会获得一份指令、一组数据以及一套科学工具。它在一个无法连接互联网的隔离容器中启动，并完全自主地执行任务。智能体的输出结果会与专家生成的结构进行对照评分。</p>
+<figure class="source-figure" data-source-image="1"><img alt="CryoAnalysisBench’s 100 tasks: 50 map reconstruction, 30 model building, 10 movies to model and 10 local resolution tasks, with Given and Returns descriptions. Three blue donut charts show task type, symmetry and complex type. Symmetry counts: 49 C1 none, 30 Cn C2 to C11, 6 Dn D2 to D7, 7 T/O/I and 8 helical. Complex counts: 40 membrane proteins, 8 filaments, 6 protein cages, 4 viruses, 4 ribosomes and 38 other." decoding="async" height="1264" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/74cm604xJCSoDMXA7r4oYH/747b0adc063114a4210ad11d4701326a/cryoanalysisbench-composition-desktop-light.png?w=3840&amp;q=90&amp;fm=webp" width="1192"/>
+<figcaption>三张图表分别按工作流程、对称性和复合物类型，对这 100 项任务进行了分组展示。其中 50 项任务考察密度图重建，30 项考察基于密度图的模型构建，10 项覆盖从原始影片到原子模型的完整流程，另有 10 项考察局部分辨率提升。</figcaption>
+</figure>
+<p>冷冻电镜分析流程的难度差异极大，取决于复合物的诸多属性，包括尺寸大小、对称性以及构象异质性（conformational heterogeneity）。因此，CryoAnalysisBench 收录了高度多样化的复合物。该基准涵盖所有类别的点群对称性（point-group symmetry），复合物分子量范围从 40 kDa 跨越至 3.4 MDa，还包含一个完整的腺病毒颗粒。CryoAnalysisBench 中既有膜蛋白、病毒、核糖体、淀粉样原纤维，也有许多其他类型的分子复合物。</p>
+<h3 id="sec-results">评估结果</h3>
+<p>我们借助 CryoAnalysisBench，评估了 GPT-6.2 Astra 在各类分子复合物上重建密度图与构建原子模型的表现。在三类标准样品上，Astra 的校正半图分辨率与已入库分辨率的差距均在 0.1 Å 以内：去铁铁蛋白（apoferritin）达到 1.50 Å，β-半乳糖苷酶（β-galactosidase）达到 1.76 Å，20S 蛋白酶体达到 2.03 Å。面对更具挑战性的靶标，Astra 同样完成了重建：150 kDa 的流感血凝素三聚体（influenza hemagglutinin trimer）达到 3.17 Å，110 kDa 的亚硝酸盐还原酶（nitrite reductase）达到 3.09 Å。</p>
+<p>在原子模型构建方面，即使无法使用 Coot 等专业建模工具，Astra 在主链骨架追踪与残基定位上依然保持了稳定的强项——从小至 60 kDa 的转运蛋白，到大至 360 kDa 的 ATP 合酶（ATP synthase）催化头部皆是如此。在超过 80% 的复合物中，它构建的骨架与已入库结构高度吻合（Cα lDDT 至少达到 0.85）。在某些案例里，Astra 模型的几何质量也追平了专家手工构建的结构；例如在 huntingtin–HAP40 与 SPT–ORM1 模型中，Astra 的结果比已入库结构具有更少的空间位阻冲突（steric clashes）和更优的 MolProbity 综合评分。</p>
+<p>Astra 在 CryoAnalysisBench 上取得佳绩，并不依赖于 RELION 或 Coot 这类专业工具。上述所有示例都是在标准的 Codex 运行框架中产出的，既无互联网连接，也未配备专业工具。在密度图重建任务上，没有专业工具时，Astra 的平均耗时约为有工具时的一半。它自行编写了 GPU 原生（GPU-native）分析软件，包括 GPU 加速的运动校正、分类与精修程序，使其往往只需数小时即可达到专家级分辨率。</p>
+<p>在一些表现不那么理想的案例中，Astra 在分析早期作出的决策，对后续整个流程的表现造成了负面影响。要让 AI 智能体的表现更加可靠，关键在于提升它们评估中间结果以及重新审视早期决策的能力。</p>
+<figure class="source-figure" data-source-image="2"><img alt="Six pairs of density maps, with Astra’s maps in blue and deposited maps in violet, shown from matching views at a common scale: Nitrite reductase, Apoferritin, 20S proteasome, β-galactosidase, 70S ribosome, and MAVS CARD filament. Labels show rewards of 89%, 80%, 93%, 80%, 94%, and 97%; Astra resolutions of 3.09, 1.50, 2.03, 1.76, 2.68, and 2.10 Å; and deposited resolutions of 2.99, 1.54, 2.1, 1.8, 2.9, and 4.2 Å. Scale bar: 100 Å." decoding="async" height="1170" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/2ZB4TBs3P595VGDCOqGcqJ/c1f70d67e00b5c2b20e8c399d5f0a252/cryo-em-astra-deposited-maps-desktop-light.png?w=3840&amp;q=90&amp;fm=webp" width="1604"/>
+<figcaption>GPT-6.2 Astra 重建的六张密度图（蓝色）与已入库密度图（紫色），按统一比例尺绘制；每组配对图均采用相同视角呈现，与图 1 一致。每个子图均标明了奖励得分、Astra 在 FSC 0.143 标准下的校正半图分辨率，以及已入库分辨率。</figcaption>
+</figure>
+<p class="chart-note">Astra 在 Codex 环境中执行 30 项密度图重建任务时的奖励得分与耗时（对比安装与未安装 RELION 两种情况）。</p>
+<figure class="source-figure" data-source-image="3"><img alt="Resolution scatter plot comparing GPT-6.2 Astra in blue with GPT-6.2 Sol in gray. The horizontal axis is Experts’ map (Å), and the vertical axis is Agent’s map (Å); both use logarithmic scales. The diagonal y = x line marks equal agent and expert resolution." decoding="async" height="1440" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/75kP6Y6ctX0WZWuiOG3ULt/a1d38891b45786b707f6c91d57535d1b/cryo-em-resolution-matched-type-desktop-light.png?w=3840&amp;q=90&amp;fm=webp" width="1604"/>
+<figcaption>在未安装 RELION 的 Codex 环境中，GPT-6.2 Astra 与 GPT-6.2 Sol 在各项密度图任务上所得半图分辨率与专家分辨率的对比。</figcaption>
+</figure>
+<h3 id="sec-growth">延续冷冻电镜领域的指数级增长</h3>
+<p>我们的结果表明，前沿 AI 智能体在冷冻电镜领域正逐步接近实用水平。Astra 能够执行复杂的分析流程、依据中间结果作出判断，并自行开发处理软件。尽管目前 Astra 展现专家级表现的主要还是相对容易解析的复合物，但这些能力已经指向一个清晰的前景：未来，科学家可以将更多目前仍需专家持续盯守的分析工作交给智能体完成。</p>
+<p>随着 AI 智能体变得更加可靠，它们能够大幅减少科学家在冷冻电镜数据分析上耗费的时间与精力，使研究更广泛的分子复合物成为现实。这有助于研究者揭示这些复合物如何发挥功能、这些功能在疾病中如何受损，以及治疗手段又该如何将其修复。</p>
+<p class="chart-note">2000 至 2025 年历年累计发布的结构条目总数。数据来源：RCSB PDB。</p>
+<p>得益于电子显微镜、样品制备、数据采集与处理技术的接连突破，冷冻电镜所能解析的范围不断拓宽，由此测定的分子结构数量也经历了迅猛增长。通过降低分析每一份新数据集所需的时间与精力，AI 智能体有望帮助延续并加速这一增长势头。</p>
+<p>Astra 自行开发处理软件的能力还表明，AI 智能体同样可以助力科学家改进现有方法。伴随实验技术的持续进步，更快、更可靠的分析能力将让科学家把远超以往的实验数据转化为结构知识，从而全面拓展结构生物学的边界与规模。</p>
+<div class="trans-footer-meta">
+<span>2026</span>
+<span>GPT</span>
+<span>作者（Author）</span>
+</div>
+<h3>延伸阅读</h3>
+<div class="keep-reading-grid">
+<figure class="source-figure" data-source-image="4"><img alt="BioBasicsBench — Cover" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/jNZJCNxCnXJEalE02MRYi/9c7ad4cdb35bae08e5e49eb6a2f65622/biobasicsbench-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+<figure class="source-figure" data-source-image="5"><img alt="Science at the Frontier — Article card" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/UYQVjJRloXAx1VEgeiJPp/6af3aa1faaf6b0ad80fa5e967f9a84e2/science-at-the-frontier-cover.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+<figure class="source-figure" data-source-image="6"><img alt="Academic researchers — art card" decoding="async" loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/1FaKIo74WEGULSjb4ooTrV/718f3bc75e7b2ddd276d43a0fc97760a/academic-researchers-art-card.png?w=3840&amp;q=90&amp;fm=webp"/></figure>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

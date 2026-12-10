@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>AlphaFold Kinome：绘制细胞内部的布线图</title>
+<style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --surface-alt: #edf1f7;
+      --ink: #111827;
+      --ink-soft: #334155;
+      --muted: #5b677a;
+      --line: #d9e1ec;
+      --line-strong: #bcc8d8;
+
+      --accent: #1d4ed8;
+      --accent2: #0f766e;
+      --accent3: #b45309;
+      --accent4: #6d28d9;
+
+      --tint-blue: #eff6ff;
+      --tint-teal: #f0fdfa;
+      --tint-amber: #fffbeb;
+      --tint-violet: #f5f3ff;
+
+      --hl: #dbeafe;
+      --hl-ink: #1e3a8a;
+      --hl2: #ccfbf1;
+      --hl2-ink: #115e59;
+      --hl3: #fef3c7;
+      --hl3-ink: #92400e;
+      --hl4: #ede9fe;
+      --hl4-ink: #5b21b6;
+
+      --hero-bg: #0f172a;
+      --hero-bg-2: #172554;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --hero-line: rgba(148, 163, 184, 0.28);
+      --hero-callout-bg: rgba(30, 41, 59, 0.72);
+      --hero-chip-bg: rgba(56, 189, 248, 0.16);
+      --hero-chip-ink: #7dd3fc;
+
+      --dark-band-bg: #131d31;
+      --dark-band-card: #1b2944;
+      --dark-band-ink: #f1f5f9;
+      --dark-band-muted: #b8c5d9;
+      --dark-band-line: #2d3f61;
+      --dark-band-accent: #a78bfa;
+      --dark-band-accent2: #2dd4bf;
+
+      --table-head: #ebf0f7;
+      --table-stripe: #f8fafc;
+      --bar-track: #e2e8f0;
+      --bar-muted: #94a3b8;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --surface-alt: #edf1f7;
+      --ink: #111827;
+      --ink-soft: #334155;
+      --muted: #5b677a;
+      --line: #d9e1ec;
+      --line-strong: #bcc8d8;
+
+      --accent: #1d4ed8;
+      --accent2: #0f766e;
+      --accent3: #b45309;
+      --accent4: #6d28d9;
+
+      --tint-blue: #eff6ff;
+      --tint-teal: #f0fdfa;
+      --tint-amber: #fffbeb;
+      --tint-violet: #f5f3ff;
+
+      --hl: #dbeafe;
+      --hl-ink: #1e3a8a;
+      --hl2: #ccfbf1;
+      --hl2-ink: #115e59;
+      --hl3: #fef3c7;
+      --hl3-ink: #92400e;
+      --hl4: #ede9fe;
+      --hl4-ink: #5b21b6;
+
+      --hero-bg: #0f172a;
+      --hero-bg-2: #172554;
+      --hero-ink: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --hero-line: rgba(148, 163, 184, 0.28);
+      --hero-callout-bg: rgba(30, 41, 59, 0.72);
+      --hero-chip-bg: rgba(56, 189, 248, 0.16);
+      --hero-chip-ink: #7dd3fc;
+
+      --dark-band-bg: #131d31;
+      --dark-band-card: #1b2944;
+      --dark-band-ink: #f1f5f9;
+      --dark-band-muted: #b8c5d9;
+      --dark-band-line: #2d3f61;
+      --dark-band-accent: #a78bfa;
+      --dark-band-accent2: #2dd4bf;
+
+      --table-head: #ebf0f7;
+      --table-stripe: #f8fafc;
+      --bar-track: #e2e8f0;
+      --bar-muted: #94a3b8;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1017;
+        --surface: #121a26;
+        --card: #141d2b;
+        --surface-alt: #182334;
+        --ink: #e7eef7;
+        --ink-soft: #c7d3e3;
+        --muted: #93a4bc;
+        --line: #253449;
+        --line-strong: #374c69;
+
+        --accent: #60a5fa;
+        --accent2: #2dd4bf;
+        --accent3: #fbbf24;
+        --accent4: #a78bfa;
+
+        --tint-blue: #112038;
+        --tint-teal: #0d2528;
+        --tint-amber: #291f0e;
+        --tint-violet: #1e1633;
+
+        --hl: rgba(96, 165, 250, 0.2);
+        --hl-ink: #93c5fd;
+        --hl2: rgba(45, 212, 191, 0.18);
+        --hl2-ink: #5eead4;
+        --hl3: rgba(251, 191, 36, 0.18);
+        --hl3-ink: #fcd34d;
+        --hl4: rgba(167, 139, 250, 0.2);
+        --hl4-ink: #c4b5fd;
+
+        --hero-bg: #070b12;
+        --hero-bg-2: #0f1b33;
+        --hero-ink: #f1f5f9;
+        --hero-muted: #a6b7ce;
+        --hero-line: rgba(148, 163, 184, 0.22);
+        --hero-callout-bg: rgba(17, 27, 43, 0.85);
+        --hero-chip-bg: rgba(56, 189, 248, 0.15);
+        --hero-chip-ink: #7dd3fc;
+
+        --dark-band-bg: #080d16;
+        --dark-band-card: #121c2e;
+        --dark-band-ink: #e7eef7;
+        --dark-band-muted: #9bb0cb;
+        --dark-band-line: #23334d;
+        --dark-band-accent: #c4b5fd;
+        --dark-band-accent2: #5eead4;
+
+        --table-head: #192538;
+        --table-stripe: #101722;
+        --bar-track: #223045;
+        --bar-muted: #64748b;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1017;
+      --surface: #121a26;
+      --card: #141d2b;
+      --surface-alt: #182334;
+      --ink: #e7eef7;
+      --ink-soft: #c7d3e3;
+      --muted: #93a4bc;
+      --line: #253449;
+      --line-strong: #374c69;
+
+      --accent: #60a5fa;
+      --accent2: #2dd4bf;
+      --accent3: #fbbf24;
+      --accent4: #a78bfa;
+
+      --tint-blue: #112038;
+      --tint-teal: #0d2528;
+      --tint-amber: #291f0e;
+      --tint-violet: #1e1633;
+
+      --hl: rgba(96, 165, 250, 0.2);
+      --hl-ink: #93c5fd;
+      --hl2: rgba(45, 212, 191, 0.18);
+      --hl2-ink: #5eead4;
+      --hl3: rgba(251, 191, 36, 0.18);
+      --hl3-ink: #fcd34d;
+      --hl4: rgba(167, 139, 250, 0.2);
+      --hl4-ink: #c4b5fd;
+
+      --hero-bg: #070b12;
+      --hero-bg-2: #0f1b33;
+      --hero-ink: #f1f5f9;
+      --hero-muted: #a6b7ce;
+      --hero-line: rgba(148, 163, 184, 0.22);
+      --hero-callout-bg: rgba(17, 27, 43, 0.85);
+      --hero-chip-bg: rgba(56, 189, 248, 0.15);
+      --hero-chip-ink: #7dd3fc;
+
+      --dark-band-bg: #080d16;
+      --dark-band-card: #121c2e;
+      --dark-band-ink: #e7eef7;
+      --dark-band-muted: #9bb0cb;
+      --dark-band-line: #23334d;
+      --dark-band-accent: #c4b5fd;
+      --dark-band-accent2: #5eead4;
+
+      --table-head: #192538;
+      --table-stripe: #101722;
+      --bar-track: #223045;
+      --bar-muted: #64748b;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Highlight pills */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hl3 {
+      background: var(--hl3);
+      color: var(--hl3-ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hl4 {
+      background: var(--hl4);
+      color: var(--hl4-ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--hero-bg) 0%, var(--hero-bg-2) 100%);
+      color: var(--hero-ink);
+      border-radius: 18px;
+      padding: 40px 38px 34px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--hero-line);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--hero-muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-tag {
+      background: var(--hero-chip-bg);
+      color: var(--hero-chip-ink);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--hero-ink);
+    }
+
+    .en-title {
+      margin: 10px 0 24px;
+      font-size: 1.02rem;
+      color: var(--hero-muted);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .tldr-box {
+      background: var(--hero-callout-bg);
+      border-left: 4px solid var(--accent2);
+      border-top: 1px solid var(--hero-line);
+      border-right: 1px solid var(--hero-line);
+      border-bottom: 1px solid var(--hero-line);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+    }
+
+    .tldr-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dark-band-accent2);
+      margin-bottom: 6px;
+    }
+
+    .tldr-box p {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.68;
+      color: var(--hero-ink);
+    }
+
+    /* Metric Band */
+    .metric-band {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 26px 0 38px;
+    }
+
+    .metric-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top-width: 4px;
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-item.m-blue { border-top-color: var(--accent); }
+    .metric-item.m-teal { border-top-color: var(--accent2); }
+    .metric-item.m-amber { border-top-color: var(--accent3); }
+    .metric-item.m-violet { border-top-color: var(--accent4); }
+
+    .metric-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .m-blue .metric-val { color: var(--accent); }
+    .m-teal .metric-val { color: var(--accent2); }
+    .m-amber .metric-val { color: var(--accent3); }
+    .m-violet .metric-val { color: var(--accent4); }
+
+    .metric-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .metric-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
+    /* Section shared typography */
+    .summary-section {
+      margin-bottom: 42px;
+    }
+
+    .sec-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .k-blue { color: var(--accent); }
+    .k-teal { color: var(--accent2); }
+    .k-amber { color: var(--accent3); }
+    .k-violet { color: var(--accent4); }
+
+    .summary-section h2 {
+      margin: 0 0 14px;
+      font-size: 1.48rem;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .lead-insight {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      border-left: 4px solid var(--accent);
+      background: var(--tint-blue);
+      color: var(--ink);
+    }
+
+    .lead-insight.i-teal {
+      border-left-color: var(--accent2);
+      background: var(--tint-teal);
+    }
+
+    .lead-insight.i-amber {
+      border-left-color: var(--accent3);
+      background: var(--tint-amber);
+    }
+
+    .lead-insight.i-violet {
+      border-left-color: var(--accent4);
+      background: var(--tint-violet);
+    }
+
+    /* Block 1: Split Editorial Layout (No outer card, tinted contrast pane) */
+    .split-editorial {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: start;
+      padding-top: 24px;
+      border-top: 2px solid var(--line-strong);
+    }
+
+    .split-copy p {
+      margin: 0 0 14px;
+      color: var(--ink-soft);
+    }
+
+    .mechanism-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px 22px 20px;
+    }
+
+    .mechanism-panel h3 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .compare-row {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .compare-row.is-new {
+      background: var(--tint-blue);
+      border-color: var(--accent);
+    }
+
+    .compare-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .badge-old {
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .badge-new {
+      background: var(--hl);
+      color: var(--hl-ink);
+    }
+
+    .compare-row p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.58;
+    }
+
+    /* Block 2: Data Table + Bar Visualization + Risk Strip */
+    .data-slab {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 22px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    table.data-table thead {
+      background: var(--table-head);
+    }
+
+    table.data-table th {
+      padding: 12px 14px;
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line-strong);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-note {
+      margin: -12px 0 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Visual Bar Comparison */
+    .rank-bars {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      border: 1px solid var(--line);
+    }
+
+    .rank-bars-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 90px;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-label {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--bar-track);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .bar-fill.fill-muted {
+      width: 89%;
+      background: var(--bar-muted);
+    }
+
+    .bar-fill.fill-teal {
+      width: 32%;
+      background: var(--accent2);
+    }
+
+    .bar-fill.fill-blue {
+      width: 14%;
+      background: var(--accent);
+    }
+
+    .bar-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--ink);
+    }
+
+    /* Dual Confidence + Risk Grid */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .trust-box {
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--tint-teal);
+    }
+
+    .trust-box.is-risk {
+      background: var(--tint-amber);
+      border-color: var(--accent3);
+    }
+
+    .trust-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .trust-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.62;
+    }
+
+    /* Block 3: Deep Dark Feature Band (Evolution & Live Cell Timeline) */
+    .dark-band {
+      background: var(--dark-band-bg);
+      color: var(--dark-band-ink);
+      border-radius: 18px;
+      padding: 32px 32px 30px;
+      border: 1px solid var(--dark-band-line);
+      box-shadow: var(--shadow);
+    }
+
+    .dark-band h2 {
+      color: var(--dark-band-ink);
+    }
+
+    .dark-band .sec-kicker {
+      color: var(--dark-band-accent);
+    }
+
+    .dark-band-lead {
+      margin: 0 0 22px;
+      color: var(--dark-band-muted);
+      font-size: 0.98rem;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .step-card {
+      background: var(--dark-band-card);
+      border: 1px solid var(--dark-band-line);
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--dark-band-accent2);
+      margin-bottom: 8px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--dark-band-ink);
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--dark-band-muted);
+      line-height: 1.62;
+    }
+
+    .dark-conclusion {
+      padding: 14px 18px;
+      border-left: 4px solid var(--dark-band-accent2);
+      background: var(--dark-band-card);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.95rem;
+      color: var(--dark-band-ink);
+      margin: 0;
+    }
+
+    /* Block 4: Ecosystem Asymmetric Strip */
+    .eco-strip {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      padding: 26px 0 8px;
+      border-top: 2px solid var(--line-strong);
+    }
+
+    .eco-col-left {
+      border-left: 4px solid var(--accent2);
+      padding-left: 20px;
+    }
+
+    .eco-col-left p,
+    .eco-col-right p {
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+    }
+
+    .species-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 16px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .species-list li {
+      background: var(--tint-teal);
+      color: var(--hl2-ink);
+      border: 1px solid var(--line);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .agent-callout {
+      background: var(--tint-violet);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent4);
+      border-radius: 0 12px 12px 0;
+      padding: 20px 22px;
+    }
+
+    .agent-callout h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .agent-flow {
+      margin: 12px 0 0;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px dashed var(--accent4);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--hl4-ink);
+    }
+
+    /* Block 5: Mosaic Takeaways */
+    .takeaways-wrap {
+      margin-top: 12px;
+    }
+
+    .takeaways-mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .takeaway-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .tile-badge {
+      flex: 0 0 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .tb-1 { background: var(--hl); color: var(--hl-ink); }
+    .tb-2 { background: var(--hl2); color: var(--hl2-ink); }
+    .tb-3 { background: var(--hl3); color: var(--hl3-ink); }
+    .tb-4 { background: var(--hl4); color: var(--hl4-ink); }
+
+    .takeaway-tile h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+
+    .takeaway-tile p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      line-height: 1.62;
+    }
+
+    /* Divider before Translation */
+    .section-divider {
+      margin: 56px 0 42px;
+      border: 0;
+      border-top: 2px solid var(--line-strong);
+    }
+
+    /* Full Translation Section */
+    #translation {
+      max-width: 76ch;
+      margin: 0 auto;
+    }
+
+    #translation > h2 {
+      font-size: 1.75rem;
+      margin: 0 0 24px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid var(--accent);
+      color: var(--ink);
+    }
+
+    #translation h3 {
+      font-size: 1.32rem;
+      margin: 34px 0 14px;
+      color: var(--ink);
+      line-height: 1.38;
+    }
+
+    #translation p {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    .trans-byline {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .trans-deck {
+      font-size: 1.12rem;
+      line-height: 1.7;
+      color: var(--ink-soft);
+      border-left: 3px solid var(--line-strong);
+      padding-left: 16px;
+      margin: 0 0 26px;
+    }
+
+    .trans-list {
+      margin: 12px 0 20px;
+      padding-left: 22px;
+      color: var(--ink);
+    }
+
+    .trans-list li {
+      margin-bottom: 10px;
+      line-height: 1.8;
+    }
+
+    .trans-callout {
+      margin: 22px 0;
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.96rem;
+      color: var(--ink-soft);
+    }
+
+    .trans-callout p {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      line-height: 1.72;
+      color: var(--ink-soft);
+    }
+
+    .trans-callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .trans-ack {
+      margin-top: 36px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .trans-ack p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.78;
+    }
+
+    /* Source Figures */
+    .source-figure {
+      margin: 28px 0 32px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .source-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .source-figure figcaption {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        padding: 28px 22px 24px;
+      }
+      .metric-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-editorial,
+      .eco-strip,
+      .trust-grid,
+      .timeline-grid,
+      .takeaways-mosaic {
+        grid-template-columns: 1fr;
+      }
+      .data-slab,
+      .dark-band {
+        padding: 22px 18px;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .bar-val {
+        text-align: left;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+  <style id="airs-source-image-theme-style">
+    .source-figure .source-image-dark {
+      display: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .source-figure .source-image-light {
+        display: none;
+      }
+      :root:not([data-theme="light"]) .source-figure .source-image-dark {
+        display: block;
+      }
+    }
+    :root[data-theme="dark"] .source-figure .source-image-light {
+      display: none;
+    }
+    :root[data-theme="dark"] .source-figure .source-image-dark {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-light {
+      display: block;
+    }
+    :root[data-theme="light"] .source-figure .source-image-dark {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page-shell">
+<header class="hero">
+<div class="hero-meta">
+<span class="hero-tag">Google DeepMind · Science</span>
+<span>2026 年 12 月 10 日</span>
+<span>AlphaFold Kinome 团队</span>
+</div>
+<h1>AlphaFold Kinome：绘制细胞内部的布线图</h1>
+<p class="en-title">AlphaFold Kinome: Mapping the internal wiring of the cell</p>
+<div class="tldr-box">
+<span class="tldr-label">一句话总括</span>
+<p>Google DeepMind 基于 AlphaFold 3 将激酶、全长靶蛋白与关键化学辅因子在三维空间联合建模，首次以高可信度大规模补全超过 95% 未知的细胞激酶信号布线图，并将该能力以 1.5 亿条免费预测与 AI 代理技能向全球开放。</p>
+</div>
+</header>
+<section aria-label="核心关键数据" class="metric-band">
+<div class="metric-item m-amber">
+<div class="metric-val">&gt;95%</div>
+<div class="metric-title">未知激酶调控位点</div>
+<div class="metric-note">跨物种已知蛋白磷酸化位点中，绝大多数尚未查明对应激酶</div>
+</div>
+<div class="metric-item m-teal">
+<div class="metric-val">Top 12</div>
+<div class="metric-title">人类测试平均排名</div>
+<div class="metric-note">对比湿实验肽段筛选的 Top 33，候选验证清单缩短近 2/3</div>
+</div>
+<div class="metric-item m-violet">
+<div class="metric-val">第 4 位</div>
+<div class="metric-title">跨 10 亿年零样本排名</div>
+<div class="metric-note">零酵母训练数据，在裂殖酵母 109 种活性激酶中达中位第 4</div>
+</div>
+<div class="metric-item m-blue">
+<div class="metric-val">1.5 亿+</div>
+<div class="metric-title">免费开放预测规模</div>
+<div class="metric-note">覆盖人类及 5 种模式生物，已上线 EMBL-EBI AlphaFold Database</div>
+</div>
+</section>
+<section class="summary-section split-editorial">
+<div class="split-copy">
+<span class="sec-kicker k-blue">核心突破 · 从静态结构到瞬时网络</span>
+<h2>三维联合建模补上了短肽筛选丢失的物理拼图</h2>
+<p>激酶通过添加化学磷酸标签来开关靶蛋白，掌控细胞生长、分裂与 DNA 修复。然而，跨物种已知蛋白磷酸化位点中，有<span class="hl3">超过 95%</span>仍不知道由哪种激酶负责。</p>
+<p>传统湿实验逐一验证耗时极长，常用的短肽筛选也只能测试局部蛋白片段，无法反映全长蛋白的折叠形态。此前的 AlphaFold 虽然能精准预测静态结构，却看不到活细胞中的瞬时互作。</p>
+<p>AlphaFold Kinome 基于 <span class="hl">AlphaFold 3</span>，将激酶、全长靶蛋白与必需化学辅因子放入同一三维交互单元中联合预测，得以捕捉<span class="hl">远端对接（docking）</span>等短肽方法遗漏的关键物理效应。</p>
+<div class="lead-insight">
+<strong>认知转变：</strong>AI 结构生物学正在跨越“单蛋白静态构象”的边界，直接求解活细胞内短寿命、动态耦合的信号传递网络。
+        </div>
+</div>
+<div class="mechanism-panel">
+<h3>建模范式对比</h3>
+<div class="compare-row">
+<span class="compare-badge badge-old">传统短肽筛选</span>
+<p>逐一测试激酶与短蛋白片段；成本高、耗时长，无法呈现全长蛋白三维折叠与远端对接。</p>
+</div>
+<div class="compare-row">
+<span class="compare-badge badge-old">静态结构预测（如传统 AlphaFold）</span>
+<p>能精准还原单个蛋白三维结构，但缺少蛋白质在活体中瞬时相遇与酶促修饰的信号关系。</p>
+</div>
+<div class="compare-row is-new">
+<span class="compare-badge badge-new">AlphaFold Kinome（三维联合建模）</span>
+<p>将激酶 + 全长靶蛋白 + 化学辅因子联合建模，同时输出候选激酶排序与双维度置信度评分。</p>
+</div>
+</div>
+</section>
+<section class="summary-section data-slab">
+<span class="sec-kicker k-teal">基准评测与置信度校准</span>
+<h2>筛选量缩减近三分之二，并用主动弃权避开实验噪声</h2>
+<p>团队在未见过的全新人类位点上，针对全部 <span class="hl2">372 种活性人类丝氨酸/苏氨酸激酶</span>（负责细胞超 <span class="hl2">90%</span> 的磷酸标签）进行了评估。AlphaFold Kinome 全面超越湿实验肽段筛选、领先序列模型与通用版 AlphaFold 3。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>评测维度 / 物种范围</th>
+<th>评估基准与对象</th>
+<th>AlphaFold Kinome 表现</th>
+<th>参照对比 / 实践意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人类未见位点（总体）</td>
+<td>372 种活性丝氨酸/苏氨酸激酶</td>
+<td>已知激酶平均排在<strong>前 12 名</strong></td>
+<td>湿实验肽段筛选为<strong>前 33 名</strong>；实验筛选清单缩减近 2/3</td>
+</tr>
+<tr>
+<td>人类高可信子集</td>
+<td>极高（Very High）可信度等级</td>
+<td>真正激酶中位排名<strong>第 5 位</strong></td>
+<td>接近实验真值（ground-truth）水平</td>
+</tr>
+<tr>
+<td>人类可信覆盖率</td>
+<td>前 4 个可信等级（共 5 级）</td>
+<td>覆盖约 <strong>80%</strong> 已编目人类位点</td>
+<td>绝大多数已知人类位点均获得可靠排序支撑</td>
+</tr>
+<tr>
+<td>裂殖酵母零样本预测</td>
+<td>109 种活性酵母激酶（零酵母训练样本）</td>
+<td>真正激酶中位排名<strong>第 4 位</strong></td>
+<td>击败肽段筛选，在可信位点上接近实验真值</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：表中排名越低代表预测越精准；数据范围均来自原文在人类（372 种激酶）与裂殖酵母（109 种激酶）上的评测结果。</p>
+<div class="rank-bars">
+<p class="rank-bars-title">人类测试位点：已知激酶在 372 个候选者中的典型排名（越短越好）</p>
+<div class="bar-row">
+<div class="bar-label">湿实验肽段筛选（平均）</div>
+<div class="bar-track"><div class="bar-fill fill-muted"></div></div>
+<div class="bar-val">Top 33</div>
+</div>
+<div class="bar-row">
+<div class="bar-label">AlphaFold Kinome（平均）</div>
+<div class="bar-track"><div class="bar-fill fill-teal"></div></div>
+<div class="bar-val">Top 12</div>
+</div>
+<div class="bar-row">
+<div class="bar-label">极高可信度位点（中位）</div>
+<div class="bar-track"><div class="bar-fill fill-blue"></div></div>
+<div class="bar-val">Rank 5</div>
+</div>
+</div>
+<div class="trust-grid">
+<div class="trust-box">
+<h3>双层置信度校准体系</h3>
+<p><strong>成对相互作用概率</strong>衡量单个激酶与靶位点的匹配强度；<strong>位点可信度评分</strong>估算前 10 名候选者包含的真激酶数量，并划分为“极低”至“极高”五级，辅助排定湿实验优先级。</p>
+</div>
+<div class="trust-box is-risk">
+<h3>风险控制：主动弃权规避实验假象</h3>
+<p>面对<span class="hl3">极低（Very Low）</span>可信位点，模型会直接标记弃权而非硬猜。在人类质谱数据中，低可信评分与高噪声检测高度相关，弃权机制能保护学者避开弱预测与实验伪影。</p>
+</div>
+</div>
+<div class="lead-insight i-teal">
+<strong>洞见：</strong>科学 AI 的可用性不只取决于榜单均值，更取决于能否识别自身的盲区与数据噪声——“知道何时不猜”直接决定了实验室排期成本。
+      </div>
+</section>
+<section class="summary-section dark-band">
+<span class="sec-kicker">跨物种泛化与活细胞实证</span>
+<h2>仅凭人鼠数据学到的三维物理，跨 10 亿年进化在活体酵母中获证</h2>
+<p class="dark-band-lead">过去全激酶组筛选高度偏向人类与小鼠，其他物种几乎没有信号图谱。由于三维结合遵循普适物理规律，模型无需见过任何酵母样本就能完成零样本推理，并经由湿实验验证发现了全新调控靶点。</p>
+<div class="timeline-grid">
+<div class="step-card">
+<span class="step-num">STEP 01 · 训练基础</span>
+<h3>仅限人鼠数据训练</h3>
+<p>模型训练完全未包含酵母数据，仅从人类与小鼠数据中学习激酶识别底物的三维物理法则。</p>
+</div>
+<div class="step-card">
+<span class="step-num">STEP 02 · 零样本迁移</span>
+<h3>跨 10 亿年重建通路</h3>
+<p>面对序列相似度极低的裂殖酵母，在 109 种活性激酶中将真激酶排至中位第 4 位，从零还原经典信号通路并标出细胞分裂通路缺口。</p>
+</div>
+<div class="step-card">
+<span class="step-num">STEP 03 · 活细胞闭环</span>
+<h3>数分钟验证 Ark1 新靶点</h3>
+<p>与 Francis Crick 研究所 Sir Paul Nurse 实验室合作，快速关闭细胞分裂激酶 Ark1 后数分钟内，新预测的染色体分离与核 RNA 加工靶点即失去磷酸标签。</p>
+</div>
+</div>
+<p class="dark-conclusion"><strong>为什么这很重要：</strong>零样本跨物种泛化打破了模式生物数据极度不均衡的历史瓶颈，证明基于物理规律的 AI 预测已能指导活细胞实验产出前所未见的生物学发现。</p>
+</section>
+<section class="summary-section eco-strip">
+<div class="eco-col-left">
+<span class="sec-kicker k-teal">全球科研基础设施</span>
+<h2>逾 1.5 亿条预测免费开放，覆盖六大物种</h2>
+<p>Google DeepMind 联合 <span class="hl2">EMBL-EBI</span>，已在 AlphaFold Database 中免费提供非商业研究用途的预计算结果。蛋白三维结构上的磷酸化位点现在直接附带排序与置信度清单。</p>
+<ul class="species-list">
+<li>人类</li>
+<li>小鼠</li>
+<li>果蝇</li>
+<li>线虫</li>
+<li>出芽酵母</li>
+<li>裂殖酵母</li>
+</ul>
+<p>这让研究者能够把原本耗时数月的盲筛压缩为数日的靶向实验。</p>
+</div>
+<div class="eco-col-right">
+<div class="agent-callout">
+<span class="sec-kicker k-violet">多尺度 AI 代理工作流</span>
+<h3>结合 Google Antigravity 补全活细胞时空上下文</h3>
+<p>三维化学结构只能回答“能否结合”，活细胞内两个蛋白还必须在正确组织、区室与时间点相遇。新推出的 <span class="hl4">AlphaFold Kinome 科学技能</span>让可解释 AI 代理把三维预测与表达量、亚细胞定位及 <span class="hl4">AlphaGenome</span> 等模型打通。</p>
+<p>在癌症验证案例中，Antigravity 内的 Gemini 代理结合公开癌症数据集，成功还原了一条容易被肽段筛选遗漏的已知通路。</p>
+<div class="agent-flow">抑癌基因突变 → 激酶信号传递 → 代谢调控因子（快速生成可检验假设）</div>
+</div>
+</div>
+</section>
+<section class="summary-section takeaways-wrap">
+<span class="sec-kicker k-violet">全文综合</span>
+<h2>最值得带走的 4 条洞见</h2>
+<div class="takeaways-mosaic">
+<div class="takeaway-tile">
+<div class="tile-badge tb-1">1</div>
+<div>
+<h3>从“静态结构”跃迁至“动态信号布线”</h3>
+<p>借助全长蛋白与辅因子的三维联合建模，AI 开始系统性地填补超过 95% 未知的激酶调控关系，补上了通往“虚拟细胞”的关键中间层。</p>
+</div>
+</div>
+<div class="takeaway-tile">
+<div class="tile-badge tb-2">2</div>
+<div>
+<h3>筛选效率提升与噪声隔离同等关键</h3>
+<p>将人类候选范围从 Top 33 压至 Top 12 固然大幅节省成本，而对“极低可信度”位点主动弃权以过滤质谱伪影，才是模型可信赖的核心保障。</p>
+</div>
+</div>
+<div class="takeaway-tile">
+<div class="tile-badge tb-3">3</div>
+<div>
+<h3>学会三维物理规律就能跨越 10 亿年进化</h3>
+<p>仅用人鼠数据训练便在裂殖酵母中零样本达到中位第 4 名并获活细胞实证，说明物理底层泛化有望惠及大量缺乏实验数据的非模式生物。</p>
+</div>
+</div>
+<div class="takeaway-tile">
+<div class="tile-badge tb-4">4</div>
+<div>
+<h3>单点科学模型正演变为可编排的 AI 科研代理</h3>
+<p>结构预测与表达、定位、基因组模型及癌症数据通过 Antigravity 技能无缝衔接，科研人员能够直接从基因突变推导出具体可验证的机制假设。</p>
+</div>
+</div>
+</div>
+</section>
+<hr class="section-divider"/>
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt="An abstract 3D illustration of a network of smooth, glossy blue and orange bean-like shapes connected by thin lines over a light grid background." decoding="async" height="810" loading="lazy" src="https://lh3.googleusercontent.com/BYvL9-IMbpYb8GmK80ZaLwWSXt065bePPRnL5P8lcV4gKRSMBDpr9a2EtGPke_xU-ihg-94eb3Kryxqj3y4zE_E5wQgf6aKKeifE83ytshwewaPJ=w1440-h810-n-nu" width="1440"/></figure>
+<p class="trans-byline">AlphaFold Kinome 团队</p>
+<p class="trans-deck">我们的新模型能够预测激酶如何开关蛋白质以协调细胞决策，帮助深化对疾病机制的理解。</p>
+<p>今天，我们正式推出 AlphaFold Kinome——一种能够揭示生命细胞信号传递网络的新型分子生物学模型。生物学面临的一项根本挑战，在于阐明细胞如何解读并响应外部环境的变化（例如温度波动或营养匮乏）以及内部信号（例如细胞应激与 DNA 损伤）。AlphaFold Kinome 基于 AlphaFold 3 构建，能够预测细胞内的信号酶——即激酶（kinases，统称为激酶组，kinome）——如何拨动协调细胞反应的分子开关。这有助于我们更深入地理解细胞的运作方式，以及癌症等疾病的致病机制。</p>
+<p>我们与欧洲分子生物学实验室旗下的欧洲生物信息学研究所（EMBL-EBI）合作，在 AlphaFold Database 中发布了涵盖六个物种（人类与五种模式生物）的超过 1.5 亿条激酶信号预测结果，同时推出了适用于 Google Antigravity 的 AlphaFold Kinome 科学技能（Science Skill）。</p>
+<h3>借助蛋白质结构破译细胞信号</h3>
+<p>激酶通过在特定位点添加化学磷酸标签来调控靶蛋白。目前，若要确切证实某种激酶究竟修饰了哪个蛋白质，仍需要复杂且耗时的湿实验检测。一种更快的近似做法是逐一考察激酶，将其与被称为肽段（peptides）的短蛋白质片段进行测试，再据此推断激酶与蛋白质之间的相互作用。</p>
+<p>然而，即便是这种短肽筛选方法依然耗时且成本高昂，并且无法完整捕捉全长蛋白质在三维空间中折叠与相遇的方式。AlphaFold 等 AI 模型已经实现了蛋白质三维结构的精准预测，但这些静态预测并未展示蛋白质在活体生物中如何发生瞬时相互作用。</p>
+<p>因此，在跨物种已知的蛋白质磷酸化位点中，科学家至今仍不清楚超过 95% 的位点究竟由哪种激酶拨动开关。缺少这张细胞布线图，我们就无法追踪细胞如何协调生长、分裂或修复 DNA 损伤等复杂决策，也难以理解信号故障如何驱动癌症等疾病。</p>
+<p>借助 AlphaFold Kinome，我们现在可以着手绘制细胞的布线图，预测不同生物体内激酶如何调控蛋白质，并为每一次短暂的激酶相互作用给出置信度评分，推动研究从静态结构迈向网络生物学。为此，该模型依托 AlphaFold 3，将激酶、全长靶蛋白以及必需的化学辅因子作为一个整体在三维空间中联合建模。</p>
+<div class="trans-callout">
+<p>AlphaFold Kinome 能够预测这张布线图中缺失的连接，其中绝大多数目前仍属未知。细胞正是通过一连串激酶来传递生长指令或 DNA 损伤等信号，从而开启或关闭靶蛋白。</p>
+</div>
+<p>由于该模型在三维空间中将多个组分视为一个统一的相互作用整体，它能够捕捉短肽筛选所遗漏的物理效应，包括激酶与蛋白底物之间的远端对接（docking）相互作用。</p>
+<p>为了在实验数据最丰富的领域检验模型表现，我们在未见过的全新人类位点上对其进行了评估，候选范围覆盖全部 372 种活性人类丝氨酸和苏氨酸激酶——细胞内超过 90% 的磷酸标签均由这类酶添加。结果显示，AlphaFold Kinome 的表现优于湿实验肽段筛选和领先的基于序列的模型。</p>
+<h3>科学家可以信赖的前沿预测</h3>
+<p>单个蛋白靶位点可能受到一种或多种激酶的调控。针对每个位点，AlphaFold Kinome 都会将所有候选激酶按可能性从高到低排序。我们测量了排名最高的已知激酶在这些排序中的位置，发现在测试位点上，已知激酶平均会进入前 12 名预测结果，而湿实验肽段筛选仅为前 33 名。这能将生物学家需要验证的常规候选名单缩减近三分之二。</p>
+<p>不过，并非每个位点都同样容易预测。对某些位点来说，正确的激酶就排在榜单最前列，而另一些位点则要难判断得多。与 AlphaFold Database 类似，AlphaFold Kinome 为排序结果配备了两种评分，帮助生物学家判断模型何时对预测充满信心、何时应当保持谨慎：</p>
+<ul class="trans-list">
+<li><strong>成对相互作用概率（Pairwise interaction probability）</strong>：评估每一种单独的激酶与给定靶位点的匹配强度。</li>
+<li><strong>位点可信度评分（Site trust score）</strong>：估算某蛋白位点最可能的前 10 种激酶中包含多少个真正的激酶搭档，并据此将位点划分为从“极低（Very Low）”到“极高（Very High）”五个等级。位点可信度评分越高，说明模型预测的置信度越高。</li>
+</ul>
+<p>模型排名前四的可信等级覆盖了约 80% 的已编目人类蛋白位点。在人类的“极高（Very High）”可信等级中，真正激酶的中位排名达到第 5 位，接近实验真值（ground-truth）的准确度。</p>
+<p>这些置信度评分使研究人员能够优先决定在实验室中验证哪些激酶-靶蛋白对。更重要的是，对于“极低（Very Low）”可信度位点，可信等级会将其标记为建议弃权（abstention），而不是促使科学家依赖不可靠的猜测。在人类质谱（mass-spectrometry）测量数据中，低可信度评分往往与充满噪声的实验检测结果相关；因此，主动弃权既能避免科学家误信弱预测，也能防止他们追逐实验假象。</p>
+<div class="trans-callout">
+<p><strong>AlphaFold Kinome 优于湿实验肽段筛选、基于序列的模型以及通用版 AlphaFold 3，并提供附带置信度支撑的激酶排序。</strong></p>
+<p>在测试位点中，AlphaFold Kinome 平均能将已知激酶排在 372 个候选者的前 12 位。数值越低越好。</p>
+</div>
+<figure class="source-figure" data-source-image="1"><img alt="Line graph demonstrating that model accuracy improves with higher site trust scores: the true kinase rank (MTKR, blue) decreases from 50 to 5, while Acc@10 (orange) increases from 20% to 80%." class="source-image source-image-light" decoding="async" height="976" loading="lazy" src="https://lh3.googleusercontent.com/UtBh_xvDmIZi37gYPlwYervc9_MdDohTpdvtw1CP85gPC4FFizyBdDupF6wWCfNkKKSHQsMjS9l06oEI5Zt2wf1lw8--mHekhuK83bw4NK6XI9MN_Q=w1440" width="1440"/><img alt="Line graph demonstrating that model accuracy improves with higher site trust scores: the true kinase rank (MTKR, blue) decreases from 50 to 5, while Acc@10 (orange) increases from 20% to 80%." class="source-image source-image-dark" decoding="async" height="976" loading="lazy" src="https://lh3.googleusercontent.com/m1dyoSoG_dIHR99lec_swaQ3kFCntHWxPGpcU7IS2tCSN9ATAdSb04uat0k3sWiSxAoN4qJe0udIB1-i3d-YmHKUPEJRz6wD8ID9ZFwfdO1XpOMZYQ=w1440" width="1440"/>
+<figcaption>AlphaFold Kinome 会自行评估置信度。随着可信度上升，其预测表现越来越好；面对可信度最低的位点，模型会主动标记而不是盲目猜测。</figcaption>
+</figure>
+<h3>跨越逾 10 亿年进化重建信号通路</h3>
+<p>全激酶组范围的肽段筛选非常耗费资源，因此历史上一直偏向人类和小鼠的激酶。这意味着其他生物几乎没有现成的信号传导图谱。尽管 AlphaFold Kinome 仅在人类和小鼠数据上训练，但它掌握了激酶识别靶蛋白所共有的三维物理规律，从而能够预测从未见过的物种中的信号网络。</p>
+<p>为了展示这种泛化能力，我们使用该模型预测了裂殖酵母（<em>Schizosaccharomyces pombe</em>）中的信号传导。这种生物在超过 10 亿年前就与哺乳动物分化，与我们在蛋白质序列上的相似度极低。</p>
+<p>在零酵母训练样本的情况下，AlphaFold Kinome 依然击败了肽段筛选预测。在全部 109 种活性酵母激酶中，它将真正激酶的中位排名推进至第 4 位，并在可信位点上达到接近实验真值的性能。这一准确度足以从零开始还原经典的酵母信号通路，并在一条保守且至关重要的细胞分裂通路中找出缺失的连接。</p>
+<p>为了在活细胞中检验这些预测，我们与弗朗西斯·克里克研究所（Francis Crick Institute）的保罗·纳斯爵士（Sir Paul Nurse）实验室展开合作。该团队对活体裂殖酵母进行了改造，使关键的细胞分裂激酶 Ark1 能够按需迅速关闭。在关闭 Ark1 后的短短几分钟内，我们新预测的靶蛋白就失去了磷酸标签。这些活细胞实验证实，参与染色体分离和核 RNA 加工的若干此前未知关联靶点出现了磷酸标签的快速丢失。这表明 Ark1 在细胞分裂期间发挥着更广泛的作用，也证明 AlphaFold Kinome 能够帮助研究人员发掘新的生物学知识。</p>
+<figure class="source-figure" data-source-image="2"><img alt="Diagram displaying six protein kinase-substrate interaction networks grouped by biological processes, such as stress response, nutrient sensing, and mitotic entry." class="source-image source-image-light" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/8OMimMmfNd7QYbTl/af-kinome__figure-03__light.svg"/><img alt="Diagram displaying six protein kinase-substrate interaction networks grouped by biological processes, such as stress response, nutrient sensing, and mitotic entry." class="source-image source-image-dark" decoding="async" loading="lazy" src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/original_images/ZeTFReoK5nEC6SXB/af-kinome__figure-03__dark.svg"/>
+<figcaption>在活细胞中检验 AlphaFold Kinome 的预测：AlphaFold Kinome 在零样本条件下还原了经典的酵母信号通路。虚线箭头表示此前未注释的连接，其中包括经活细胞实验证实的细胞分裂激酶 Ark1 的新预测靶点。</figcaption>
+</figure>
+<h3>解锁六个物种的全新生物学发现</h3>
+<p>为了让世界各地的科学家都能广泛获取并运用这些预测，我们在 AlphaFold Database 中面向非商业研究免费发布了预计算的 AlphaFold Kinome 预测结果，涵盖人类及五种模式生物：小鼠、果蝇、线虫、出芽酵母和裂殖酵母。</p>
+<p>在数据库中，任意相关三维蛋白质结构上的磷酸化位点，现在都附带了一份经过排序且带有置信度评分的候选激酶精简名单，帮助研究者从零开始绘制信号通路。</p>
+<p>三维化学结构告诉我们某种激酶是否能够修饰某个靶点，但在活细胞内部，这两种蛋白质还必须在正确的组织、细胞区室和恰当的时间点相遇。借助 Google Antigravity 上的 AlphaFold Kinome 技能，研究者可以跨越分子尺度将生物学信息连接起来：可解释的 AI 代理（AI agents）能够把我们的三维预测与细胞表达数据、定位信息以及 AlphaGenome 等互补模型结合起来。</p>
+<p>例如，我们在 Antigravity 中指派一个 Gemini 代理，将 AlphaFold Kinome 与公开癌症数据集结合，追踪某种抑癌基因的突变如何经由激酶信号通路关联到一个代谢调控因子。该代理成功还原了一条生物学上业已确立的通路，而其中的激酶环节恰恰容易被肽段筛选模型遗漏。这展示了科研人员如何从一个癌症突变出发，迅速推进到具体且可检验的信号通路假设。</p>
+<h3>破译细胞</h3>
+<p>AlphaFold Kinome 能够通盘审视其建模激酶的全部预测概率，使跨进化的细胞信号传导成为一个可在计算上求解的研究领域，也意味着我们能够更深入地理解复杂细胞的运作机制。</p>
+<p>将基因组、静态三维结构与动态信号网络串联起来，也让生物学向“虚拟细胞（virtual cell）”又迈近了一步——即构建一个预测模型，刻画数千种分子如何作为一个有机整体协同运转。</p>
+<p>我们期待看到科研人员利用 AlphaFold Database 的这些新增内容，绘出尚未探明的信号通路，将耗时数月的筛选工作转化为短短数日的靶向实验，并在健康、农业和疾病领域不断深化对生命的理解。</p>
+<h3>深入了解 AlphaFold Kinome</h3>
+<ul class="trans-list">
+<li>在 EMBL-EBI AlphaFold Database 中探索 AlphaFold Kinome 预测结果</li>
+<li>阅读我们的预印本论文</li>
+<li>在 Google Antigravity 中探索 AlphaFold Kinome 技能</li>
+</ul>
+<div class="trans-ack">
+<h3>致谢</h3>
+<p>核心研究工作由 Souradeep Basu、Michal Zielinski 和 Yannis Assael 与弗朗西斯·克里克研究所（Francis Crick Institute）的 Joseph Curran 及 Sir Paul Nurse 共同完成，并得到了 Anne Mottram、Natasha Latysheva、Josh Abramson、Nigel Leung、Zoi Tsangalidou、Charlie Taylor、Sebastian Nowozin、Lindsay Willmore、Andrew Cowie、Akvilė Žemgulytė、John Jumper、Demis Hassabis 和 Pushmeet Kohli 的贡献与指导，以及来自 Google DeepMind 和 Isomorphic Labs 同事的广泛支持。</p>
+<p>我们感谢弗朗西斯·克里克研究所质谱与蛋白质组学科学技术平台（Mass Spectrometry and Proteomics Science Technology Platform）提供的实验支持，以及 EMBL-EBI 的 Sameer Velankar、Jen Fleming 与 AlphaFold Database、PDBe 和 UniProt 团队在整合与托管这些激酶组预测结果方面所作的努力。</p>
+<p>我们同时感谢 Žiga Avsec、Adam Gayoso、Ali Cowen-Rivers、Agata Laydon、Joshua Pan、Matteo Perino、Alexander Karollus、Kyle Taylor、Augustin Žídek、James Spencer、Jacob Kelly、Jean-Baptiste Lespiau、Sebastian Bodenstein、Sukhdeep Singh、Abi Ramanan、Uchechi Okereke、Francesca Pietra、Rebecca Cripps、Risha Patel 和 Elisa Wong 提供的支持、工程贡献与反馈。</p>
+<p>最后，我们感谢 Adriana Fernandez Lara、Alex Wilkins、Chris Kwaku-Abdullahi、Danielle Breen、Dimple Vijaykumar、Evie Gray、Kathryn Seager 和 Muinat Abdul 在传播这项工作方面提供的专业支持。</p>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
