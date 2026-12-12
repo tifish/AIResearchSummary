@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>缓解电网拥堵 — Easing power grid congestion</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #161c24;
+    --muted: #526071;
+    --line: #dce2ea;
+
+    --accent: #0f62fe;
+    --accent2: #d95d1e;
+    --accent3: #0d8a5f;
+    --accent4: #6941c6;
+
+    --accent-soft: #eaf1ff;
+    --accent2-soft: #fff1e8;
+    --accent3-soft: #e7f8f1;
+    --accent4-soft: #f2edff;
+
+    --hl: #fff1b8;
+    --hl-ink: #3d2800;
+    --hl2: #d9f3ea;
+    --hl2-ink: #07422d;
+
+    --hero-bg: #eef4fc;
+    --hero-border: #c9dbf7;
+    --tldr-bg: #ffffff;
+    --dark-band: #131c2e;
+    --dark-band-card: #1c2840;
+    --dark-band-ink: #f1f5fb;
+    --dark-band-muted: #b4c2d8;
+    --dark-band-line: #2d3e5e;
+
+    --table-head: #f0f4f8;
+    --table-row-alt: #fafbfd;
+    --horizon-bg: #f0f3f7;
+    --mosaic-bg: #ffffff;
+    --trans-bg: #ffffff;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #161c24;
+    --muted: #526071;
+    --line: #dce2ea;
+
+    --accent: #0f62fe;
+    --accent2: #d95d1e;
+    --accent3: #0d8a5f;
+    --accent4: #6941c6;
+
+    --accent-soft: #eaf1ff;
+    --accent2-soft: #fff1e8;
+    --accent3-soft: #e7f8f1;
+    --accent4-soft: #f2edff;
+
+    --hl: #fff1b8;
+    --hl-ink: #3d2800;
+    --hl2: #d9f3ea;
+    --hl2-ink: #07422d;
+
+    --hero-bg: #eef4fc;
+    --hero-border: #c9dbf7;
+    --tldr-bg: #ffffff;
+    --dark-band: #131c2e;
+    --dark-band-card: #1c2840;
+    --dark-band-ink: #f1f5fb;
+    --dark-band-muted: #b4c2d8;
+    --dark-band-line: #2d3e5e;
+
+    --table-head: #f0f4f8;
+    --table-row-alt: #fafbfd;
+    --horizon-bg: #f0f3f7;
+    --mosaic-bg: #ffffff;
+    --trans-bg: #ffffff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1118;
+      --card: #141c27;
+      --ink: #e8eef6;
+      --muted: #98a8bc;
+      --line: #263345;
+
+      --accent: #589cff;
+      --accent2: #ff8c52;
+      --accent3: #36d399;
+      --accent4: #b08cff;
+
+      --accent-soft: #16253d;
+      --accent2-soft: #2e1d14;
+      --accent3-soft: #112b22;
+      --accent4-soft: #241b38;
+
+      --hl: #3d2f0e;
+      --hl-ink: #ffe08a;
+      --hl2: #113428;
+      --hl2-ink: #7df0c4;
+
+      --hero-bg: #111b2a;
+      --hero-border: #253852;
+      --tldr-bg: #162131;
+      --dark-band: #0a0f17;
+      --dark-band-card: #131d2d;
+      --dark-band-ink: #eef4fc;
+      --dark-band-muted: #9db0c9;
+      --dark-band-line: #24354e;
+
+      --table-head: #192434;
+      --table-row-alt: #111822;
+      --horizon-bg: #101722;
+      --mosaic-bg: #141c27;
+      --trans-bg: #121923;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0c1118;
+    --card: #141c27;
+    --ink: #e8eef6;
+    --muted: #98a8bc;
+    --line: #263345;
+
+    --accent: #589cff;
+    --accent2: #ff8c52;
+    --accent3: #36d399;
+    --accent4: #b08cff;
+
+    --accent-soft: #16253d;
+    --accent2-soft: #2e1d14;
+    --accent3-soft: #112b22;
+    --accent4-soft: #241b38;
+
+    --hl: #3d2f0e;
+    --hl-ink: #ffe08a;
+    --hl2: #113428;
+    --hl2-ink: #7df0c4;
+
+    --hero-bg: #111b2a;
+    --hero-border: #253852;
+    --tldr-bg: #162131;
+    --dark-band: #0a0f17;
+    --dark-band-card: #131d2d;
+    --dark-band-ink: #eef4fc;
+    --dark-band-muted: #9db0c9;
+    --dark-band-line: #24354e;
+
+    --table-head: #192434;
+    --table-row-alt: #111822;
+    --horizon-bg: #101722;
+    --mosaic-bg: #141c27;
+    --trans-bg: #121923;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.72;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* Inline highlights */
+  .hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .em-accent { color: var(--accent); font-weight: 700; }
+  .em-risk { color: var(--accent2); font-weight: 700; }
+  .em-opp { color: var(--accent3); font-weight: 700; }
+  .em-insight { color: var(--accent4); font-weight: 700; }
+
+  /* 1. Hero */
+  .hero {
+    background: var(--hero-bg);
+    border: 1px solid var(--hero-border);
+    border-top: 5px solid var(--accent);
+    border-radius: 14px;
+    padding: 30px 32px;
+    margin-bottom: 24px;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .pill-source {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--hero-border);
+  }
+
+  .pill-cat {
+    background: var(--accent3-soft);
+    color: var(--accent3);
+  }
+
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(28px, 4.2vw, 38px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .orig-title {
+    margin: 0 0 22px;
+    font-size: 16px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .tldr-box {
+    background: var(--tldr-bg);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tldr-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .tldr-box p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* 2. KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    border-top-width: 4px;
+    border-top-style: solid;
+  }
+
+  .kpi-risk { border-top-color: var(--accent2); }
+  .kpi-data { border-top-color: var(--accent); }
+  .kpi-opp  { border-top-color: var(--accent3); }
+
+  .kpi-num {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-risk .kpi-num { color: var(--accent2); }
+  .kpi-data .kpi-num { color: var(--accent); }
+  .kpi-opp  .kpi-num { color: var(--accent3); }
+
+  .kpi-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Section shared heading style */
+  .sec-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .sec-title {
+    margin: 0 0 14px;
+    font-size: 22px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  /* 3. Dark Mechanism Band */
+  .dark-band {
+    background: var(--dark-band);
+    color: var(--dark-band-ink);
+    border: 1px solid var(--dark-band-line);
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 28px;
+  }
+
+  .dark-band .sec-kicker {
+    color: var(--accent);
+  }
+
+  .dark-band .sec-title {
+    color: var(--dark-band-ink);
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 22px;
+    align-items: start;
+    margin-top: 16px;
+  }
+
+  .dark-copy p {
+    margin: 0 0 12px;
+    color: var(--dark-band-muted);
+    font-size: 15px;
+  }
+
+  .dark-copy strong {
+    color: var(--dark-band-ink);
+  }
+
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pipe-step {
+    background: var(--dark-band-card);
+    border: 1px solid var(--dark-band-line);
+    border-radius: 10px;
+    padding: 13px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .pipe-badge {
+    flex: 0 0 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  .pipe-step-2 .pipe-badge {
+    background: var(--accent4-soft);
+    color: var(--accent4);
+  }
+
+  .pipe-step-3 .pipe-badge {
+    background: var(--accent3-soft);
+    color: var(--accent3);
+  }
+
+  .pipe-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark-band-ink);
+    margin-bottom: 2px;
+  }
+
+  .pipe-desc {
+    font-size: 13px;
+    color: var(--dark-band-muted);
+    line-height: 1.5;
+  }
+
+  .dark-conclusion {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dark-band-line);
+    font-size: 15px;
+    color: var(--dark-band-ink);
+  }
+
+  .dark-conclusion strong {
+    color: var(--accent3);
+  }
+
+  /* 4. Benchmark Table Section */
+  .bench-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 28px;
+  }
+
+  .bench-section .sec-kicker {
+    color: var(--accent2);
+  }
+
+  .bench-intro {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  thead {
+    background: var(--table-head);
+  }
+
+  th {
+    padding: 12px 14px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .tag-model {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .tag-pst {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .tag-switch {
+    background: var(--accent3-soft);
+    color: var(--accent3);
+  }
+
+  .table-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  .bench-insight {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 15px;
+    margin: 0;
+  }
+
+  /* 5. Horizon / Reality Check Tracks */
+  .horizon-section {
+    background: var(--horizon-bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 28px;
+  }
+
+  .horizon-section .sec-kicker {
+    color: var(--accent3);
+  }
+
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0 18px;
+  }
+
+  .track-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left-width: 5px;
+    border-left-style: solid;
+    border-radius: 10px;
+    padding: 15px 18px;
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 14px;
+    align-items: baseline;
+  }
+
+  .track-short { border-left-color: var(--accent3); }
+  .track-long  { border-left-color: var(--accent); }
+  .track-gap   { border-left-color: var(--accent4); }
+
+  .track-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .track-short .track-label { color: var(--accent3); }
+  .track-long  .track-label { color: var(--accent); }
+  .track-gap   .track-label { color: var(--accent4); }
+
+  .track-body {
+    font-size: 15px;
+    margin: 0;
+  }
+
+  .horizon-conclusion {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* 6. Takeaways Mosaic */
+  .mosaic-section {
+    margin-bottom: 42px;
+  }
+
+  .mosaic-section .sec-kicker {
+    color: var(--accent4);
+  }
+
+  .mosaic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .mosaic-card {
+    background: var(--mosaic-bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .mosaic-num {
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  .m-1 .mosaic-num { background: var(--accent-soft); color: var(--accent); }
+  .m-2 .mosaic-num { background: var(--accent2-soft); color: var(--accent2); }
+  .m-3 .mosaic-num { background: var(--accent3-soft); color: var(--accent3); }
+  .m-4 .mosaic-num { background: var(--accent4-soft); color: var(--accent4); }
+
+  .mosaic-card h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .mosaic-card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* 7. Full Translation */
+  #translation {
+    background: var(--trans-bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px 40px 44px;
+  }
+
+  #translation > h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--line);
+    letter-spacing: -0.01em;
+  }
+
+  .trans-body {
+    max-width: 72ch;
+    margin: 22px auto 0;
+  }
+
+  .trans-byline {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+
+  .trans-subtitle {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.45;
+    margin: 0 0 22px;
+    padding-left: 14px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .trans-body h3 {
+    margin: 30px 0 12px;
+    font-size: 20px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .trans-body p {
+    margin: 0 0 16px;
+    font-size: 16px;
+    line-height: 1.82;
+    color: var(--ink);
+  }
+
+  .trans-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .source-figure {
+    margin: 24px 0;
+    text-align: center;
+  }
+
+  .source-figure img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+
+  .source-figure figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 760px) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .split-grid,
+    .mosaic-grid {
+      grid-template-columns: 1fr;
+    }
+    .track-item {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .hero,
+    .dark-band,
+    .bench-section,
+    .horizon-section,
+    #translation {
+      padding: 22px 20px;
+    }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="meta-row">
+      <span class="pill pill-source">Google DeepMind · The Energy Grids Team</span>
+      <span class="pill pill-cat">Research</span>
+      <span>2026 年 12 月 11 日</span>
+      <a href="https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion" target="_blank" rel="noopener noreferrer">查看英文原文</a>
+    </div>
+    <h1>缓解电网拥堵</h1>
+    <p class="orig-title">Easing power grid congestion</p>
+    <div class="tldr-box">
+      <span class="tldr-label">一句话总括</span>
+      <p>Google DeepMind 用<span class="hl2">物理约束图神经网络 + 可微潮流求解器</span>打造了 <strong>CANOS-PST</strong> 与 <strong>CANOS-Switch</strong>，将原本耗时过长的电网潮流控制与拓扑优化压缩至<span class="hl">毫秒级</span>，让运营商不必频繁依赖高成本发电调度即可释放现有线路的闲置容量。</p>
+    </div>
+  </header>
+
+  <section class="kpi-strip" aria-label="关键数据概览">
+    <div class="kpi-item kpi-risk">
+      <div class="kpi-num">&gt; $170 亿</div>
+      <div class="kpi-title">2025 年美国电网拥堵成本</div>
+      <div class="kpi-sub">高额再调度费用最终往往转嫁给终端电力消费者</div>
+    </div>
+    <div class="kpi-item kpi-risk">
+      <div class="kpi-num">约 €89 亿</div>
+      <div class="kpi-title">2024 年欧洲拥堵管理成本</div>
+      <div class="kpi-sub">凸显欧美大型电网共同面临的输电瓶颈压力</div>
+    </div>
+    <div class="kpi-item kpi-data">
+      <div class="kpi-num">-31% / -21%</div>
+      <div class="kpi-title">总线路过载降幅</div>
+      <div class="kpi-sub">CANOS-PST 与 CANOS-Switch 在千站级合成电网的表现</div>
+    </div>
+    <div class="kpi-item kpi-opp">
+      <div class="kpi-num">2–3 个数量级</div>
+      <div class="kpi-title">相对传统优化器的提速</div>
+      <div class="kpi-sub">求解时间降至毫秒级，可同时分析数千种运行情景</div>
+    </div>
+  </section>
+
+  <section class="dark-band">
+    <span class="sec-kicker">核心机理 · 物理约束 AI</span>
+    <h2 class="sec-title">用物理约束模型替代昂贵发电调整，在毫秒内找到合法改道方案</h2>
+    <div class="split-grid">
+      <div class="dark-copy">
+        <p><strong>瓶颈不在“发不出电”，而在“送不过去”：</strong>每条输电线路都有载流上限，单条线路过载就会威胁整个电网安全。往往只有少数线路过载，相邻线路其实仍有余量。</p>
+        <p><strong>传统优化为何难以落地：</strong>调节单个移相变压器（PST）或变电站开关会牵动全网。传统优化器必须同时求解交流电物理方程与海量设备组合，速度太慢，迫使运营商退回到<span class="em-risk">削减并重调发电计划</span>的高成本方案。</p>
+        <p><strong>双硬件切入点：</strong>两款模型分别操控现有电网硬件——<strong>CANOS-PST</strong> 调节移相变压器以实现潮流控制，<strong>CANOS-Switch</strong> 控制变电站开关开合以实现拓扑优化。</p>
+      </div>
+      <div class="pipeline" aria-label="模型工作流程">
+        <div class="pipe-step">
+          <span class="pipe-badge">1</span>
+          <div>
+            <div class="pipe-title">输入电网运行快照</div>
+            <div class="pipe-desc">读入整体拓扑结构，以及各节点的用电负荷与发电出力特征。</div>
+          </div>
+        </div>
+        <div class="pipe-step pipe-step-2">
+          <span class="pipe-badge">2</span>
+          <div>
+            <div class="pipe-title">图神经网络 + 嵌入式可微潮流求解器</div>
+            <div class="pipe-desc">把物理潮流规律直接嵌入模型，精准刻画电力在全网的流动响应。</div>
+          </div>
+        </div>
+        <div class="pipe-step pipe-step-3">
+          <span class="pipe-badge">3</span>
+          <div>
+            <div class="pipe-title">毫秒输出物理有效控制参数</div>
+            <div class="pipe-desc">生成可直接落地的 PST 设定值或变电站开关状态，兼顾速度与物理约束。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dark-conclusion">
+      <strong>结论与意义：</strong>这一架构打破了“精确物理优化必然太慢”的旧认知，证明 AI 在高安全门槛的基础设施领域，不仅能做预测，还能直接产出满足物理定律的实时控制决策。
+    </div>
+  </section>
+
+  <section class="bench-section">
+    <span class="sec-kicker">实测对比 · 千站级电网基准</span>
+    <h2 class="sec-title">精度追平传统精确求解器，求解速度提升 100 至 1000 倍</h2>
+    <p class="bench-intro">团队在基于真实美国输电网与 <strong>ARPA-E Grid Optimization Competition</strong> 数据构建的合成电网（包含超过 <span class="em-accent">1000 座变电站</span>与<span class="em-accent">数千条线路</span>）上评估了两款模型，并与传统优化方法进行对比。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>模型 / 对比方案</th>
+            <th>控制策略与硬件规模</th>
+            <th>总线路过载降幅</th>
+            <th>与基线对比及速度表现</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag-model tag-pst">CANOS-PST</span></td>
+            <td>潮流控制（29 台移相变压器 PST）</td>
+            <td><span class="hl">降低 31%</span></td>
+            <td>效果追平传统优化器，速度提升 <span class="hl2">2–3 个数量级</span>（毫秒级）</td>
+          </tr>
+          <tr>
+            <td><span class="tag-model tag-switch">CANOS-Switch</span></td>
+            <td>拓扑优化（15 个变电站开关）</td>
+            <td><span class="hl">降低 21%</span></td>
+            <td>达到同等级别毫秒级加速，可用于遍历数千种运行情景</td>
+          </tr>
+          <tr>
+            <td>快速近似求解器（基线）</td>
+            <td>拓扑优化（同网络，15 个开关）</td>
+            <td>降低 10%</td>
+            <td>CANOS-Switch 的过载降幅是其 <strong>2 倍以上</strong></td>
+          </tr>
+          <tr>
+            <td>慢速精确优化器（基线）</td>
+            <td>拓扑优化（同网络，15 个开关）</td>
+            <td>降低 20%</td>
+            <td>CANOS-Switch 与之精度相当，但避免了冗长求解耗时</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">注：表中数据均来自原文合成输电网仿真测试；网络规模为超 1000 座变电站、数千条输电线路，数据来源结合美国输电网模型与 ARPA-E Grid Optimization Competition。</p>
+    <p class="bench-insight"><strong>核心洞见：</strong>毫秒级速度的意义不止于“算得快”，更在于改变了运维工作流——运营商首次有机会在实时窗口内评估数千种 PST 与拓扑组合，而不是只能被动应对拥堵。</p>
+  </section>
+
+  <section class="horizon-section">
+    <span class="sec-kicker">应用前景与现实边界</span>
+    <h2 class="sec-title">既能降低日常电费、加速风光并网，也明确指出走向生产环境的三道门槛</h2>
+    <div class="track-list">
+      <div class="track-item track-short">
+        <div class="track-label">短期运营价值</div>
+        <p class="track-body">承接此前优化发电机组调度的 <strong>CANOS</strong> 模型家族，帮助调度员在日常运行中疏通瓶颈，减少清洁能源弃电，并避免把高昂的发电再调度成本转嫁给消费者。</p>
+      </div>
+      <div class="track-item track-long">
+        <div class="track-label">长期新能源并网</div>
+        <p class="track-body">规划人员审查新建太阳能或风电场提案时，往往受限于仿真速度而直接否决可能引发拥堵的项目。毫秒级工具能证明通过精细操控 PST 或开关即可消纳新增电力，从而<span class="em-opp">释放潜在并网容量</span>。</p>
+      </div>
+      <div class="track-item track-gap">
+        <div class="track-label">现实部署门槛</div>
+        <p class="track-body">文章坦承距真实调度室仍有大量工作：两款模型目前<span class="em-insight">分别独立控制 PST 与开关</span>，而真实控制室需多类设备联合协调；部署前还必须经过领域专家评审、严格离线测试以及与真实运行数据的对比验证。</p>
+      </div>
+    </div>
+    <p class="horizon-conclusion"><strong>整体判断：</strong>这项研究把 AI 在能源领域的角色从“辅助气象预测”推向了“核心网架优化与并网规划”，同时也保持了工程上的审慎边界。</p>
+  </section>
+
+  <section class="mosaic-section">
+    <span class="sec-kicker">全文综合</span>
+    <h2 class="sec-title">最值得带走的 4 条洞见</h2>
+    <div class="mosaic-grid">
+      <article class="mosaic-card m-1">
+        <span class="mosaic-num">1</span>
+        <div>
+          <h3>电网拥堵本质上是千亿级优化瓶颈</h3>
+          <p>美欧每年仅拥堵管理就耗费超百亿美元和数十亿欧元。很多时候并非缺电或缺网，而是缺乏足够快的工具去调动邻近线路的闲置余量。</p>
+        </div>
+      </article>
+      <article class="mosaic-card m-2">
+        <span class="mosaic-num">2</span>
+        <div>
+          <h3>物理约束嵌入让 AI 摆脱“黑箱失真”</h3>
+          <p>把可微潮流求解器直接嵌入图神经网络，既保住了交流电网的物理合法性，又把组合优化的计算速度提升了 2–3 个数量级。</p>
+        </div>
+      </article>
+      <article class="mosaic-card m-3">
+        <span class="mosaic-num">3</span>
+        <div>
+          <h3>提速带来范式变化：从运维延伸到并网审批</h3>
+          <p>毫秒级求解不仅能用于实时疏通，还能改变风电、光伏项目的拥堵审查方式，让原本会被驳回的清洁能源项目得以通过软性调度获批。</p>
+        </div>
+      </article>
+      <article class="mosaic-card m-4">
+        <span class="mosaic-num">4</span>
+        <div>
+          <h3>多设备联合控制与离线验证是下一程关键</h3>
+          <p>从单类硬件控制走向多装备协同调度，并与输电系统运营商（TSO）开展严格离线对比，才是该技术真正进入控制室的决定性一步。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="translation">
+    <h2>完整译文</h2>
+    <div class="trans-body">
+      <p class="trans-byline">能源电网团队（The Energy Grids Team）</p>
+      <p class="trans-subtitle">推出两种新方法，可在毫秒内帮助缓解电网拥堵</p>
+
+      <p>今天，我们推出两款全新的机器学习模型——CANOS-PST 和 CANOS-Switch。它们只需耗费传统工具的一小部分时间，就能帮助电网运营商缓解电力拥堵。通过寻找更聪明的方式引导电力绕开瓶颈，这两款模型有望支持更经济、更可靠且更清洁的能源供应。</p>
+
+      <p>随着用电需求不断增长，电网正面临一个棘手问题：即便发电量足以满足需求，电网往往也缺乏足够的输电容量，无法把电力输送到需要的地方。这种现象称为拥堵（congestion）。每条输电线路的输电能力都有上限，一旦超出限额，线路就会开始过热。哪怕只有一条线路过载，也会威胁整个电网的安全，因此运营商必须采取措施（例如削减或调整电厂出力）来应对拥堵。</p>
+
+      <p>这些举措往往代价高昂。2025 年，美国电网拥堵成本超过了 170 亿美元；2024 年，欧洲的拥堵管理成本估计达到 89 亿欧元。遗憾的是，这些费用最终往往由消费者承担——要么直接体现在电费账单中，要么间接计入供电合同的溢价里。</p>
+
+      <p>在日常运行中，运营商通常通过临时调整发电计划来缓解拥堵：在瓶颈一侧调低发电量，同时在另一侧提高发电量。虽然存在无需承担这笔成本就能重新路由电力的方法，但它们往往太慢，难以在实际运行中使用。借助 CANOS-PST 和 CANOS-Switch，我们化解了这一权衡。在基于真实电网结构的仿真测试中，我们的模型能在毫秒内找到改道方案，比传统方法快出数个数量级，而且不必依赖昂贵的发电调整。</p>
+
+      <h3>应对能源电网拥堵</h3>
+
+      <p>电网中往往存在尚未挖掘的可用容量：少数线路处于过载状态，而邻近线路仍有余量。电网运营商可以采用两种策略，把电力转移到未拥堵的线路上。第一种是潮流控制（power flow control），用于引导每条输电线路上的输电量。第二种是拓扑优化（topology optimization），用于改变电网的连接方式。我们的模型专注于调控落实这两种策略的关键硬件：用移相变压器（phase-shifting transformers，PST）实现潮流控制，用变电站内可断开或闭合连接的开关实现拓扑优化。</p>
+
+      <p>调整单个 PST 或开关会影响整张电网，甚至在全网引发更广泛的连锁效应。传统优化器可以追踪这些影响，但必须一边求解交流电的物理方程，一边遍历海量可能的参数组合。这个过程非常缓慢，因此即便现有硬件本可以消除瓶颈，运营商也不得不退而求其次，采用高成本的发电机组调整方案。</p>
+
+      <p>CANOS-PST 和 CANOS-Switch 属于物理约束（physics-constrained）模型，其求解这类优化问题的速度足以满足真实电网的规模需求。</p>
+
+      <p>两款模型都以电网快照作为输入，其中包括整体网架布局，以及特定节点的用电需求和发电量等特征。随后，模型将图神经网络（graph neural network）与嵌入式可微潮流求解器（embedded differentiable power flow solver）结合起来，预测出符合物理规律的电网控制参数——CANOS-PST 输出 PST 设定值，CANOS-Switch 输出变电站开关的开合状态。这种设计意味着它们能够准确建模并预测电力在整个网络中的流动情况。</p>
+
+      <p>我们在基于真实美国输电网建模的合成数据集，以及来自 ARPA-E Grid Optimization Competition 的数据上测试了两款模型。在一张包含超过 1000 座变电站、数千条线路和 29 台 PST 的合成电网中，CANOS-PST 将总线路过载降低了 31%。这一结果追平了传统优化器，但速度提升了 2–3 个数量级。在包含 15 个开关的类似电网中，CANOS-Switch 将过载降低了 21%——这是快速近似求解器（10%）的两倍多，并与耗时更长的精确优化器（20%）相当，同时实现了同等级别的加速。</p>
+
+      <p>这些结果表明，我们的模型可以帮助电网运营商分析数千种可能的情景，以优化 PST 设定值和网络拓扑。而传统优化器速度太慢，根本无法开展这类分析。</p>
+
+      <h3>携手合作，推动现实影响</h3>
+
+      <p>CANOS-PST 和 CANOS-Switch 是我们不断壮大的电网机器学习工具家族的新成员。它们建立在我们的 CANOS 模型之上，该模型主要用于优化发电机组调度以降低成本。</p>
+
+      <p>将求解时间压缩到毫秒级，会彻底改变电网工具的能力边界。短期来看，这可以帮助运营商在不浪费清洁电力、不推高消费者成本的前提下，消除日常输电瓶颈。长期来看，这有助于释放更多可再生能源选择，证明它们不会受制于电网拥堵。例如，当规划人员通过仿真审查新建太阳能或风电场提案是否存在拥堵风险时，原本可能被否决的项目，只要对 PST 或开关加以精细调控，就有望顺利接入。传统方法对这类筛选流程而言过于缓慢，而 CANOS-PST 和 CANOS-Switch 则能帮助发掘这些尚未开发的容量。</p>
+
+      <p>要从研究成果走向真实电网运行，仍有大量工作需要完成。目前这两款新模型是分别控制 PST 和开关的，而真实的电网控制室需要把多种设备协同调度起来。将这一方法拓展到联合协调更多电网控制设备，是顺理成章的下一步，也能从现有线路中释放更大容量。在任一模型部署到控制室之前，都必须经过领域专家的评估，开展严格的离线测试，并与实际运行表现进行对比。</p>
+
+      <p>我们期待与输电系统运营商、能源研究人员以及更广泛的电力系统界展开合作。结合我们在能源气象预报方面的工作，我们希望这些工具能为所有人开辟通往可靠、经济、清洁电力的新路径。如有疑问，请联系：<a href="mailto:canos-grid-ai@google.com">canos-grid-ai@google.com</a></p>
+    </div>
+  </section>
+
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
