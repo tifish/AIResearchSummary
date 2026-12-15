@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Lyria 4：让音乐生成走向协同制作</title>
+<style>
+  :root,
+  :root[data-theme="light"] {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --surface-cool: #eef3fb;
+    --surface-mint: #ebf7f2;
+    --surface-warm: #fdf3e7;
+    --surface-rose: #fbEFF3;
+    --surface-dark: #151b26;
+    --surface-dark-2: #1f293a;
+    --surface-dark-ink: #f3f6fc;
+    --surface-dark-muted: #b4c0d4;
+    --ink: #171a21;
+    --muted: #586173;
+    --line: #dedbd2;
+    --line-strong: #c7c3b7;
+    --accent: #2c5be8;
+    --accent-soft: #dce5fd;
+    --accent2: #0f8a66;
+    --accent2-soft: #d5f2e8;
+    --accent3: #c76a12;
+    --accent3-soft: #fae4c8;
+    --accent4: #a82d63;
+    --accent4-soft: #f6d9e6;
+    --hl: #fff0b8;
+    --hl-ink: #2b2100;
+    --hl2: #d8f3ea;
+    --hl2-ink: #0a3c2d;
+    --table-head: #eceae2;
+    --table-stripe: #faf9f5;
+    --badge-bg: #171a21;
+    --badge-ink: #ffffff;
+    --shadow: 0 10px 30px rgba(20, 27, 45, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1218;
+      --card: #161c26;
+      --surface-cool: #151f31;
+      --surface-mint: #122420;
+      --surface-warm: #261d14;
+      --surface-rose: #261620;
+      --surface-dark: #0a0d12;
+      --surface-dark-2: #131a26;
+      --surface-dark-ink: #eef2f9;
+      --surface-dark-muted: #9aa7bd;
+      --ink: #edf1f7;
+      --muted: #9aa6ba;
+      --line: #273142;
+      --line-strong: #37455c;
+      --accent: #7aa2ff;
+      --accent-soft: #1b2c4f;
+      --accent2: #3dd6a3;
+      --accent2-soft: #13342c;
+      --accent3: #f2a950;
+      --accent3-soft: #3a2714;
+      --accent4: #ec7aad;
+      --accent4-soft: #3b1c2d;
+      --hl: #3d3110;
+      --hl-ink: #fde49b;
+      --hl2: #12362c;
+      --hl2-ink: #88ebd0;
+      --table-head: #1c2433;
+      --table-stripe: #131922;
+      --badge-bg: #7aa2ff;
+      --badge-ink: #0a101c;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0e1218;
+    --card: #161c26;
+    --surface-cool: #151f31;
+    --surface-mint: #122420;
+    --surface-warm: #261d14;
+    --surface-rose: #261620;
+    --surface-dark: #0a0d12;
+    --surface-dark-2: #131a26;
+    --surface-dark-ink: #eef2f9;
+    --surface-dark-muted: #9aa7bd;
+    --ink: #edf1f7;
+    --muted: #9aa6ba;
+    --line: #273142;
+    --line-strong: #37455c;
+    --accent: #7aa2ff;
+    --accent-soft: #1b2c4f;
+    --accent2: #3dd6a3;
+    --accent2-soft: #13342c;
+    --accent3: #f2a950;
+    --accent3-soft: #3a2714;
+    --accent4: #ec7aad;
+    --accent4-soft: #3b1c2d;
+    --hl: #3d3110;
+    --hl-ink: #fde49b;
+    --hl2: #12362c;
+    --hl2-ink: #88ebd0;
+    --table-head: #1c2433;
+    --table-stripe: #131922;
+    --badge-bg: #7aa2ff;
+    --badge-ink: #0a101c;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 36px 22px 84px;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .hl {
+    background: var(--hl);
+    color: var(--hl-ink);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+
+  .hl2 {
+    background: var(--hl2);
+    color: var(--hl2-ink);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+
+  .num-accent {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .num-mint {
+    color: var(--accent2);
+    font-weight: 700;
+  }
+
+  .num-warn {
+    color: var(--accent3);
+    font-weight: 700;
+  }
+
+  .num-rose {
+    color: var(--accent4);
+    font-weight: 700;
+  }
+
+  /* Block 1: Hero */
+  .hero {
+    padding: 38px 36px 34px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--accent);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .pill-brand {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .pill-cat {
+    background: var(--accent2-soft);
+    color: var(--accent2);
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .en-title {
+    margin: 8px 0 0;
+    font-size: 16px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .tldr {
+    margin-top: 24px;
+    padding: 18px 20px;
+    background: var(--surface-cool);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+  }
+
+  .tldr-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .tldr p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* Block 2: Horizontal Metrics Band */
+  .metrics-band {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .metric {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-val {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .metric-k {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .metric-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Section common spacing */
+  .section-block {
+    margin-top: 30px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+
+  .sec-title {
+    margin: 0 0 12px;
+    font-size: 22px;
+    line-height: 1.35;
+  }
+
+  .sec-lead {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .insight-line {
+    margin: 18px 0 0;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .insight-line strong {
+    color: var(--accent);
+  }
+
+  /* Block 3: Workflow Timeline */
+  .workflow-wrap {
+    padding: 28px 30px;
+    background: var(--surface-cool);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .step-node {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .step-node h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+
+  .step-node p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Block 4: Asymmetric Split (Audio Start + Native Editing) */
+  .split-section {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .split-left {
+    padding: 26px 26px;
+    background: var(--surface-mint);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent2);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .anchor-list {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .anchor-list li {
+    padding: 11px 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .anchor-list strong {
+    color: var(--accent2);
+  }
+
+  .split-right {
+    padding: 26px 26px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .edit-modes {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .edit-row {
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 13px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .edit-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--accent2-soft);
+    color: var(--accent2);
+  }
+
+  .edit-desc {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .split-foot {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--ink);
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-strong);
+  }
+
+  /* Block 5: Dark Studio Spotlight Band */
+  .dark-band {
+    background: var(--surface-dark);
+    color: var(--surface-dark-ink);
+    border-radius: 18px;
+    padding: 32px 32px;
+    border: 1px solid var(--line-strong);
+  }
+
+  .dark-band .eyebrow {
+    color: var(--accent2);
+  }
+
+  .dark-band .sec-title {
+    color: var(--surface-dark-ink);
+  }
+
+  .dark-band .sec-lead {
+    color: var(--surface-dark-muted);
+  }
+
+  .dark-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .dark-panel {
+    background: var(--surface-dark-2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .dark-panel h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: var(--surface-dark-ink);
+  }
+
+  .dark-panel p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--surface-dark-muted);
+    line-height: 1.65;
+  }
+
+  .lang-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .lang-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid rgba(122, 162, 255, 0.45);
+    color: var(--surface-dark-ink);
+    background: rgba(122, 162, 255, 0.14);
+  }
+
+  .dark-conclusion {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 14.5px;
+    color: var(--surface-dark-ink);
+  }
+
+  /* Block 6: Product Availability Table */
+  .table-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 28px;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 660px;
+  }
+
+  table.data-table th {
+    background: var(--table-head);
+    color: var(--ink);
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  table.data-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  table.data-table tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  table.data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .status-dot {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .status-now {
+    background: var(--accent2-soft);
+    color: var(--accent2);
+  }
+
+  .status-preview {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .table-note {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Block 7: Governance & Limitations Dual Panel */
+  .guardrail-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .guard-card {
+    border-radius: 16px;
+    padding: 24px 24px;
+    border: 1px solid var(--line);
+  }
+
+  .guard-rose {
+    background: var(--surface-rose);
+    border-top: 4px solid var(--accent4);
+  }
+
+  .guard-warm {
+    background: var(--surface-warm);
+    border-top: 4px solid var(--accent3);
+  }
+
+  .guard-card h3 {
+    margin: 4px 0 12px;
+    font-size: 19px;
+    line-height: 1.35;
+  }
+
+  .guard-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .guard-foot {
+    margin: 14px 0 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Block 8: Mosaic Takeaways */
+  .takeaways-wrap {
+    margin-top: 32px;
+  }
+
+  .takeaways-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .mosaic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .mosaic-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .mosaic-item:nth-child(1) { border-left: 4px solid var(--accent); }
+  .mosaic-item:nth-child(2) { border-left: 4px solid var(--accent2); }
+  .mosaic-item:nth-child(3) { border-left: 4px solid var(--accent4); }
+  .mosaic-item:nth-child(4) { border-left: 4px solid var(--accent3); }
+
+  .mosaic-badge {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--badge-bg);
+    color: var(--badge-ink);
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mosaic-item h3 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+  }
+
+  .mosaic-item p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Full Translation Section */
+  #translation {
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 2px solid var(--line-strong);
+  }
+
+  #translation > h2 {
+    margin: 0 0 26px;
+    font-size: 28px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #translation > h2::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+
+  .translation-body {
+    max-width: 72ch;
+    font-size: 16.5px;
+    line-height: 1.88;
+    color: var(--ink);
+  }
+
+  .translation-body .deck {
+    font-size: 19px;
+    line-height: 1.65;
+    color: var(--ink);
+    font-weight: 500;
+    margin: 0 0 10px;
+  }
+
+  .translation-body .byline {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .translation-body h3 {
+    margin: 34px 0 12px;
+    font-size: 21px;
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .translation-body p {
+    margin: 0 0 16px;
+  }
+
+  .translation-body .feature-note {
+    margin: 18px 0;
+    padding: 13px 18px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-cool);
+    border-radius: 0 10px 10px 0;
+    font-size: 15.5px;
+    line-height: 1.75;
+  }
+
+  .translation-body ul {
+    margin: 14px 0 20px;
+    padding-left: 22px;
+  }
+
+  .translation-body li {
+    margin-bottom: 12px;
+  }
+
+  .translation-body sup {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-left: 1px;
+  }
+
+  .source-figure {
+    margin: 26px 0;
+    padding: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .source-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+
+  .source-figure figcaption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .metrics-band {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .timeline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .split-section,
+    .dark-grid,
+    .guardrail-split,
+    .mosaic-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .page {
+      padding: 20px 14px 64px;
+    }
+    .hero,
+    .workflow-wrap,
+    .dark-band,
+    .table-section {
+      padding: 22px 18px;
+    }
+    .metrics-band,
+    .timeline {
+      grid-template-columns: 1fr;
+    }
+    .edit-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<main class="page">
+<!-- 1. Hero -->
+<header class="hero">
+<div class="meta-row">
+<span class="pill pill-brand">Google DeepMind</span>
+<span class="pill pill-cat">Models</span>
+<span>2026年12月15日</span>
+<span>·</span>
+<a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4" rel="noopener noreferrer" target="_blank">查看原文</a>
+</div>
+<h1>Lyria 4：让音乐生成走向协同制作</h1>
+<p class="en-title">Lyria 4: Evolving music generation into co-production</p>
+<div class="tldr">
+<span class="tldr-label">一句话总括</span>
+<p>Lyria 4 不再把音乐生成当成“输入提示词、抽一张音频卡”的黑盒任务，而是把<span class="hl">结构化歌曲规划</span>、<span class="hl2">录音素材锚定</span>与<span class="hl">分轨/段落级原位精修</span>原生集成到模型内部，让 AI 音乐第一次真正融入专业录音室的反复迭代流程。</p>
+</div>
+</header>
+<!-- 2. Horizontal Metrics Band -->
+<section aria-label="核心规格与关键数据" class="metrics-band">
+<div class="metric">
+<span class="metric-val num-accent">45秒–5分钟</span>
+<span class="metric-k">完整曲目规划与生成</span>
+<span class="metric-sub">可从 15 秒动机扩展为带前奏、铺垫、桥段与尾声的完整编曲</span>
+</div>
+<div class="metric">
+<span class="metric-val num-mint">48kHz</span>
+<span class="metric-k">录音室级音频渲染</span>
+<span class="metric-sub">提升长曲目的乐器细节与人声表现力</span>
+</div>
+<div class="metric">
+<span class="metric-val num-accent">5–20秒</span>
+<span class="metric-k">风格参考片段锚定</span>
+<span class="metric-sub">同时支持单分轨录音、哼唱旋律或人声风格起稿</span>
+</div>
+<div class="metric">
+<span class="metric-val num-mint">6 种语言</span>
+<span class="metric-k">原声跨语言歌词翻译</span>
+<span class="metric-sub">覆盖英/西/法/意/葡/日，保留音色、旋律与律动</span>
+</div>
+<div class="metric">
+<span class="metric-val num-rose">100%</span>
+<span class="metric-k">SynthID 音频水印</span>
+<span class="metric-sub">每首生成或编辑的曲目均内嵌不可感知溯源水印</span>
+</div>
+</section>
+<!-- 3. Workflow Timeline -->
+<section class="section-block workflow-wrap">
+<span class="eyebrow num-accent">范式转移 · 结构先于波形</span>
+<h2 class="sec-title">先搭歌曲大纲再出第一个音符，终结“不满意就重来”</h2>
+<p class="sec-lead">早期 AI 音乐模型跳过了真实创作中最关键的反复打磨过程。Lyria 4 的底层解法，是先建立对音乐结构的显式理解，再把生成过程锚定到带时间戳的编曲蓝图上。</p>
+<div class="timeline">
+<div class="step-node">
+<span class="step-num">1</span>
+<h3>解析音乐要素</h3>
+<p>将音频拆分为带时间戳的段落，识别各段的乐器配置、过渡方式、速度（BPM）、风格与歌词。</p>
+</div>
+<div class="step-node">
+<span class="step-num">2</span>
+<h3>生成结构化大纲</h3>
+<p>动笔生音前，先规划从前奏、铺垫到主歌、副歌、桥段和尾声的完整结构，时长覆盖 <span class="hl">45 秒至 5 分钟</span>。</p>
+</div>
+<div class="step-node">
+<span class="step-num">3</span>
+<h3>按蓝图渲染音频</h3>
+<p>依据大纲设定的 BPM、配器、过渡与歌词生成音频，让整首曲子在结构和情绪推进上保持连贯。</p>
+</div>
+<div class="step-node">
+<span class="step-num">4</span>
+<h3>对话式定向修改</h3>
+<p>试听后可直接用自然语言微调特定段落、乐器或歌词，无需推翻整首已经成立的作品。</p>
+</div>
+</div>
+<p class="insight-line"><strong>为什么改变认知：</strong>把“音乐理解”和“结构化规划”前置为生成前提后，AI 音乐不再是一次性随机输出，而是具备了可追溯、可定位、可协作的工程编辑基础。</p>
+</section>
+<!-- 4. Asymmetric Split: Audio-first + Native Editing -->
+<section class="section-block split-section">
+<div class="split-left">
+<div>
+<span class="eyebrow num-mint">起点变革 · 音频优先</span>
+<h2 class="sec-title">从自己的录音出发，而不是一段文字</h2>
+<p class="sec-lead">真实歌曲很少始于一段提示词，而是始于一段鼓组、手机录下的吉他乐句或脑海里的旋律。Lyria 4 允许把声音直接作为创作锚点。</p>
+<ul class="anchor-list">
+<li><strong>单个分轨（Stem）扩编：</strong>上传鼓点、吉他循环、合成器声部或人声录音，逐层叠加新乐器与人声，或直接围绕它生成完整曲目。</li>
+<li><strong>哼唱与风格片段锚定：</strong>用哼唱旋律或 <span class="hl2">5 至 20 秒</span>的风格片段定调，甚至把哼唱或人声乐句直接转换为乐器声部。</li>
+<li><strong>人声风格起稿：</strong>从一段人声录音出发，延续该人声特质创作全新的原创歌曲。</li>
+</ul>
+</div>
+<p class="split-foot"><strong>关键意义：</strong>音乐人不必把直觉翻译成笨拙的英文提示词，AI 真正开始围绕人类创作者的原始灵感工作。</p>
+</div>
+<div class="split-right">
+<div>
+<span class="eyebrow num-mint">核心能力 · 原生编辑</span>
+<h2 class="sec-title">三种局部精修方式，把“改歌”变成模型原生能力</h2>
+<p class="sec-lead">由于音频生成与时间戳大纲绑定，Lyria 4 能精准锁住满意的部分，只改你想动的那一块。</p>
+<div class="edit-modes">
+<div class="edit-row">
+<span class="edit-tag">局部重绘<br/>In-painting</span>
+<div class="edit-desc">选中曲目中的指定时间窗口，重写该段歌词或重塑器乐段落，歌曲其余部分保持原样不动。</div>
+</div>
+<div class="edit-row">
+<span class="edit-tag">分轨编辑<br/>Stem swaps</span>
+<div class="edit-desc">通过提示词提取、替换或重新编排单个乐器声部，也可保留原唱人声、整体更换伴奏编曲制作翻唱版本。</div>
+</div>
+<div class="edit-row">
+<span class="edit-tag">跨流派翻改<br/>Genre flips</span>
+<div class="edit-desc">保留原旋律和人声的同时整体切换风格，例如把海岛流行（Island Pop）改成 R&amp;B，或把原声抒情曲转为电子俱乐部混音。</div>
+</div>
+</div>
+</div>
+<p class="split-foot"><strong>关键意义：</strong>过去 AI 生成一旦有 10% 不合适就得整体重抽，现在创作者能像在混音台里一样做精确手术。</p>
+</div>
+</section>
+<!-- 5. Dark Spotlight Band -->
+<section class="section-block dark-band">
+<span class="eyebrow">表现力与全球化 · 48kHz 长曲目</span>
+<h2 class="sec-title">更自然的作词、保留原声的跨语种翻译与 5 分钟完整编曲</h2>
+<p class="sec-lead">除了可控性，Lyria 4 重点攻克了 AI 音乐长期存在的三个短板：歌词套话感、跨语言失真以及短片段难以拉长为完整作品。</p>
+<div class="dark-grid">
+<div class="dark-panel">
+<h3>跨语言歌词翻译：换语种，不换歌手</h3>
+<p>可将单段副歌或整首歌翻译到其他语言，同时完整保留歌手原本的<strong>音色、旋律与节奏韵律</strong>，避免重新配唱带来的割裂感。</p>
+<div class="lang-chips">
+<span class="lang-chip">英语</span>
+<span class="lang-chip">西班牙语</span>
+<span class="lang-chip">法语</span>
+<span class="lang-chip">意大利语</span>
+<span class="lang-chip">葡萄牙语</span>
+<span class="lang-chip">日语</span>
+</div>
+</div>
+<div class="dark-panel">
+<h3>48kHz 音质 + 动机扩展为完整结构</h3>
+<p>作词着重减少套路化表达并紧扣节奏格律。音频以 <strong>48kHz</strong> 渲染，最长支持 <strong>5 分钟</strong>，能把一段 <strong>15 秒</strong>的合成器动机或哼唱记忆点自然延展为包含前奏、铺垫、桥段和尾声的完整作品。</p>
+</div>
+</div>
+<p class="dark-conclusion"><strong>为什么值得关注：</strong>“保留音色与律动的跨语言翻译”加上“5 分钟 48kHz 完整成曲”，让一首 demo 级作品拥有了直接面向多语种市场的本地化生产能力。</p>
+</section>
+<!-- 6. Product Rollout Table -->
+<section class="section-block table-section">
+<span class="eyebrow num-accent">生态落地 · 产品矩阵</span>
+<h2 class="sec-title">覆盖专业工作室、API 开发者与大众创作的四条通道</h2>
+<p class="sec-lead">Google 没有把 Lyria 4 锁在单一演示工具里，而是按专业深度和创作场景同步分发到四个产品体系。</p>
+<div class="table-scroll">
+<table class="data-table">
+<thead>
+<tr>
+<th>产品通道</th>
+<th>定位与目标用户</th>
+<th>当前状态（2026-12-15）</th>
+<th>现阶段可用能力</th>
+<th>后续规划</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Google Flow Music</strong></td>
+<td>协同录音室环境，面向专业音乐人与艺人</td>
+<td><span class="status-dot status-now">即日上线</span></td>
+<td>导入自有录音、对话式引导歌曲结构、分轨与段落编辑、导出至 DAW 工作流</td>
+<td>持续与音乐人协作演进</td>
+</tr>
+<tr>
+<td><strong>Gemini API / Google AI Studio / Gemini for business</strong></td>
+<td>开发者与企业级应用构建</td>
+<td><span class="status-dot status-preview">开放接入 + 企业私有预览</span></td>
+<td>通过 API 与 AI Studio 的 Music Playground 调用生成与编辑能力，支持器乐音频上传</td>
+<td>人声上传即将推出；未来数月扩大开放范围</td>
+</tr>
+<tr>
+<td><strong>Gemini 应用</strong></td>
+<td>面向大众与订阅用户的日常创作</td>
+<td><span class="status-dot status-preview">早期预览（AI Ultra 订阅者）</span></td>
+<td>升级后的音乐表现力与音频上传功能</td>
+<td>编辑能力与更广泛访问权限将在未来数月上线</td>
+</tr>
+<tr>
+<td><strong>YouTube Dream Track</strong></td>
+<td>短视频与长视频创作者配乐</td>
+<td><span class="status-dot status-now">Shorts 正在推出</span></td>
+<td>为短视频和长视频内容定制专属配乐</td>
+<td>即将登陆 YouTube Studio</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">注：以上信息均整理自原文“Availability across Google products”章节；各产品的具体开放节奏以 Google 公告为准。</p>
+<p class="insight-line"><strong>渠道策略洞见：</strong>Google Flow Music 明确支持“导出至 DAW 工作流”，说明 Google 并不打算取代现有数字音频工作站，而是把 Lyria 4 定位成进入专业编曲链路的前置与中段协作引擎。</p>
+</section>
+<!-- 7. Governance & Limitations -->
+<section class="section-block guardrail-split">
+<div class="guard-card guard-rose">
+<span class="eyebrow num-rose">负责任开发 · 版权与溯源</span>
+<h3>十年音乐 AI 积累下的合规与水印防线</h3>
+<ul class="guard-list">
+<li><strong>行业合作延续：</strong>从十年前推出 Magenta，到 YouTube 的 Music AI Incubator 与 Music AI Sandbox，持续联合音乐人与行业伙伴共创工具与政策。</li>
+<li><strong>全量 SynthID 水印：</strong>每一首生成或编辑的曲目都带有不可感知的 <span class="hl">SynthID</span> 音频水印，任何人都可在 Gemini 应用或 SynthID 检测门户中核验，同时支持跨生态溯源标准。</li>
+<li><strong>训练数据与原创保护：</strong>仅使用 YouTube 和 Google 依据服务条款、合作协议与适用法律有权使用的材料；若提示词提及特定艺人，模型仅作宽泛风格启发，并配合输出内容过滤与禁止侵权政策。</li>
+</ul>
+<p class="guard-foot">判断：把版权合规、艺人风格边界和全量可验证水印前置为默认机制，是生成式音乐走向商业化落地的入场券。</p>
+</div>
+<div class="guard-card guard-warm">
+<span class="eyebrow num-warn">透明边界 · 仍在攻克</span>
+<h3>四类专业场景仍是活跃研究方向</h3>
+<ul class="guard-list">
+<li><strong>密集混音中的极短局部微调：</strong>在声部拥挤的编曲里做非常细碎的局部修改，表现仍在打磨中。</li>
+<li><strong>精细化混音调节：</strong>对混音工程层面的微妙参数调整，尚不能替代专业混音师在 DAW 里的精细控制。</li>
+<li><strong>复杂拍号切换：</strong>涉及复杂节拍与变拍转换的曲目结构，目前仍在持续改进。</li>
+<li><strong>部分语言的歌词发音：</strong>跨多语言演唱时，特定语言的咬字与发音准确度还有提升空间。</li>
+</ul>
+<p class="guard-foot">判断：DeepMind 主动划清能力边界，恰恰印证了 Lyria 4 的合理定位——强大的编曲与迭代搭档，而非全自动混音替代品。</p>
+</div>
+</section>
+<!-- 8. Mosaic Takeaways -->
+<section class="takeaways-wrap">
+<div class="takeaways-header">
+<div>
+<span class="eyebrow num-accent">全文综合</span>
+<h2 class="sec-title">最值得带走的 4 条洞见</h2>
+</div>
+</div>
+<div class="mosaic-grid">
+<div class="mosaic-item">
+<span class="mosaic-badge">01</span>
+<div>
+<h3>先规划、后生成，是可控音乐 AI 的分水岭</h3>
+<p>用带时间戳的歌曲大纲统一管理段落、BPM、配器和歌词，让 AI 音乐从“盲盒抽卡”升级为可对话、可回溯的工程化协作。</p>
+</div>
+</div>
+<div class="mosaic-item">
+<span class="mosaic-badge">02</span>
+<div>
+<h3>“音频起稿 + 局部精修”才契合真实创作习惯</h3>
+<p>支持单分轨、哼唱和 5–20 秒风格锚点，并内置局部重绘、分轨替换和跨流派翻改，让音乐人真正掌握创作主导权而非被动挑选结果。</p>
+</div>
+</div>
+<div class="mosaic-item">
+<span class="mosaic-badge">03</span>
+<div>
+<h3>融入 DAW 而非取代 DAW，是更务实的商业路径</h3>
+<p>Google Flow Music 打通 DAW 导出，同时坦诚模型在精细混音与密集编曲微调上的局限，明确将 AI 定位为录音室里的协同制作人。</p>
+</div>
+</div>
+<div class="mosaic-item">
+<span class="mosaic-badge">04</span>
+<div>
+<h3>合规授权与全量水印已成音乐模型的底层标配</h3>
+<p>从授权语料训练、艺人名仅作宽泛灵感、输出过滤到 100% SynthID 水印验证，行业正在用技术加规则为 AI 音乐建立可持续生态。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Full Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<article class="translation-body">
+<p class="deck">深度音乐理解、出色编辑能力与录音室级音质——专为与音乐人协同创作而打造，陪伴作品从最初的灵感到最终成型。</p>
+<p class="byline">Lyria 团队</p>
+<p>今天，我们推出最新一代音乐模型 Lyria 4。它专为像录音室里的合作伙伴一样与你并肩工作而设计。</p>
+<p>一首歌很少能一遍成型。它往往在反复打磨的创作过程中逐渐清晰：一段随口哼出的副歌记忆点、一个鼓点律动、一段重写的主歌，以及不断微调直到严丝合缝的编曲。早期的 AI 音乐模型跳过了所有这些过程。你输入一段提示词，得到一段音频片段；只要有任何地方不对劲，就只能推倒重来。</p>
+<p>Lyria 4 改变了这一切。它在生成之前会先规划歌曲结构，能够围绕你自己的录音素材展开创作，并允许你修改单个段落或乐器，同时完整保留曲目中已经令人满意的部分。</p>
+<p>即日起，Lyria 4 开始在 Google Flow Music、Gemini API、Google AI Studio 以及面向符合条件的 Google AI Ultra 订阅用户的 Gemini 应用中推出（更广泛的访问权限与更多功能即将到来）。此外，它也在 Gemini for business 中通过 API 提供私有预览。</p>
+<h3>在第一个音符响起前，先拟定歌曲规划</h3>
+<p>想要在编辑歌曲时不破坏原有精彩之处，模型首先必须理解音乐是如何构成的。</p>
+<p>我们赋予了 Lyria 4 强大的音乐理解能力。当它分析音频时，会将曲目拆解为带有时间戳的段落，并识别出每个部分的乐器配置、过渡衔接、速度（BPM）、风格特点以及歌词内容。</p>
+<p>在创作第一个音符之前，Lyria 4 会运用这种理解能力，协助绘制一份结构化的歌曲大纲：涵盖从前奏（intro）、情绪铺垫（build-up）到主歌（verse）、副歌（chorus）、桥段（bridge）与尾声（outro）的各个段落，同时明确 BPM、配器、风格与歌词，支持从 45 秒到 5 分钟长度的曲目。由于这份底层规划始终保持结构化并带有时间戳，你在试听之后可以通过对话引导创作方向，并精准修改特定段落、乐器或歌词。</p>
+<p class="feature-note">在生成音频之前，Lyria 4 会先规划出一份带有时间戳的结构化歌曲大纲——为每个段落明确 BPM、配器、过渡衔接与歌词。</p>
+<figure class="source-figure" data-source-image="0"><img alt='Graphic of a Lyria 4 Song Plan for "Cool Right Down" (48 seconds, 92 BPM), showing global instrumentation cues alongside timestamped Verse 1, Pre-Chorus, and Chorus sections with sound cues and lyrics.' decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/lyria_blog_song-plan.width-1200.format-webp.webp"/></figure>
+<h3>以你自己的录音作为起点</h3>
+<p>歌曲很少始于一段文字。它们通常始于一种声音：你编写的一段鼓组节奏、用手机录下的一段吉他乐句，或是萦绕在脑海里的一段旋律。</p>
+<p>借助音频参考功能，你可以将这些录音直接带入 Lyria 4。上传单个分轨（stem）——比如一段鼓点、吉他循环、合成器声部或人声录制<sup>1</sup>——就可以围绕它逐层叠加新的乐器或人声，或者直接生成一首以该片段为锚点的完整曲目。你还可以用一段哼唱的旋律<sup>2</sup>或 5 至 20 秒的风格片段作为锚点，将哼唱旋律或人声乐句转化为乐器声部，或者从一段人声录音出发，创作一首延续该人声风格的原创歌曲<sup>3</sup>。</p>
+<p class="feature-note">音频参考生成：从你自己的录音开始——例如人声乐句、鼓组节奏或音频循环——让 Lyria 4 围绕它构建完整的编曲。</p>
+<h3>段落编辑、分轨编辑与流派切换</h3>
+<p>通过与音乐人的紧密合作，我们更深入地理解了他们在反复打磨歌曲时的真实需求。Lyria 4 让编辑成为模型的原生能力，将音频生成与带时间戳的大纲绑定，使你可以针对特定片段进行返工，而不必从零重新生成。</p>
+<p>当一首曲目已经接近你的理想效果时，你可以重新制作其中的特定时间窗口——重写某一段歌词或重塑一段器乐演奏——同时保持歌曲其余部分原封不动。借助提示词控制的分轨编辑功能，你可以围绕人声或旋律提取、替换或重新编排乐器，也可以在保留原唱人声<sup>1</sup>的前提下替换整个伴奏编曲，从而制作翻唱版本。你还可以把整首曲目切换成全新的音乐流派，比如将海岛流行（Island Pop）的律动转换为 R&amp;B，或把原声抒情歌变成电子俱乐部混音版。</p>
+<p class="feature-note">流派切换：用全新风格重塑整首曲目，从 Island Pop 无缝过渡到 R&amp;B，同时完整保留原有旋律和人声。</p>
+<p class="feature-note">局部重绘（In-painting）：选中曲目中的特定时间窗口，重写歌词或重塑器乐段落，而无需重新生成歌曲的其余部分。</p>
+<p class="feature-note">分轨替换（Stem swaps）：围绕人声或旋律分离、替换或重新编排单个乐器声部，同时将曲目其余部分牢牢锁定。</p>
+<h3>富有表现力的歌词、跨语种人声与更长篇幅的创作</h3>
+<p>Lyria 4 注重富有表现力的作词与人声演绎。它能够创作生动细腻的歌词，力求避免落入俗套的表达，同时紧扣节奏与韵律格律。</p>
+<p>借助歌词翻译功能，你可以将一段副歌或整首歌曲翻译为其他语言——包括英语、西班牙语、法语、意大利语、葡萄牙语和日语——同时完整保留歌手的音色、旋律与节奏韵律。曲目以 48kHz 音频渲染，在最长 5 分钟的篇幅内提供更丰富的音乐性与人声表现力。你可以将一段 15 秒的合成器动机或哼唱记忆点，自然扩展为包含前奏、铺垫、桥段与尾声的完整编曲。</p>
+<h3>跨 Google 产品的上线情况</h3>
+<p>我们打造 Lyria 4 的初衷，是在为资深音乐人提供更深度录音室级控制力的同时，也让任何想尝试创意灵感的人都能轻松上手：</p>
+<ul>
+<li><strong>Google Flow Music：</strong>一个协同录音室环境（即日上线），音乐人和艺人可以导入自己的录音，通过对话引导歌曲结构，编辑分轨与段落，并将作品导出至 DAW 工作流。</li>
+<li><strong>Gemini API、Google AI Studio 与 Gemini for business：</strong>可通过 Gemini API 和 Google AI Studio 中的 Music Playground 使用生成与编辑功能，支持器乐音频上传（人声上传即将推出）；同时在 Gemini for business 中通过 API 提供私有预览，未来数月将进一步扩大开放范围。</li>
+<li><strong>Gemini 应用：</strong>即日起面向符合条件的 Google AI Ultra 订阅用户推出早期预览，支持 Lyria 4 升级后的音乐表现力与音频上传功能（编辑功能与更广泛的访问权限将在未来数月上线）。</li>
+<li><strong>YouTube：</strong>在 Dream Track 中使用 Lyria 4，为短视频和长视频内容打造定制配乐；目前已开始在 Shorts 中推出，并将很快登陆 Studio。</li>
+</ul>
+<h3>负责任的音乐生成之道</h3>
+<p>自十年前推出 Magenta 以来，并通过 YouTube 的 Music AI Incubator 与 Music AI Sandbox 持续与音乐人和艺人深入交流，我们一直致力于研发能够支持他们创造力的技术。</p>
+<p>以下是音乐人、制作人和音乐科技开发者在试用 Lyria 4 后的评价：</p>
+<p>我们从底层就以负责任的方式构建 Lyria 4。每一首经由模型生成或编辑的曲目都内嵌了人耳不可感知的 SynthID 音频水印，以提升透明度。任何人都可以通过 Gemini 应用中的音频验证功能或我们的 SynthID 检测门户进行核验。同时，我们也在整个行业生态中持续支持具备互操作性的内容溯源标准。责任感是根本前提，并贯穿 Lyria 4 的设计与训练全过程——训练所使用的材料均为 YouTube 和 Google 依据服务条款、合作伙伴协议及适用法律有权使用的内容。</p>
+<p>为保护原创表达，如果提示词中提及了某位艺人的名字，模型只会将其视为宽泛的灵感参考<sup>4</sup>。此外，我们部署了过滤机制以将输出内容与现有作品进行比对；用户也必须遵守服务条款及生成式 AI 禁止使用政策，其中明确禁止侵犯他人的知识产权与隐私权。我们将继续与音乐人、词曲作者及行业伙伴紧密协作，让我们的创作工具与政策能够审慎演进。</p>
+<p>尽管 Lyria 4 是我们迄今最新的音乐模型，但某些局限性仍是当前活跃的研究方向。虽然段落编辑、分轨编辑、流派切换、翻唱制作和音频参考都能呈现出色效果，但在密集混音中进行极短的局部微调、精细化混音调节、复杂的拍号转换，以及部分语言的歌词发音方面，目前仍在持续改进之中。</p>
+<p>我们非常期待看到音乐人、内容创作者和开发者用 Lyria 4 创作出怎样的作品。欢迎前往 deepmind.google 探索该模型，在 Google Flow Music 中亲自体验，在 Google AI Studio 中开始构建应用，或在 Lyria 4 Prompt Guide 中探索提示词技巧。</p>
+</article>
+</section>
+</main>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
