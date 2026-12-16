@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>用 Gemini Live 1 和 Gemini Live Duplex 1 推进自然对话前沿</title>
+<style>
+    :root,
+    :root[data-theme="light"] {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --surface-alt: #eef2f9;
+      --surface-warm: #fdf6ec;
+      --surface-mint: #edf8f4;
+      --surface-rose: #fdf1f3;
+      --surface-dark: #131c2e;
+      --surface-dark-2: #1c2942;
+      --ink: #161d2b;
+      --ink-soft: #3a465c;
+      --ink-on-dark: #f2f5fb;
+      --muted: #5e6a80;
+      --muted-on-dark: #a9b8d4;
+      --line: #dbe2ef;
+      --line-on-dark: #2c3d5e;
+
+      --accent: #2563eb;
+      --accent-soft: #e6effe;
+      --accent2: #0d9488;
+      --accent2-soft: #e2f6f3;
+      --accent3: #d97706;
+      --accent3-soft: #fef3dc;
+      --accent4: #7c3aed;
+      --accent4-soft: #f1ebfe;
+      --danger: #dc2626;
+      --danger-soft: #feecee;
+
+      --hl: #dbeafe;
+      --hl-ink: #1d4ed8;
+      --hl2: #d1fae5;
+      --hl2-ink: #047857;
+      --hl3: #fef3c7;
+      --hl3-ink: #b45309;
+
+      --table-head: #e8eef8;
+      --table-stripe: #f8fafd;
+      --fig-bg: #f1f5fb;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c111d;
+        --card: #131a2a;
+        --surface-alt: #182236;
+        --surface-warm: #231d15;
+        --surface-mint: #102422;
+        --surface-rose: #26161c;
+        --surface-dark: #090e19;
+        --surface-dark-2: #141f35;
+        --ink: #edf2fb;
+        --ink-soft: #c7d2e4;
+        --ink-on-dark: #f2f5fb;
+        --muted: #93a2bd;
+        --muted-on-dark: #9cb0d1;
+        --line: #25324a;
+        --line-on-dark: #2c3e61;
+
+        --accent: #60a5fa;
+        --accent-soft: #172742;
+        --accent2: #2dd4bf;
+        --accent2-soft: #112d2b;
+        --accent3: #fbbf24;
+        --accent3-soft: #2e2412;
+        --accent4: #a78bfa;
+        --accent4-soft: #241b3d;
+        --danger: #f87171;
+        --danger-soft: #31171b;
+
+        --hl: #1b3154;
+        --hl-ink: #93c5fd;
+        --hl2: #11352e;
+        --hl2-ink: #5eead4;
+        --hl3: #382a10;
+        --hl3-ink: #fcd34d;
+
+        --table-head: #19243a;
+        --table-stripe: #101726;
+        --fig-bg: #151e30;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c111d;
+      --card: #131a2a;
+      --surface-alt: #182236;
+      --surface-warm: #231d15;
+      --surface-mint: #102422;
+      --surface-rose: #26161c;
+      --surface-dark: #090e19;
+      --surface-dark-2: #141f35;
+      --ink: #edf2fb;
+      --ink-soft: #c7d2e4;
+      --ink-on-dark: #f2f5fb;
+      --muted: #93a2bd;
+      --muted-on-dark: #9cb0d1;
+      --line: #25324a;
+      --line-on-dark: #2c3e61;
+
+      --accent: #60a5fa;
+      --accent-soft: #172742;
+      --accent2: #2dd4bf;
+      --accent2-soft: #112d2b;
+      --accent3: #fbbf24;
+      --accent3-soft: #2e2412;
+      --accent4: #a78bfa;
+      --accent4-soft: #241b3d;
+      --danger: #f87171;
+      --danger-soft: #31171b;
+
+      --hl: #1b3154;
+      --hl-ink: #93c5fd;
+      --hl2: #11352e;
+      --hl2-ink: #5eead4;
+      --hl3: #382a10;
+      --hl3-ink: #fcd34d;
+
+      --table-head: #19243a;
+      --table-stripe: #101726;
+      --fig-bg: #151e30;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 36px 34px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-blue {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-teal {
+      background: var(--accent2-soft);
+      color: var(--accent2);
+    }
+
+    .pill-amber {
+      background: var(--accent3-soft);
+      color: var(--accent3);
+    }
+
+    .pill-purple {
+      background: var(--accent4-soft);
+      color: var(--accent4);
+    }
+
+    .pill-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero-en {
+      margin: 0 0 22px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .tldr {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent4);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+    }
+
+    .tldr-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent4);
+      margin-bottom: 6px;
+    }
+
+    .tldr p {
+      margin: 0;
+      font-size: 16.5px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* Inline highlights */
+    .hl {
+      background: var(--hl);
+      color: var(--hl-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl2 {
+      background: var(--hl2);
+      color: var(--hl2-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hl3 {
+      background: var(--hl3);
+      color: var(--hl3-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    /* Section spacing & headings */
+    .digest-block {
+      margin-bottom: 28px;
+    }
+
+    .block-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .kicker-blue { color: var(--accent); }
+    .kicker-teal { color: var(--accent2); }
+    .kicker-amber { color: var(--accent3); }
+    .kicker-purple { color: var(--accent4); }
+    .kicker-danger { color: var(--danger); }
+
+    .digest-block h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .lead-note {
+      margin: 0 0 16px;
+      color: var(--ink-soft);
+      font-size: 15.5px;
+    }
+
+    .insight-line {
+      margin: 14px 0 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .insight-line strong {
+      color: var(--accent);
+    }
+
+    /* 1. Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .metric-tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-tile.m-blue { border-top: 3px solid var(--accent); }
+    .metric-tile.m-teal { border-top: 3px solid var(--accent2); }
+    .metric-tile.m-amber { border-top: 3px solid var(--accent3); }
+    .metric-tile.m-purple { border-top: 3px solid var(--accent4); }
+    .metric-tile.m-rose { border-top: 3px solid var(--danger); }
+
+    .metric-num {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .m-blue .metric-num { color: var(--accent); }
+    .m-teal .metric-num { color: var(--accent2); }
+    .m-amber .metric-num { color: var(--accent3); }
+    .m-purple .metric-num { color: var(--accent4); }
+    .m-rose .metric-num { color: var(--danger); }
+
+    .metric-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* 2. Comparison Table Section */
+    .table-band {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 26px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      min-width: 620px;
+    }
+
+    table.cmp-table th,
+    table.cmp-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.cmp-table thead th {
+      background: var(--table-head);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    table.cmp-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    table.cmp-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-key {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      width: 18%;
+    }
+
+    .table-note {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* 3. Dark Feature Panel (Full-Duplex Architecture) */
+    .dark-panel {
+      background: var(--surface-dark);
+      color: var(--ink-on-dark);
+      border: 1px solid var(--line-on-dark);
+      border-radius: var(--radius);
+      padding: 30px 30px 28px;
+    }
+
+    .dark-panel h2 {
+      color: var(--ink-on-dark);
+    }
+
+    .dark-panel .lead-note {
+      color: var(--muted-on-dark);
+    }
+
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .track-box {
+      background: var(--surface-dark-2);
+      border: 1px solid var(--line-on-dark);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .track-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag-v { background: var(--accent-soft); color: var(--accent); }
+    .tag-a { background: var(--accent2-soft); color: var(--accent2); }
+    .tag-g { background: var(--accent4-soft); color: var(--accent4); }
+
+    .track-box h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: var(--ink-on-dark);
+    }
+
+    .track-box p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted-on-dark);
+      line-height: 1.55;
+    }
+
+    .dark-behaviors {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .behavior-item {
+      border-left: 3px solid var(--accent2);
+      padding-left: 12px;
+    }
+
+    .behavior-item strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--ink-on-dark);
+      margin-bottom: 4px;
+    }
+
+    .behavior-item span {
+      font-size: 13.5px;
+      color: var(--muted-on-dark);
+      line-height: 1.5;
+      display: block;
+    }
+
+    .dark-insight {
+      margin: 18px 0 0;
+      padding: 13px 16px;
+      background: var(--surface-dark-2);
+      border-left: 3px solid var(--accent3);
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      color: var(--ink-on-dark);
+    }
+
+    /* 4. Split Two-Column Section (LiveAV-Bench vs Production & Safety) */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .split-col-mint {
+      background: var(--surface-mint);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 24px 24px 22px;
+    }
+
+    .split-col-rose {
+      background: var(--surface-rose);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 24px 24px 22px;
+    }
+
+    .split-col-mint h2,
+    .split-col-rose h2 {
+      font-size: 19px;
+      margin: 4px 0 10px;
+    }
+
+    .clean-list {
+      margin: 10px 0 14px;
+      padding-left: 18px;
+      color: var(--ink-soft);
+      font-size: 14.8px;
+    }
+
+    .clean-list li {
+      margin-bottom: 8px;
+    }
+
+    .mini-verdict {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink);
+      font-weight: 600;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+
+    /* 5. Ecosystem Rollout Band */
+    .rollout-band {
+      background: var(--surface-warm);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+    }
+
+    .rollout-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .rollout-step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent3);
+      background: var(--accent3-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .rollout-step h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .rollout-step p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    /* 6. Mosaic Takeaways */
+    .takeaways-wrap {
+      margin-top: 32px;
+      margin-bottom: 42px;
+    }
+
+    .takeaways-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .takeaways-head h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mosaic-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px 20px 18px;
+      position: relative;
+    }
+
+    .mosaic-item.t1 { border-top: 4px solid var(--accent); }
+    .mosaic-item.t2 { border-top: 4px solid var(--accent2); }
+    .mosaic-item.t3 { border-top: 4px solid var(--accent3); }
+    .mosaic-item.t4 { border-top: 4px solid var(--accent4); }
+
+    .mosaic-num {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .t1 .mosaic-num { color: var(--accent); }
+    .t2 .mosaic-num { color: var(--accent2); }
+    .t3 .mosaic-num { color: var(--accent3); }
+    .t4 .mosaic-num { color: var(--accent4); }
+
+    .mosaic-item h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .mosaic-item p {
+      margin: 0;
+      font-size: 14.8px;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    /* Full Translation Section */
+    #translation {
+      max-width: 780px;
+      margin: 48px auto 0;
+      padding-top: 34px;
+      border-top: 2px solid var(--line);
+    }
+
+    #translation > h2 {
+      margin: 0 0 22px;
+      font-size: 26px;
+      line-height: 1.3;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    #translation h3 {
+      margin: 34px 0 12px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    #translation h4 {
+      margin: 24px 0 10px;
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    #translation p {
+      margin: 0 0 15px;
+      font-size: 16.5px;
+      line-height: 1.82;
+      color: var(--ink);
+    }
+
+    #translation .byline {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--line);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 18px 0 22px;
+      font-size: 14.5px;
+      color: var(--ink-soft);
+    }
+
+    #translation .byline p {
+      margin: 2px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    #translation .byline strong {
+      color: var(--ink);
+    }
+
+    #translation ul {
+      margin: 12px 0 18px;
+      padding-left: 22px;
+    }
+
+    #translation li {
+      margin-bottom: 10px;
+      font-size: 16.2px;
+      line-height: 1.78;
+      color: var(--ink);
+    }
+
+    #translation .demo-note {
+      margin: 14px 0 18px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent2);
+      background: var(--surface-alt);
+      border-radius: 0 10px 10px 0;
+      font-size: 15px;
+      color: var(--ink-soft);
+      line-height: 1.7;
+    }
+
+    #translation .chart-caption {
+      margin: -10px 0 24px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .source-figure {
+      margin: 26px 0 18px;
+      padding: 12px;
+      background: var(--fig-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .source-figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    .source-figure figcaption {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      text-align: left;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    @media (max-width: 860px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tracks-grid,
+      .dark-behaviors,
+      .split-grid,
+      .rollout-steps,
+      .mosaic {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 26px 22px 24px;
+      }
+      .table-band,
+      .dark-panel,
+      .rollout-band {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<main class="page">
+<!-- HERO -->
+<header class="hero">
+<div class="meta-row">
+<span class="pill pill-blue">Google DeepMind</span>
+<span class="pill pill-purple">Models</span>
+<span>发布日期：2026年12月16日</span>
+</div>
+<h1>用 Gemini Live 1 和 Gemini Live Duplex 1 推进自然对话前沿</h1>
+<p class="hero-en">Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1</p>
+<div class="tldr">
+<span class="tldr-label">一句话总括</span>
+<p>Google DeepMind 将实时语音对话拆分为两条清晰路线：<span class="hl">Gemini Live Duplex 1</span> 打破“轮流发言”限制，首次实现边看、边听、边说的全双工音视频协作；<span class="hl2">Gemini Live 1</span> 则全面升级全球规模语音 Agent 底座，兼顾多语言任务完成率与 <span class="hl3">95% 缓存降本</span>。</p>
+</div>
+</header>
+<!-- METRICS STRIP -->
+<section aria-label="核心关键数据" class="metrics-strip">
+<div class="metric-tile m-blue">
+<div class="metric-num">#1 / #3</div>
+<div>
+<div class="metric-title">Speech-to-Speech 排名</div>
+<div class="metric-sub">Duplex 1 登顶第 1，Live 1 升至第 3（Artificial Analysis）</div>
+</div>
+</div>
+<div class="metric-tile m-teal">
+<div class="metric-num">88.4%</div>
+<div>
+<div class="metric-title">全双工交互均分</div>
+<div class="metric-sub">Duplex 1 领跑 Full-Duplex-Bench v1.5 四项任务</div>
+</div>
+</div>
+<div class="metric-tile m-amber">
+<div class="metric-num">88.0%</div>
+<div>
+<div class="metric-title">多语言任务完成率</div>
+<div class="metric-sub">Live 1 在 Tau-Bench 3.0 Voice 较前代 79.2% 大幅跃升</div>
+</div>
+</div>
+<div class="metric-tile m-purple">
+<div class="metric-num">95%</div>
+<div>
+<div class="metric-title">隐式上下文缓存折扣</div>
+<div class="metric-sub">双模型均支持缓存输入 Token 折扣，压低长会话成本</div>
+</div>
+</div>
+<div class="metric-tile m-rose">
+<div class="metric-num">70+ / 2000+</div>
+<div>
+<div class="metric-title">全球化覆盖能力</div>
+<div class="metric-sub">Live 1 支持 70+ 语言；两款模型均支持 2000+ 音色</div>
+</div>
+</div>
+</section>
+<!-- COMPARISON TABLE -->
+<section class="digest-block table-band">
+<span class="block-kicker kicker-blue">双模型定位与实测对比</span>
+<h2>共享 Gemini 4 Live 升级底座，但分工明确：一个专攻实时共创，一个专攻全球生产</h2>
+<p class="lead-note">两款模型沿用 Gemini Transcribe 1 引入的新命名体系，均具备更温暖自然的音色、实时视频与屏幕理解、隐式上下文缓存和 SynthID 音频水印，但在语言覆盖、交互范式与基准表现上各有侧重。</p>
+<div class="table-wrap">
+<table class="cmp-table">
+<thead>
+<tr>
+<th>对比维度</th>
+<th>Gemini Live Duplex 1（<code>gemini-live-duplex-1</code>）</th>
+<th>Gemini Live 1（<code>gemini-live-1</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="td-key">核心定位</td>
+<td>首个全双工模型，面向实时协作，能同时看、听、说</td>
+<td>新一代生产级实时对话模型，面向全球规模语音 Agent</td>
+</tr>
+<tr>
+<td class="td-key">语言与音色</td>
+<td>主要针对英语优化；支持 <span class="hl">2000+</span> 种声音</td>
+<td>支持 <span class="hl2">70+</span> 种语言；支持 <span class="hl2">2000+</span> 种声音</td>
+</tr>
+<tr>
+<td class="td-key">Speech-to-Speech Index</td>
+<td>首次亮相即排 <span class="hl">第 1 名</span>，在对话质量与任务完成度上刷新帕累托前沿</td>
+<td>攀升至 <span class="hl2">第 3 名</span></td>
+</tr>
+<tr>
+<td class="td-key">核心专项基准</td>
+<td>Full-Duplex-Bench v1.5 四任务平均 <span class="hl">88.4%</span> 居首；通过新基准 LiveAV-Bench 评测</td>
+<td>Sierra Tau-Bench 3.0 Voice 多语言任务完成率达 <span class="hl2">88.0%</span>（前代为 79.2%）</td>
+</tr>
+<tr>
+<td class="td-key">Hume Real World VoiceEQ</td>
+<td>领先（1–5 分制，覆盖语音自然度、表达鲁棒性等 5 项对话维度）</td>
+<td>领先，可在长对话和对抗条件下保持媲美 TTS 的音质与自然度</td>
+</tr>
+<tr>
+<td class="td-key">交互特性</td>
+<td>共享话语权、主动倾听反馈、双向插话、边说边看画面</td>
+<td>多步工具调用时旁白更流畅、减少机械过渡语、支持异步处理任务</td>
+</tr>
+<tr>
+<td class="td-key">计费与安全</td>
+<td>隐式上下文缓存输入 Token <span class="hl3">95% 折扣</span>；全音频流嵌入 SynthID 水印</td>
+<td>隐式上下文缓存输入 Token <span class="hl3">95% 折扣</span>；全音频流嵌入 SynthID 水印</td>
+</tr>
+<tr>
+<td class="td-key">当前入口</td>
+<td>Google AI Studio、Live Interactions API（WebRTC / WebSocket）</td>
+<td>Google AI Studio、Gemini API、Gemini App 移动端（Gemini Live）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">数据范围说明：所有排名、分数与折扣比例均取自 Google DeepMind 原文公开数据；Speech-to-Speech Index 综合评测推理、任务完成与人类偏好，Hume Real World VoiceEQ 采用 1–5 分制人工评估。</p>
+<p class="insight-line"><strong>核心结论：</strong>实时语音 AI 不再只有“一刀切”方案——企业需要高并发多语言客服与工具调用时选 Gemini Live 1，需要高沉浸感头脑风暴和实时视觉辅导时选 Gemini Live Duplex 1。</p>
+</section>
+<!-- DARK FEATURE PANEL: FULL DUPLEX -->
+<section class="digest-block dark-panel">
+<span class="block-kicker kicker-teal">交互范式跃迁</span>
+<h2>从“对讲机式轮流发言”到“三轨并行流”：Duplex 1 重写人机对话节奏</h2>
+<p class="lead-note">以往再快的语音 AI 也依赖刚性回合制——模型说话时，用户随口应一声“嗯”或“明白”就会把它生硬打断。Gemini Live Duplex 1 将输入音频、实时视频和自身语音编织为单一连续流，让三条通道同时运转而不必互相暂停。</p>
+<div class="tracks-grid">
+<div class="track-box">
+<span class="track-tag tag-v">轨道 1 · 实时视频流</span>
+<h3>边说边看，不降速</h3>
+<p>即使模型正在讲话，也持续观察摄像头或屏幕画面，例如实时看着画稿逐步猜出海盗船或树下的牛顿。</p>
+</div>
+<div class="track-box">
+<span class="track-tag tag-a">轨道 2 · 用户音频流</span>
+<h3>容忍犹豫与附和</h3>
+<p>允许你边想边说、句中停顿或随口应声，不会打断模型思路；一旦你想转向，它又能立刻让出话语权。</p>
+</div>
+<div class="track-box">
+<span class="track-tag tag-g">轨道 3 · Gemini 语音流</span>
+<h3>自然倾听与主动插话</h3>
+<p>在恰当节点发出简短倾听信号，或在辩论与评审中中途纠错、提出反驳，而不必死等对方彻底说完。</p>
+</div>
+</div>
+<div class="dark-behaviors">
+<div class="behavior-item">
+<strong>自然对话流</strong>
+<span>像真人共创一样允许重叠与碎片化表达，消除机械停顿。</span>
+</div>
+<div class="behavior-item">
+<strong>主动倾听（Active Listening）</strong>
+<span>在你发言时穿插“嗯哼”“对”或轻笑，确认理解并在空隙自然接话。</span>
+</div>
+<div class="behavior-item">
+<strong>主动双向打断</strong>
+<span>模型不仅能被打断，也能在你思索中途主动指出视觉或逻辑错误。</span>
+</div>
+</div>
+<p class="dark-insight">这项变化改变了我们对 AI 助手的认知：AI 不再只是等待指令后朗读答案的“语音终端”，而是能实时捕捉画面线索、随时接茬和纠偏的协作者。</p>
+</section>
+<!-- SPLIT TWO-COLUMN: LIVEAV-BENCH & SAFETY/AGENT -->
+<section class="digest-block split-grid">
+<div class="split-col-mint">
+<span class="block-kicker kicker-teal">新评测标准</span>
+<h2>LiveAV-Bench：把“实时视频”纳入全双工评测</h2>
+<p class="lead-note">现有全双工基准大多孤立测试纯音频，忽略了视频流同时输入时的干扰与复杂性。DeepMind 同步推出 <strong>LiveAV-Bench</strong> 填补空白。</p>
+<ul class="clean-list">
+<li>检验在<strong>实时视频流持续传输</strong>时，语音轮替与打断处理是否依然稳定。</li>
+<li>评测实时视觉问答、屏幕理解与响应速度。</li>
+<li>重点衡量画面动态变化时，模型能否避免<strong>视觉幻觉</strong>。</li>
+</ul>
+<p class="mini-verdict">洞见：新基准确立了音视频全双工 AI 的统一标尺，后续模型不能再只拼音频延迟，而必须接受“边看边聊不胡说”的综合考验。</p>
+</div>
+<div class="split-col-rose">
+<span class="block-kicker kicker-danger">生产体验与安全新题</span>
+<h2>语音 Agent 降噪提效，连续流催生全新安全护栏</h2>
+<p class="lead-note">面向真实生产场景，Gemini Live 1 解决了开发者最痛的音质、成本与多语言执行问题；同时，全双工与实时视频也带来了前所未有的安全挑战。</p>
+<ul class="clean-list">
+<li><strong>更自然的推理旁白：</strong>多步调用工具时告别“让我帮你查一下”这类重复套话，在 Gemini App 中支持挂断后异步收尾和一次托付多项待办。</li>
+<li><strong>防“无意附和”风险：</strong>全双工的简短倾听回应不能在无意中肯定有害内容，团队已针对连续音视频流更新安全评测与护栏。</li>
+<li><strong>可溯源标识：</strong>两款模型的所有音频输出均嵌入不可感知的 <span class="hl">SynthID</span> 水印。</li>
+</ul>
+<p class="mini-verdict">洞见：当 AI 学会点头附和“嗯哼”时，安全治理必须从“审查最终回复”前移到“实时监控连续音视频流”。</p>
+</div>
+</section>
+<!-- ECOSYSTEM ROLLOUT BAND -->
+<section class="digest-block rollout-band">
+<span class="block-kicker kicker-amber">即刻可用与开发者生态</span>
+<h2>从体验到生产部署：四大入口同步开放，流媒体基建开箱即用</h2>
+<p class="lead-note">两款模型均在发布当日开放试用与 API 接入，并已打通主流实时音视频通信与语音 Agent 框架，减少开发者的媒体流基础设施搭建成本。</p>
+<div class="rollout-steps">
+<div class="rollout-step">
+<span class="step-badge">快速体验</span>
+<h3>Google AI Studio</h3>
+<p>直接试用 Gemini Live 1 与 Duplex 1，现场路演压力测试、辩论想法或共享屏幕获取实时反馈。</p>
+</div>
+<div class="rollout-step">
+<span class="step-badge">实时接口</span>
+<h3>Live Interactions API</h3>
+<p>支持通过 WebRTC 和 WebSocket 调用 <code>gemini-live-duplex-1</code>，具备异步工具调用与 Google Search 联网检索。</p>
+</div>
+<div class="rollout-step">
+<span class="step-badge">消费端上线</span>
+<h3>Gemini App 移动端</h3>
+<p>由 Gemini Live 1 驱动的新版 Gemini Live 当日起在移动端推出，支持按画面行动与异步处理任务。</p>
+</div>
+<div class="rollout-step">
+<span class="step-badge">生态集成</span>
+<h3>6 大开发平台</h3>
+<p>Agora、Fishjam、LiveKit、Pipecat、Stream Agents 与 Vercel 均已集成 Gemini Live API。</p>
+</div>
+</div>
+<p class="insight-line"><strong>落地观察：</strong>模型能力升级叠加 WebRTC 原生支持和 95% 缓存折扣，直接扫清了实时多模态 Agent 从 Demo 走向大规模商用的两大门槛——延迟与长对话成本。</p>
+</section>
+<!-- MOSAIC TAKEAWAYS -->
+<section class="takeaways-wrap">
+<div class="takeaways-head">
+<h2>最值得带走的 4 条洞见</h2>
+</div>
+<div class="mosaic">
+<article class="mosaic-item t1">
+<span class="mosaic-num">洞见 01 · 范式转折</span>
+<h3>全双工不是“更快一点”，而是消除回合制摩擦</h3>
+<p>允许“嗯哼”附和、半句停顿和模型主动插话，让语音交互首次逼近真实人类的并行思维节奏，彻底改变头脑风暴、辩论与实时辅导体验。</p>
+</article>
+<article class="mosaic-item t2">
+<span class="mosaic-num">洞见 02 · 经济账重写</span>
+<h3>95% 隐式缓存折扣让长对话语音 Agent 跑通成本</h3>
+<p>多轮语音 Agent 的最大开销在于不断重传历史上下文。将缓存输入 Token 降价 95%，叠加 88.0% 的多语言任务完成率，使生产级部署更具规模可行性。</p>
+</article>
+<article class="mosaic-item t3">
+<span class="mosaic-num">洞见 03 · 评测升级</span>
+<h3>LiveAV-Bench 将倒逼多模态模型直面“边看边说”</h3>
+<p>过去音视频能力往往分开打分。新基准同时考核视频流下的打断、响应速度和反视觉幻觉，成为衡量下一代实时助手的新硬指标。</p>
+</article>
+<article class="mosaic-item t4">
+<span class="mosaic-num">洞见 04 · 治理前置</span>
+<h3>更像人的倾听机制，要求实时流级别的安全防线</h3>
+<p>随口一句倾听回应都可能误肯不当言论。全双工时代的安全护栏必须随连续音视频流同步运行，并以 SynthID 水印确保合成语音可识别。</p>
+</article>
+</div>
+</section>
+<!-- FULL TRANSLATION -->
+<section id="translation">
+<h2>完整译文</h2>
+<figure class="source-figure" data-source-image="0"><img alt='a text card reading "Gemini Live 1 &amp; Gemini Live Duplex 1"' decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-duplex-1-and-gemini-l.width-200.format-webp_fnSEhYZ.webp"/></figure>
+<p>今天，我们正式发布 Gemini Live 1 和 Gemini Live Duplex 1。两款模型构建在共享的低延迟音视频对话底座之上：Gemini Live Duplex 1 作为我们的全双工（full-duplex）模型首次亮相，能够同时看、听、说；Gemini Live 1 则全面升级了我们面向全球规模的生产级引擎。</p>
+<div class="byline">
+<p><strong>Slav Petrov</strong> — Google DeepMind 研究副总裁</p>
+<p><strong>Tara Sainath</strong> — 杰出研究科学家，代表 Gemini 音频与视觉团队</p>
+</div>
+<p>今天，我们推出 Gemini Live 1 和 Gemini Live Duplex 1，进一步推进自然、实时音频和视频对话的前沿。</p>
+<p>两款模型都共享来自 Gemini 4 Live 模型的升级底座，具备更温暖、更自然、更有表现力的声音，以及实时的视频和屏幕理解能力。它们也沿用了我们在发布 Gemini Transcribe 1 时引入的新命名体系，标志着音频模型进入全新阶段。每款模型都承担着清晰的定位：</p>
+<ul>
+<li><strong>Gemini Live 1：</strong>我们新一代生产级实时对话模型，旨在支持全球规模的语音 Agent，覆盖 70 多种语言和 2000 多种声音。它升级了更强的多语言任务完成能力，并且在思考和执行多步工具调用时，口头旁白更加流畅自然。</li>
+<li><strong>Gemini Live Duplex 1：</strong>我们首个能够同时看、听、说的全双工模型。它被打造为一位实时协作者，能主动倾听、适时插话，并对你展示给它的画面做出即时反应。它主要针对英语进行了优化，同样支持 2000 多种声音。</li>
+</ul>
+<p>即日起，你可以在 Google AI Studio 中体验 Gemini Live 1 和 Gemini Live Duplex 1，并通过 Live Interactions API 基于它们进行开发。Gemini Live 1 也于今日在 Gemini 应用的移动端 Gemini Live 中上线。</p>
+<h3>前沿级的实时对话模型</h3>
+<p>在衡量音频对话模型任务完成度、推理能力与人类偏好的 Artificial Analysis Speech-to-Speech Index 上，Gemini Live Duplex 1 首次登场即位列总榜第 1，Gemini Live 1 则攀升至第 3。Gemini Live Duplex 1 还在对话质量与任务完成度的帕累托前沿（Pareto frontier）上树立了新标杆，将顶尖的人类偏好与出色的任务准确率结合在了一起。此外，两款模型在 Hume 的 Real World VoiceEQ 总榜上同样处于领先位置。该榜单用于衡量模型在具有挑战性和对抗性的条件下，保持语音自然度与对话质量的能力。</p>
+<p>两款模型现已支持隐式上下文缓存（implicit context caching），缓存输入 Token 可享 95% 折扣，有助于降低长时段、多轮语音 Agent 会话的使用成本。</p>
+<figure class="source-figure" data-source-image="1"><img alt="An evaluation table chart for Artificial Analysis Speech-to-Speech Index" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-duplex-1-gemini-live.height-605.format-webp.webp"/></figure>
+<p class="chart-caption">Artificial Analysis Speech-to-Speech Index 用于衡量音频对话模型的推理能力、任务完成度与用户偏好。</p>
+<figure class="source-figure" data-source-image="2"><img alt="an evaluation chart showing Tau 2.0 (EN) vs. Arena Elo Pareto Scatter Plot" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-duplex-1-gemini-live.height-605.format-webp_D9mrKWu.webp"/></figure>
+<p class="chart-caption">Tau 2.0 (EN) 任务准确率与 Arena Elo 人类偏好对比（越靠右上方表现越好）。</p>
+<figure class="source-figure" data-source-image="3"><img alt="an evaluation chart showing Hume Real World VoiceEQ" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-duplex-1-gemini-live.height-605.format-webp_TY0l2wN.webp"/></figure>
+<p class="chart-caption">Hume Real World VoiceEQ 基准的人工评估结果（按 1 至 5 分制计算 5 项对话维度的总平均分：语音自然度、表达鲁棒性、问题引导与纠偏、情绪理解与情绪对齐）。</p>
+<h3>用 Gemini Live Duplex 1 驱动自然、实时的音视频对话</h3>
+<p>突破“轮流发言”的限制，会彻底改变你与 AI 协作的方式。你可以边想边说出声、展示你眼前正在看的东西，并实时碰撞灵感，而不必再等待轮到自己开口。</p>
+<h4>共享话语权</h4>
+<p>真实的人类协作往往是杂乱的、想法尚未成型且彼此穿插的。然而，即便是响应很快的语音 AI，仍然依赖僵硬的回合制：你说完请求、等待回复；如果在模型说话时你随口应一句“嗯”或“明白”，它就会生硬地中断，迫使对话停顿。</p>
+<p>Gemini Live Duplex 1 采取了截然不同的方式。它像一位实时协作者，与你共同分享话语权：</p>
+<ul>
+<li><strong>自然的对话流：</strong>你可以边想边说、在句中停顿，或者随口给出简短回应，而不会打断 Gemini 的思路。同时，只要你想调整方向，依然可以迅速引导对话转向。</li>
+<li><strong>主动倾听：</strong>在你说话时，Gemini 会保持投入，适时给出“嗯哼”“对”或轻笑等简短信号，让你知道它在跟进你的意思，并在出现空隙时自然接话。</li>
+<li><strong>主动、双向的打断：</strong>Gemini Live Duplex 1 也能在你思考中途主动插话，帮你指出错误、在实时辩论中提出反驳，或者在你们一起头脑风暴和评审创意时做出即时反应。</li>
+</ul>
+<div class="demo-note"><strong>评审演示（Critique）：</strong>在用户发言时，Gemini Live Duplex 1 用简短的倾听提示跟进节奏，随后即时切入，给出实时的批评建议与反驳。</div>
+<div class="demo-note"><strong>辩论演示（Debate）：</strong>Gemini Live Duplex 1 跟得上快节奏的交锋，在用户阐述论点时给予简短倾听信号，并在面对用户的快速反应时始终保持对话流畅。</div>
+<p>这种流畅度也体现在基准测试中：在衡量模型如何处理打断、倾听提示和背景交谈的 Full-Duplex-Bench v1.5 上，Gemini Live Duplex 1 以 88.4% 的平均分位居榜首。</p>
+<figure class="source-figure" data-source-image="4"><img alt="A chart showing Full Duplex Bench v1.5 Interactivity" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-duplex-1__benchmark_.width-1200.format-webp.webp"/></figure>
+<p class="chart-caption">Full-Duplex-Bench v1.5 四项任务平均分（用户打断、听者提示、背景语音与旁白交谈）。</p>
+<h4>同时看、听、说</h4>
+<p>获得授权后，两款 Gemini Live 模型都能看到你的摄像头画面和屏幕内容。不同的是，Gemini Live Duplex 1 在说话的同时也会持续观察画面，让你可以分享眼前的事物，并与它实时互动。开启视频后，对话依然快速流畅，同时保持敏锐的实时视觉理解。</p>
+<div class="demo-note">Gemini Live Duplex 1 正在玩实时猜图游戏：它一边说话，一边看着海盗船的草图逐渐成形，并实时更新自己的猜测。</div>
+<div class="demo-note">Gemini Live Duplex 1 一边说话，一边看着画面中“苹果树下的人”逐渐展开，实时串联线索，猜出画的是艾萨克·牛顿（Isaac Newton）。</div>
+<p>在底层架构上，Gemini Live Duplex 1 将传入音频、实时视频以及自身发出的语音编织为单一的连续流。因此，它能够在说话时继续观察，而不会拖慢响应速度。</p>
+<div class="demo-note">带视频的全双工对话是这样的：三条连续轨道——你的视频、你的音频和 Gemini 的音频——并行运转，而不是轮流交替。由于没有任何一条流需要暂停，Gemini Live Duplex 1 在开口时依然持续看和听，能够捕捉视觉上的失误、给出倾听提示，并在你改变话题的瞬间立即让出话语权。</div>
+<h3>推出 LiveAV-Bench：评测实时音视频模型的新方式</h3>
+<p>现有的大多数全双工基准都孤立地测试音频，几乎没有衡量实时视频的表现。为了测试 Gemini Live Duplex 1 的实时音视频能力，我们同步推出 LiveAV-Bench——一个专门用于综合评测实时音频与视频对话的新基准。</p>
+<p>LiveAV-Bench 会检验在实时视频流持续传输的情况下，语音的轮替和打断处理能否保持稳定。它还衡量实时视觉问答、屏幕理解，以及模型在场景变化时避免视觉幻觉的能力。通过分享这项工作，我们希望为研究者和开发者提供一套共同标准，用以衡量并推动全双工音视频 AI 的发展。阅读研究论文可了解完整的方法与结果。</p>
+<figure class="source-figure" data-source-image="5"><img alt="Evaluation chart showing LiveAV-Bench performance" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-duplex-1-gemini-live.width-1200.format-webp.webp"/></figure>
+<p class="chart-caption">LiveAV-Bench 评测结果：衡量在实时视频流传输过程中的对话自然度、响应速度与视觉智能。</p>
+<h3>用 Gemini Live 1 规模化部署语音 Agent</h3>
+<p>除了 Gemini Live Duplex 1，我们还推出了面向全球规模生产级语音 Agent 的 Gemini Live 1。这款模型直击开发者最迫切的反馈：更出色的音质、支持缓存以获得更具扩展性的定价，以及更强的跨语言任务完成能力。</p>
+<ul>
+<li><strong>更高的音质：</strong>与 Gemini Live Duplex 1 类似，Gemini Live 1 带来了可媲美我们文本转语音（TTS）模型的实时对话音质。在长对话中，它的声音更温暖、更清晰，也更稳定一致。正如 Hume 的 Real-World VoiceEQ 评测所示，该模型同样能够保持语音的自然度与对话的流畅度。</li>
+<li><strong>推理过程中更流畅的旁白：</strong>在执行多步函数调用时，Gemini Live 1 说话更加自然，能顺畅推进对话，避免反复出现“让我帮你查一下”这类机械套话。</li>
+<li><strong>更强的多语言任务完成能力：</strong>Gemini Live 1 将 Tau-Bench 3.0 Voice 的任务完成率提升至 88.0%（我们上一代模型为 79.2%）。</li>
+</ul>
+<figure class="source-figure" data-source-image="6"><img alt="An evaluation chart showing Sierra Tau Voice 3.0" decoding="async" loading="lazy" src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-1__benchmark__sierra.width-1200.format-webp.webp"/></figure>
+<p class="chart-caption">Sierra Tau-Bench 3.0 Voice 多语言任务完成度对比：Gemini Live 1 领跑前沿语音模型，较我们上一代版本实现大幅跃升。</p>
+<h3>在 Gemini 应用中借助 Gemini Live 完成更多事情</h3>
+<p>Gemini Live 1 还驱动了 Gemini 应用中 Gemini Live 的一次重大更新<sup>1</sup>，让 Gemini Live 在异步处理任务的同时保持更加流畅的对话，例如根据你展示的画面采取行动、在你挂断后继续完成一项任务，以及一次性替你分担多项待办事项。</p>
+<h3>安全构建</h3>
+<p>全双工音频和实时视频带来了新的安全考量，从确保简短的主动倾听提示不会在无意中肯定有害内容，到实时监控连续的音视频流。我们已针对这些连续交互场景调整了安全评估和护栏机制。Gemini Live Duplex 1 和 Gemini Live 1 输出的每一段音频流都嵌入了不可感知的 SynthID 水印，确保 AI 生成的语音始终可被检测。有关评估、保护措施和安全测试的更多详情，请查阅 Gemini Live Duplex 1 和 Gemini Live 1 模型卡（model cards）。</p>
+<h3>开始使用</h3>
+<ul>
+<li><strong>试用并基于 Gemini Live Duplex 1 构建：</strong>在 Google AI Studio 中对一份初步提案进行压力测试、大声辩论一个想法，或共享屏幕获取实时反馈；也可以通过 Live Interactions API（<code>gemini-live-duplex-1</code>）在 WebRTC 和 WebSocket 之上进行构建，支持异步工具调用和 Google Search 联网检索（grounding）。</li>
+<li><strong>使用 Gemini Live 1 面向全球发布：</strong>在 Google AI Studio 和 Gemini API（<code>gemini-live-1</code>）中升级生产级语音 Agent。可查阅开发者文档、完整模型对比指南与定价信息。</li>
+<li><strong>在 Gemini 应用中体验 Gemini Live 1：</strong>在 Gemini 应用移动端体验升级后的 Gemini Live，现已开始陆续推送。<sup>1</sup></li>
+<li><strong>借助开发者平台快速部署：</strong>通过 Agora、Fishjam、LiveKit、Pipecat、Stream Agents 和 Vercel 更快地构建并上线语音 Agent。这些平台均已集成 Gemini Live API，开箱即用提供实时媒体流基础设施。</li>
+</ul>
+</section>
+</main>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
