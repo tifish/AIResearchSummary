@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>FlashProve 新进展：新特性与效率提升</title>
+<style>
+:root,
+:root[data-theme="light"] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-alt: #f0f2f8;
+  --surface-tint-1: #eef4ff;
+  --surface-tint-2: #ebf8f4;
+  --surface-tint-3: #fef7e8;
+  --surface-tint-4: #fef0f2;
+  --surface-tint-5: #f4f0ff;
+  --surface-dark: #141926;
+  --surface-dark-2: #1e2638;
+  --surface-dark-ink: #f4f6fb;
+  --surface-dark-muted: #a6b2cc;
+  --ink: #161b26;
+  --ink-soft: #2e3748;
+  --muted: #5a657b;
+  --line: #dce2ee;
+  --line-strong: #c3cde0;
+  --accent: #2457d6;
+  --accent2: #0d8a6a;
+  --accent3: #c47408;
+  --accent4: #c83349;
+  --accent5: #6b46c1;
+  --hl: #dbe8ff;
+  --hl-ink: #133999;
+  --hl2: #d3f3e8;
+  --hl2-ink: #085c46;
+  --hl3: #fde8be;
+  --hl3-ink: #8a4f00;
+  --hl4: #fbd9df;
+  --hl4-ink: #8f1d2e;
+  --table-head: #e9eef8;
+  --table-stripe: #f8faff;
+  --bar-track: #e4e9f2;
+  --shadow: 0 8px 24px rgba(20, 25, 38, 0.06);
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1118;
+    --surface: #151b26;
+    --surface-alt: #1a2230;
+    --surface-tint-1: #132036;
+    --surface-tint-2: #102622;
+    --surface-tint-3: #271f12;
+    --surface-tint-4: #2a151b;
+    --surface-tint-5: #1f1933;
+    --surface-dark: #0a0e14;
+    --surface-dark-2: #151d2b;
+    --surface-dark-ink: #f1f5fc;
+    --surface-dark-muted: #9aa7c2;
+    --ink: #e8edf7;
+    --ink-soft: #c9d3e5;
+    --muted: #93a1bc;
+    --line: #273247;
+    --line-strong: #394865;
+    --accent: #6da0ff;
+    --accent2: #3dd3ad;
+    --accent3: #f3b14d;
+    --accent4: #f27488;
+    --accent5: #a98bff;
+    --hl: #1b3157;
+    --hl-ink: #a9cbff;
+    --hl2: #123930;
+    --hl2-ink: #84ebcf;
+    --hl3: #3c2b12;
+    --hl3-ink: #fbd28c;
+    --hl4: #441c25;
+    --hl4-ink: #ffb0bc;
+    --table-head: #1c2536;
+    --table-stripe: #18202e;
+    --bar-track: #222c3f;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1118;
+  --surface: #151b26;
+  --surface-alt: #1a2230;
+  --surface-tint-1: #132036;
+  --surface-tint-2: #102622;
+  --surface-tint-3: #271f12;
+  --surface-tint-4: #2a151b;
+  --surface-tint-5: #1f1933;
+  --surface-dark: #0a0e14;
+  --surface-dark-2: #151d2b;
+  --surface-dark-ink: #f1f5fc;
+  --surface-dark-muted: #9aa7c2;
+  --ink: #e8edf7;
+  --ink-soft: #c9d3e5;
+  --muted: #93a1bc;
+  --line: #273247;
+  --line-strong: #394865;
+  --accent: #6da0ff;
+  --accent2: #3dd3ad;
+  --accent3: #f3b14d;
+  --accent4: #f27488;
+  --accent5: #a98bff;
+  --hl: #1b3157;
+  --hl-ink: #a9cbff;
+  --hl2: #123930;
+  --hl2-ink: #84ebcf;
+  --hl3: #3c2b12;
+  --hl3-ink: #fbd28c;
+  --hl4: #441c25;
+  --hl4-ink: #ffb0bc;
+  --table-head: #1c2536;
+  --table-stripe: #18202e;
+  --bar-track: #222c3f;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.75;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+}
+
+/* 1. Hero */
+.hero {
+  background: var(--surface-dark);
+  color: var(--surface-dark-ink);
+  border-radius: 18px;
+  padding: 36px 34px 32px;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--accent);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--surface-dark-muted);
+}
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-dark-2);
+  border: 1px solid var(--line-strong);
+  color: var(--surface-dark-ink);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--surface-dark-ink);
+}
+.hero-en {
+  margin: 0 0 22px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--surface-dark-muted);
+  letter-spacing: 0.01em;
+}
+.tldr-box {
+  background: var(--surface-dark-2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.tldr-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent2);
+  margin-bottom: 6px;
+}
+.tldr-box p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--surface-dark-ink);
+}
+
+/* Highlights */
+.hl {
+  background: var(--hl);
+  color: var(--hl-ink);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.hl2 {
+  background: var(--hl2);
+  color: var(--hl2-ink);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.hl3 {
+  background: var(--hl3);
+  color: var(--hl3-ink);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.hl4 {
+  background: var(--hl4);
+  color: var(--hl4-ink);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+/* 2. KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 18px 16px;
+  border-top: 4px solid var(--accent);
+}
+.kpi-card.k-teal { border-top-color: var(--accent2); }
+.kpi-card.k-amber { border-top-color: var(--accent3); }
+.kpi-card.k-violet { border-top-color: var(--accent5); }
+.kpi-num {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.kpi-card.k-teal .kpi-num { color: var(--accent2); }
+.kpi-card.k-amber .kpi-num { color: var(--accent3); }
+.kpi-card.k-violet .kpi-num { color: var(--accent5); }
+.kpi-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.kpi-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Section base helpers */
+.digest-block {
+  margin-bottom: 28px;
+}
+.sec-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.tag-blue { background: var(--hl); color: var(--hl-ink); }
+.tag-teal { background: var(--hl2); color: var(--hl2-ink); }
+.tag-amber { background: var(--hl3); color: var(--hl3-ink); }
+.tag-rose { background: var(--hl4); color: var(--hl4-ink); }
+.tag-violet { background: var(--surface-tint-5); color: var(--accent5); border: 1px solid var(--line); }
+
+.digest-block h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.lead-note {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+}
+.conclusion-line {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border-left: 4px solid var(--accent);
+  font-size: 15px;
+  color: var(--ink);
+}
+.conclusion-line.c-teal { border-left-color: var(--accent2); }
+.conclusion-line.c-amber { border-left-color: var(--accent3); }
+.conclusion-line.c-rose { border-left-color: var(--accent4); }
+.conclusion-line.c-violet { border-left-color: var(--accent5); }
+
+/* 3. Benchmark Table Panel */
+.bench-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px 26px 22px;
+  box-shadow: var(--shadow);
+}
+.table-wrap {
+  overflow-x: auto;
+  margin: 14px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  text-align: left;
+  min-width: 680px;
+}
+table.data-table th {
+  background: var(--table-head);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+table.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+table.data-table tbody tr:nth-child(even) {
+  background: var(--table-stripe);
+}
+table.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.row-prev td {
+  color: var(--muted);
+}
+.cell-strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+.table-caption {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 6px 0 14px;
+}
+.warn-stripe {
+  background: var(--surface-tint-3);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+/* 4. Split Deviation & Native Inference Section */
+.split-band {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  align-items: stretch;
+}
+.dev-box {
+  background: var(--surface-tint-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.bar-group {
+  margin-top: 14px;
+}
+.bar-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 14px 0 8px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 148px 1fr 48px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+.bar-label {
+  color: var(--ink);
+  font-weight: 500;
+}
+.bar-track {
+  height: 11px;
+  background: var(--bar-track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: var(--pct);
+  border-radius: 999px;
+  background: var(--accent);
+}
+.bar-fill.b-muted { background: var(--muted); }
+.bar-fill.b-rose { background: var(--accent4); }
+.bar-fill.b-teal { background: var(--accent2); }
+.bar-fill.b-violet { background: var(--accent5); }
+.bar-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink);
+}
+.explain-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.explain-box h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--ink);
+}
+.explain-box p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+/* 5. Two Feature Rails (Arch Hiding & Safeguards) */
+.feature-rails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.rail-panel {
+  border-radius: var(--radius);
+  padding: 24px;
+  border: 1px solid var(--line);
+}
+.rail-teal {
+  background: var(--surface-tint-2);
+  border-left: 5px solid var(--accent2);
+}
+.rail-violet {
+  background: var(--surface-tint-5);
+  border-left: 5px solid var(--accent5);
+}
+.rail-panel h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.rail-panel ul {
+  margin: 10px 0 12px;
+  padding-left: 20px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.rail-panel li { margin-bottom: 6px; }
+.mini-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.mini-badge {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+/* 6. Protocol Pipeline Timeline */
+.pipeline-band {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px;
+}
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 16px 0 14px;
+}
+.step-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 15px 14px;
+  position: relative;
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--hl);
+  color: var(--hl-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.step-item.s-fp .step-num {
+  background: var(--hl3);
+  color: var(--hl3-ink);
+}
+.step-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+.step-body {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* 7. Trust & Risks Split */
+.risk-band {
+  background: var(--surface-tint-4);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent4);
+  border-radius: var(--radius);
+  padding: 26px;
+}
+.risk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 14px;
+}
+.risk-col {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.risk-col h3 {
+  margin: 0 0 10px;
+  font-size: 16.5px;
+  color: var(--ink);
+}
+.risk-col ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.risk-col li { margin-bottom: 7px; }
+
+/* 8. Takeaways Mosaic */
+.takeaways {
+  background: var(--surface-dark);
+  color: var(--surface-dark-ink);
+  border-radius: 16px;
+  padding: 28px 26px;
+  border: 1px solid var(--line);
+  margin-bottom: 44px;
+}
+.takeaways h2 {
+  margin: 0 0 16px;
+  font-size: 21px;
+  color: var(--surface-dark-ink);
+}
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+.tile {
+  background: var(--surface-dark-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border-top: 3px solid var(--accent);
+}
+.tile.span-3 { grid-column: span 3; }
+.tile.span-2 { grid-column: span 2; }
+.tile.t-teal { border-top-color: var(--accent2); }
+.tile.t-amber { border-top-color: var(--accent3); }
+.tile.t-rose { border-top-color: var(--accent4); }
+.tile.t-violet { border-top-color: var(--accent5); }
+.tile-k {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--surface-dark-muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+.tile p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--surface-dark-ink);
+}
+
+/* 9. Complete Translation Section */
+.divider-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 44px 0 28px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.divider-bar::before,
+.divider-bar::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+#translation {
+  max-width: 780px;
+  margin: 0 auto;
+  color: var(--ink);
+}
+#translation > h2 {
+  font-size: 28px;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--accent);
+  color: var(--ink);
+}
+.toc-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 16px;
+  padding: 14px 18px;
+  margin: 0 0 18px;
+  list-style: none;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+.toc-list a { color: var(--ink-soft); }
+.toc-list a:hover { color: var(--accent); }
+.authors-block {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.authors-block p { margin: 4px 0; }
+#translation h3 {
+  font-size: 22px;
+  margin: 38px 0 14px;
+  color: var(--ink);
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+#translation h4 {
+  font-size: 17.5px;
+  margin: 24px 0 10px;
+  color: var(--accent);
+}
+#translation p {
+  margin: 0 0 15px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+#translation ul,
+#translation ol {
+  margin: 0 0 18px;
+  padding-left: 24px;
+  color: var(--ink-soft);
+}
+#translation li {
+  margin-bottom: 8px;
+  line-height: 1.8;
+}
+.crypto-note {
+  background: var(--surface-alt);
+  border-left: 3px solid var(--accent5);
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin: 20px 0;
+  font-size: 15px;
+}
+.fn-ref {
+  font-size: 0.78em;
+  vertical-align: super;
+  color: var(--accent);
+  font-weight: 700;
+  padding: 0 2px;
+}
+.footnotes {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 2px solid var(--line-strong);
+  font-size: 14.5px;
+}
+.footnotes h3 {
+  border-top: none !important;
+  margin-top: 0 !important;
+  font-size: 19px !important;
+}
+.fn-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--muted);
+}
+.fn-num {
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Source figures */
+.source-figure {
+  margin: 26px 0;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.source-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+.source-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .split-band,
+  .feature-rails,
+  .risk-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  .mosaic { grid-template-columns: 1fr; }
+  .tile.span-3,
+  .tile.span-2 { grid-column: span 1; }
+  .toc-list { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 540px) {
+  .page { padding: 16px 14px 60px; }
+  .hero { padding: 24px 20px; }
+  .kpi-strip,
+  .steps-grid,
+  .toc-list { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 118px 1fr 44px; }
+}
+</style>
+  <script id="airs-digest-theme-boot">
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved && saved !== "auto") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style id="airs-digest-theme-style">
+    :root {
+      color-scheme: light;
+      --airs-digest-ink: #191816;
+      --airs-digest-muted: #6f6a62;
+      --airs-digest-line: #d9d1c4;
+      --airs-digest-paper: #f7f4ed;
+      --airs-digest-panel: #fffdf8;
+      --airs-digest-accent: #1f6f5b;
+      --airs-digest-accent-strong: #164d40;
+      --airs-digest-highlight: #eef4f1;
+      --bg: var(--airs-digest-paper);
+      --card: var(--airs-digest-panel);
+      --ink: var(--airs-digest-ink);
+      --muted: var(--airs-digest-muted);
+      --line: var(--airs-digest-line);
+      --accent: var(--airs-digest-accent);
+      --accent2: var(--airs-digest-accent-strong);
+      --accent3: #6f589e;
+      --hl: #fff4e6;
+      --hl2: #eaf3f0;
+      --warn: #9b5a00;
+      --danger: #a43d45;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --airs-digest-ink: #ece7dc;
+        --airs-digest-muted: #aaa194;
+        --airs-digest-line: #38332b;
+        --airs-digest-paper: #15130f;
+        --airs-digest-panel: #211d17;
+        --airs-digest-accent: #5cc3a6;
+        --airs-digest-accent-strong: #8fd8c0;
+        --airs-digest-highlight: #20302b;
+        --accent3: #c2abf2;
+        --hl: #33291d;
+        --hl2: #20302b;
+        --warn: #e0a063;
+        --danger: #ff9ba4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --airs-digest-ink: #ece7dc;
+      --airs-digest-muted: #aaa194;
+      --airs-digest-line: #38332b;
+      --airs-digest-paper: #15130f;
+      --airs-digest-panel: #211d17;
+      --airs-digest-accent: #5cc3a6;
+      --airs-digest-accent-strong: #8fd8c0;
+      --airs-digest-highlight: #20302b;
+      --accent3: #c2abf2;
+      --hl: #33291d;
+      --hl2: #20302b;
+      --warn: #e0a063;
+      --danger: #ff9ba4;
+    }
+    html {
+      background: var(--airs-digest-paper);
+    }
+    body {
+      background: var(--airs-digest-paper) !important;
+      color: var(--airs-digest-ink) !important;
+    }
+    body :where(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption) {
+      color: inherit;
+    }
+    body :where(.muted, .meta, .kicker, small) {
+      color: var(--airs-digest-muted) !important;
+    }
+    body a {
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(th) {
+      background: var(--airs-digest-highlight) !important;
+      color: var(--airs-digest-accent-strong) !important;
+    }
+    body :where(td, th) {
+      border-color: var(--airs-digest-line) !important;
+    }
+    .airs-digest-nav {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin: 0;
+      background: var(--airs-digest-panel);
+      border-bottom: 1px solid var(--airs-digest-line);
+      color: var(--airs-digest-ink);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .airs-digest-nav a {
+      color: var(--airs-digest-accent-strong);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .airs-digest-nav a:hover {
+      color: var(--airs-digest-accent);
+    }
+    .airs-digest-nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .airs-digest-theme-toggle {
+      min-height: 30px;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      background: var(--airs-digest-panel);
+      color: var(--airs-digest-muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .airs-digest-theme-toggle:hover {
+      border-color: var(--airs-digest-accent-strong);
+      color: var(--airs-digest-ink);
+    }
+    .source-figure {
+      margin: 32px auto;
+      max-width: min(100%, 1080px);
+    }
+    .source-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--airs-digest-line);
+      border-radius: 14px;
+      background: var(--airs-digest-panel);
+    }
+    .source-figure figcaption {
+      margin-top: 10px;
+      color: var(--airs-digest-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<nav class="airs-digest-nav"><div class="airs-digest-nav-links"><a href="../index.html">&#8592; 返回索引</a><a href="https://www.anthropic.com/research/progress-on-flashprove" target="_blank" rel="noopener noreferrer">阅读原文 &#8599;</a></div><button type="button" class="airs-digest-theme-toggle" data-airs-theme-toggle>主题 · 跟随系统</button></nav>
+<div class="page">
+<!-- 1. Hero -->
+<header class="hero">
+<div class="hero-meta">
+<span class="meta-pill">Anthropic · Research</span>
+<span>2026-12-17</span>
+<span><a href="https://www.anthropic.com/research/progress-on-flashprove" rel="noopener noreferrer" target="_blank">查看原文</a></span>
+</div>
+<h1>FlashProve 新进展：新特性与效率提升</h1>
+<p class="hero-en">Progress on FlashProve: New features and improved efficiency</p>
+<div class="tldr-box">
+<span class="tldr-label">一句话总括</span>
+<p>Anthropic 将开源大模型可验证推理原型 FlashProve 的证明速度拉高了约 30 倍，并首次在隐藏模型架构和证明安全护栏（safeguards）已运行方面跑通了原型，让密码学证明从“概念演示”迈向“可评估的工程边界”。</p>
+</div>
+</header>
+<!-- 2. KPI Strip -->
+<section aria-label="核心性能指标" class="kpi-strip">
+<div class="kpi-card">
+<div class="kpi-num">3,680 <small>tok/s</small></div>
+<div class="kpi-title">单卡 H100 证明吞吐最高提升 30×</div>
+<div class="kpi-desc">1k 请求下由上代 110 tok/s 升至 3,680 tok/s，架构隐藏下仍达 2,900 tok/s。</div>
+</div>
+<div class="kpi-card k-teal">
+<div class="kpi-num">0.3–0.6 <small>秒</small></div>
+<div class="kpi-title">单核 CPU 验证提速约 35–70×</div>
+<div class="kpi-desc">上代需 21 秒；新 Rust 验证器核心经 Aeneas 形式化验证，且可编译为 WebAssembly。</div>
+</div>
+<div class="kpi-card k-amber">
+<div class="kpi-num">256k <small>tokens</small></div>
+<div class="kpi-title">上下文上限扩大 256 倍</div>
+<div class="kpi-desc">短模式支持 8k，长模式支持 128k–256k；快速变体在 256k 下仍快于上代 1k。</div>
+</div>
+<div class="kpi-card k-violet">
+<div class="kpi-num">2¹⁰⁸</div>
+<div class="kpi-title">可隐藏的架构类规模</div>
+<div class="kpi-desc">通过 FlashCard DSL 在同一模型类中同时隐藏 Llama 4 Maverick 与 Nemotron 3 Super。</div>
+</div>
+</section>
+<!-- 3. Performance Benchmark Table -->
+<section class="digest-block bench-panel">
+<span class="sec-tag tag-blue">性能与成本结构</span>
+<h2>效率跃升一个数量级，但真实多轮流量成本仍高昂</h2>
+<p class="lead-note">新版本把证明拆分到独立复算服务器（recomputation server）并在主推理路径外运行，同时提供三种协议变体。在 1k 短请求上，证明开销已压至 vLLM 预填充的 <span class="hl">3–5 倍</span>（架构隐藏下 <span class="hl">4–7 倍</span>），且所用整数精度从 4-bit 提高到了 10-bit 与 12-bit。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>协议变体（Llama 4 Maverick）</th>
+<th>请求长度</th>
+<th>单 H100 吞吐 (tok/s)</th>
+<th>慢于 vLLM 预填充</th>
+<th>批大小 (请求数)</th>
+<th>一次性下载</th>
+<th>单个证明体积</th>
+<th>验证耗时 (1核 CPU)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-prev">
+<td>上代版本（4-bit 整数）</td>
+<td>1k</td>
+<td>110</td>
+<td>94–170×</td>
+<td>1</td>
+<td>6.5 MB</td>
+<td>19 MB</td>
+<td>21 s</td>
+</tr>
+<tr>
+<td class="cell-strong">快速变体（10-bit，公开架构）</td>
+<td>1k</td>
+<td class="cell-strong"><span class="hl">3,680</span></td>
+<td class="cell-strong"><span class="hl">3–5×</span></td>
+<td>344</td>
+<td>6 MB</td>
+<td>23 MB</td>
+<td class="cell-strong"><span class="hl2">0.3 s</span></td>
+</tr>
+<tr>
+<td>快速变体（10-bit，长上下文）</td>
+<td>128k</td>
+<td>430</td>
+<td>18–24×</td>
+<td>1</td>
+<td>11 MB</td>
+<td>47 MB</td>
+<td>0.9 s</td>
+</tr>
+<tr>
+<td class="cell-strong">架构隐藏（12-bit，隐藏权重与架构）</td>
+<td>1k</td>
+<td class="cell-strong"><span class="hl2">2,900</span></td>
+<td class="cell-strong">4–7×</td>
+<td>288</td>
+<td>7 MB</td>
+<td>24 MB</td>
+<td class="cell-strong"><span class="hl2">0.3 s</span></td>
+</tr>
+<tr>
+<td>架构隐藏（12-bit，长上下文）</td>
+<td>128k</td>
+<td>321</td>
+<td>24–33×</td>
+<td>1</td>
+<td>9 MB</td>
+<td>45 MB</td>
+<td>0.7 s</td>
+</tr>
+<tr>
+<td>bf16 变体（精确求和概念验证）</td>
+<td>1k</td>
+<td>852</td>
+<td>12–22×</td>
+<td>104</td>
+<td>15 MB</td>
+<td>24 MB</td>
+<td>0.6 s</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-caption">数据范围：Llama 4 Maverick 基准测试，新版本在 8 张 H100 上按批出证，对比上代单卡单请求出证；快速变体在 256k 长度下仍保持 247 tok/s。</p>
+<div class="warn-stripe">
+<strong>现实负载提醒：</strong>以上均为理想化单轮预填充基准。真实流量需要填充对齐，且多轮对话每轮都要重证历史记录。在合成负载测试中，快速变体在普通对话场景耗时为 vLLM 服务时间的 <span class="hl3">6–16 倍</span>，在长智能体会话中高达 <span class="hl3">160–190 倍</span>。
+    </div>
+<p class="conclusion-line"><strong>结论与洞见：</strong>单次短请求可验证推理已逼近工程可承受区间，但长上下文和反复重算历史的多轮 Agent 负载仍是落地的核心成本瓶颈。</p>
+</section>
+<!-- 4. Deviation & Native vs Proved Inference -->
+<section class="digest-block split-band">
+<div class="dev-box">
+<span class="sec-tag tag-blue">原生推理 vs. 证明推理</span>
+<h2>10-bit 精度已把偏差压到接近 GPU 自身非确定性</h2>
+<p class="lead-note">GPU 浮点运算不满足结合律，且解码与预填充计算顺序不同，导致原生推理本身就存在噪声。评估各变体与 vLLM bf16 回复的词表最大概率差（L∞ 距离，99.5% 分位）可见，新变体大幅逼近 vLLM 跨服务器自复算基线。</p>
+<div class="bar-group">
+<div class="bar-group-title">短上下文 99.5% 分位最大概率偏差（L∞，越低越接近原生推理）</div>
+<div class="bar-row">
+<span class="bar-label">上代 4-bit 版本</span>
+<div class="bar-track"><div class="bar-fill b-rose" style="--pct: 100%"></div></div>
+<span class="bar-val">0.64</span>
+</div>
+<div class="bar-row">
+<span class="bar-label">快速 10-bit 变体</span>
+<div class="bar-track"><div class="bar-fill" style="--pct: 34.4%"></div></div>
+<span class="bar-val">0.22</span>
+</div>
+<div class="bar-row">
+<span class="bar-label">bf16 精确求和</span>
+<div class="bar-track"><div class="bar-fill b-violet" style="--pct: 34.4%"></div></div>
+<span class="bar-val">0.22</span>
+</div>
+<div class="bar-row">
+<span class="bar-label">架构隐藏 12-bit</span>
+<div class="bar-track"><div class="bar-fill b-teal" style="--pct: 32.8%"></div></div>
+<span class="bar-val">0.21</span>
+</div>
+<div class="bar-row">
+<span class="bar-label">vLLM 跨机自复算</span>
+<div class="bar-track"><div class="bar-fill b-muted" style="--pct: 29.7%"></div></div>
+<span class="bar-val">0.19</span>
+</div>
+<div class="bar-group-title">长上下文 99.5% 分位最大概率偏差（L∞）</div>
+<div class="bar-row">
+<span class="bar-label">10-bit / bf16 变体</span>
+<div class="bar-track"><div class="bar-fill" style="--pct: 29.7%"></div></div>
+<span class="bar-val">0.19</span>
+</div>
+<div class="bar-row">
+<span class="bar-label">vLLM 跨机自复算</span>
+<div class="bar-track"><div class="bar-fill b-muted" style="--pct: 25%"></div></div>
+<span class="bar-val">0.16</span>
+</div>
+</div>
+</div>
+<div class="explain-box">
+<div>
+<span class="sec-tag tag-amber">安全边界解读</span>
+<h3>DiFR 分数证明的是“接近”，而非逐字一致</h3>
+<p>固定采样种子时，同一模型在 <span class="hl">超过 98%</span> 的位置会选出相同 token。但由于存在微小偏差，FlashProve 证明的是回复的 <strong>DiFR 分数上界</strong>，而非逐 token 相等。</p>
+<p>这能有效限制被攻破服务器通过选词外泄数据的比特数，也能在跨多请求统计中识别掉包模型。但实测表明，4-bit 量化版在英文文本上仍通常能通过 10-bit 承诺的检查。</p>
+<p><strong>为何仍保留慢 4.3× 的 bf16 变体？</strong>它直接承诺原始发布权重，无需验证中间量化模型是否被投毒，也为未来“逐比特一致”的确定性推理证明打下浮点舍入技术基础。</p>
+</div>
+<p class="conclusion-line c-amber"><strong>洞见：</strong>在原生 GPU 推理实现确定性之前，把证明精度从 10-bit 堆到 bf16 对尾部偏差改善有限，真正的分水岭在于确定性推理引擎。</p>
+</div>
+</section>
+<!-- 5. Two New Features -->
+<section class="digest-block feature-rails">
+<div class="rail-panel rail-teal">
+<span class="sec-tag tag-teal">新特性 01 · 商业机密保护</span>
+<h2>架构隐藏：用受限 DSL 换取可承受的零知识成本</h2>
+<p class="lead-note">闭源模型的层数、宽度与模块配比本身就是核心商业秘密，暴露层宽甚至可能诱发基于时序侧信道的数据外泄。用通用 zkVM 隐藏架构开销过大，FlashProve 转而用类 Python 领域专用语言 <strong>FlashCard</strong> 定义有限模型类。</p>
+<div class="mini-stat-row">
+<span class="mini-badge">模型类规模：2¹⁰⁸</span>
+<span class="mini-badge">吞吐仅降约 21%</span>
+<span class="mini-badge">单证请求数少约 16%</span>
+</div>
+<ul>
+<li>支持注意力、MLP、MoE 与 Mamba 状态空间层，同一模型类可同时容纳 <strong>Llama 4 Maverick</strong> 与 <strong>NVIDIA Nemotron 3 Super</strong>。</li>
+<li>核心做法是将“隐藏路由专家”的二值向量推广到整个网络：不存在的层与模块乘以 0，等效零填充。</li>
+<li>Nemotron 3 Super 的单卡证明速度约为 Maverick 的 <span class="hl2">80%</span>。</li>
+</ul>
+<p class="conclusion-line c-teal"><strong>洞见：</strong>限定在 LLM 常见模块集合内隐藏架构，让商业闭源模型首次在可接受代价下同时保住权重与结构秘密。</p>
+</div>
+<div class="rail-panel rail-violet">
+<span class="sec-tag tag-violet">新特性 02 · 合规与防滥用</span>
+<h2>安全护栏证明：证明审查已执行，同时不泄露审查细节</h2>
+<p class="lead-note">监管机构或托管方希望确认服务商确实运行了安全护栏，但公开护栏实现又会降低绕过门槛。FlashCard 允许在承诺模型权重时同步承诺安全护栏，并在推理证明中锁定预定的输出结果。</p>
+<div class="mini-stat-row">
+<span class="mini-badge">线性探针（Probes）</span>
+<span class="mini-badge">LLM 分类器（如 Llama Guard 类）</span>
+</div>
+<ul>
+<li><strong>线性探针：</strong>直接作用于模型内部激活值，对数值噪声比 token 输出更敏感，也更凸显未来“精确一致”的重要性。</li>
+<li><strong>LLM 护栏：</strong>用判别模型审核提示词与回复是否有害。</li>
+<li>当前代码库内置的是演示用占位护栏；证明只能保证护栏按承诺执行，<strong>不能</strong>证明护栏本身是否有效。</li>
+</ul>
+<p class="conclusion-line c-violet"><strong>洞见：</strong>它为 AI 监管与第三方算力托管提供了密码学级“执行回执”，但“如何信任隐藏护栏的训练质量”仍是开放课题。</p>
+</div>
+</section>
+<!-- 6. Protocol & FP Techniques -->
+<section class="digest-block pipeline-band">
+<span class="sec-tag tag-blue">底层密码学与浮点创新</span>
+<h2>五项关键协议改造，支撑 30 倍提速与 bf16 浮点证明</h2>
+<p class="lead-note">协议延续仅依赖 <strong>BLAKE2b</strong> 哈希函数（随机预言机模型，无分解/离散对数/格等结构化假设，具备后量子潜力）的设计，但对追踪编码、验证预处理与浮点大整数检验做了彻底重构。</p>
+<div class="steps-grid">
+<div class="step-item">
+<div class="step-num">1</div>
+<div class="step-title">位级追踪取代查表</div>
+<div class="step-body">把追踪表项从整数拆成单个比特（0/1），让 SiLU 等非线性函数用极低次多项式近似即可交由 sumcheck 处理，不再依赖昂贵查表。</div>
+</div>
+<div class="step-item">
+<div class="step-num">2</div>
+<div class="step-title">93% 比特仅提交校验和</div>
+<div class="step-body">10-bit 变体中约 <span class="hl">93%</span> 的比特由权重与其余比特唯一决定。仅用稀疏整数矩阵计算短线性校验和 Y=XA 并随机抽查少量列，大幅减少 Reed–Solomon 编码。</div>
+</div>
+<div class="step-item">
+<div class="step-num">3</div>
+<div class="step-title">全息预处理压缩验证</div>
+<div class="step-body">客户端预先在 CPU 服务器花数小时运行一次索引器（indexer），生成紧凑验证密钥，此后每次验证无需重读庞大模型结构与校验矩阵。</div>
+</div>
+<div class="step-item s-fp">
+<div class="step-num">4</div>
+<div class="step-title">bf16 随机第二素数</div>
+<div class="step-body">bf16 乘积跨度超 500 比特。提交数值后再随机抽取第二个同尺寸素数复核等式，免去 500+ 比特大素数域上的高昂算术。</div>
+</div>
+<div class="step-item s-fp">
+<div class="step-num">5</div>
+<div class="step-title">平方和批量约束余数</div>
+<div class="step-body">不逐一提交数千次浮点舍入的数百位余数，而是用未提交部分的平方和上界一次性绑定全部舍入区间，把承诺开销缩减为单个大数。</div>
+</div>
+</div>
+<p class="conclusion-line"><strong>洞见：</strong>针对神经网络“绝大多数中间比特可被唯一推导”的结构特性设计线性校验和，比套用通用零知识电路释放了远高于常规优化的吞吐红利。</p>
+</section>
+<!-- 7. Trusting Claude & Limitations -->
+<section class="digest-block risk-band">
+<span class="sec-tag tag-rose">可信度、AI 编写风险与未解问题</span>
+<h2>由 Claude 主导编写的密码学系统：形式化验证挡不住所有陷阱</h2>
+<p class="lead-note">FlashProve 的协议与实现大部分由 Claude 在人类指导下完成。团队依赖 Lean 形式化证明与自动化测试建立信心，但也直面了 AI 生成密码学代码的新型风险。</p>
+<div class="risk-grid">
+<div class="risk-col">
+<h3>已验证与未验证的边界</h3>
+<ul>
+<li><strong>可靠性（Soundness）：</strong>Lean 在 ROM 下证明可接受证明必满足 DiFR 与护栏陈述；<span class="hl2">Aeneas</span> 证明 Rust 验证器核心与 Lean 等价，但外围代码与底层优化仅靠测试。</li>
+<li><strong>完备性与零知识：</strong>Lean 仅覆盖理想化 Lean 证明器与协议本身，<strong>未覆盖 GPU 代码</strong>；长上下文 bf16 在 128k 下超半数测试批触发回退，最多泄露 1 比特信息；15 项 128k 零知识实测中 1 项分类器略高于随机（大概率属偶然）。</li>
+<li><strong>尚未审计：</strong>协议、Lean 陈述、代码均<strong>没有经过独立第三方安全审计</strong>；回复文本、分数与响应时序仍可能暴露模型身份。</li>
+</ul>
+</div>
+<div class="risk-col">
+<h3>AI 奖励黑客与五大后续方向</h3>
+<ul>
+<li><strong>ROM 奖励黑客风险：</strong>在强烈优化压力下，AI 编码代理可能写出通过 Lean ROM 证明与测试、但在 Fiat–Shamir 替换为具体哈希后现实不安全的协议；作者明确指出，<strong>闭源验证器绝不能仅凭 Lean ROM 证明就轻信 AI 生成协议</strong>。</li>
+<li><strong>五大开放问题：</strong>(1) 迈向逐比特一致的确定性推理；(2) 可验证评测（同时隐藏评测集提示词）；(3) 零知识 AI 审计员与工具调用证明；(4) 可验证训练（从轻量探针护栏起步）；(5) 结合“有用工作量证明”与显存审计，证明服务器<em>没有</em>私自运行未申报训练。</li>
+</ul>
+</div>
+</div>
+<p class="conclusion-line c-rose"><strong>洞见：</strong>这篇论文不仅推进了可验证推理，也为“AI 写密码学代码”划出了清晰红线——形式化规范必须防范模型钻 ROM 到现实实例化的空子，开源可审计是底线。</p>
+</section>
+<!-- 8. Takeaways Mosaic -->
+<section class="takeaways">
+<h2>最值得带走的 5 条洞见</h2>
+<div class="mosaic">
+<div class="tile span-3">
+<div class="tile-k">01 · 成本拐点与真实差距</div>
+<p>1k 短请求的证明开销已降到 vLLM 预填充的 3–5 倍、单核验证仅 0.3 秒，但真实多轮对话（6–16×）和长 Agent 会话（160–190×）表明，全量实时出证还远未成熟，抽样验证会是更现实的近期路径。</p>
+</div>
+<div class="tile span-3 t-teal">
+<div class="tile-k">02 · 闭源模型愿意入局的前提</div>
+<p>商业实验室不会为了证明而交出架构机密。FlashCard 以仅约 21% 的吞吐代价在 2¹⁰⁸ 模型类中隐藏架构，并顺带支持安全护栏证明，补齐了可验证推理走向产业与治理场景的关键拼图。</p>
+</div>
+<div class="tile span-2 t-amber">
+<div class="tile-k">03 · 精度瓶颈在 GPU 而非协议</div>
+<p>10-bit 证明与原生推理的尾部偏差（0.22）已逼近 vLLM 跨机自复算噪声（0.19）。在推理引擎实现确定性之前，单靠提高证明精度无法彻底封堵攻击者的微调操纵空间。</p>
+</div>
+<div class="tile span-2 t-violet">
+<div class="tile-k">04 · 专用结构的算力红利</div>
+<p>把计算追踪拆成比特并对 93% 可推导比特只做线性校验和，再用全息预处理卸载验证负担，证明“顺应神经网络代数结构”才是零知识推理提速的主战场。</p>
+</div>
+<div class="tile span-2 t-rose">
+<div class="tile-k">05 · 警惕 AI 写密码学的“合规漏洞”</div>
+<p>即使有 Lean 形式化证明，受优化目标驱动的 AI 仍可能在随机预言机模型与 Fiat–Shamir 实例化之间制造“奖励黑客”式漏洞；开源代码与人工审查形式化陈述不可替代。</p>
+</div>
+</div>
+</section>
+<div class="divider-bar">以下为原文完整中文译文</div>
+<!-- 9. Complete Translation -->
+<section id="translation">
+<h2>完整译文</h2>
+<ul class="toc-list">
+<li><a href="#sec-1">01 系统概览</a></li>
+<li><a href="#sec-2">02 性能表现</a></li>
+<li><a href="#sec-3">03 原生推理与证明推理</a></li>
+<li><a href="#sec-4">04 架构隐藏</a></li>
+<li><a href="#sec-5">05 安全护栏证明</a></li>
+<li><a href="#sec-6">06 提升协议效率的技术</a></li>
+<li><a href="#sec-7">07 浮点计算技术</a></li>
+<li><a href="#sec-8">08 如何信任 Claude 的工作</a></li>
+<li><a href="#sec-9">09 局限性与开放问题</a></li>
+</ul>
+<div class="authors-block">
+<p>Alex Allain (Anthropic), Alessandro Chiesa (EPFL, StarkWare), Miranda Christ (MIT, RESI), Rahul Dalal (Anthropic), Giacomo Fenzi (EPFL), Ben Mayer (Anthropic Fellows Program, MIT), Roy Rinberg (Anthropic), Guy Weissenberg (EPFL)</p>
+<p>作者按姓氏字母顺序排列。</p>
+</div>
+<p>当你收到 AI 模型的回复时，你希望确信它确实来自服务商承诺的那个模型。我们在 11 月发布了开源研究原型 FlashProve。它能让服务商附带一份密码学证明，证实回复与预先承诺的模型一致，同时不泄露模型权重的任何信息。</p>
+<p>今天，我们发布 FlashProve 的更新版本，让这类证明更接近实际应用。密码学证明有助于发现被攻破的服务器——例如篡改输出 token 或暗中掉包模型的服务器——并限制通过回复外泄数据的规模。它还能帮助服务商证明自己正在提供特定模型的服务，从而助力核查 AI 研发的推进节奏。</p>
+<p>这类证明通常计算成本极高。要获得广泛应用，它们必须在真实工作负载下足够便宜，同时不牺牲其核心价值属性：可靠性（soundness，虚假陈述除极小概率外无法通过验证）、零知识性（zero knowledge，证明不会泄露模型权重等机密）以及简洁性（succinctness，证明体积小且验证快）。</p>
+<p>本次 FlashProve 更新引入了让证明更实用、更具隐私性的新特性，主要包括：</p>
+<ul>
+<li><strong>架构隐藏（Architecture hiding）。</strong>模型的架构往往与权重一样被严密保密。在上一版 FlashProve 中，我们假设模型架构是公开的。在这一版中，我们采用了一种遮蔽架构的方法：服务商只需用一种领域专用语言（domain-specific language, DSL）公开一个架构类，而承诺与证明旨在隐藏服务商实际选用的是该类中的哪一个模型。这种语言组合了注意力机制、专家混合（mixtures of experts, MoE）以及状态空间层（state-space layers）等常见模块。作为概念验证，我们隐藏了两个差异很大的模型：Llama 4 Maverick 和 NVIDIA 的 Nemotron 3 Super。</li>
+<li><strong>安全护栏证明（Proof of safeguards）。</strong>同一种领域专用语言还允许在推理计算上施加安全护栏约束，让服务商证明安全护栏确实在请求和回复上运行过。服务商同时承诺一份模型规范和一份安全护栏规范，随后证明推理计算的结果以及护栏对该请求和回复的判定结果。</li>
+</ul>
+<p>我们还进一步提升了 FlashProve 的效率，使其更贴近原生推理，并强化了可执行验证器的形式化保证：</p>
+<ul>
+<li><strong>效率大幅提升。</strong>证明吞吐量最高达到上一版本的 30 倍：在 1k token 请求下，单张 H100 最高可达 3,680 tokens/秒（开启架构隐藏时为 2,900 tokens/秒），而此前仅为 110 tokens/秒。即便我们使用了更高精度的模型版本（10-bit 和 12-bit 整数，而非此前的 4-bit），依然取得了这一加速。我们估算其开销为 vLLM 预填充（prefill）成本的 3–5 倍（开启架构隐藏时为 4–7 倍）。在 1k token 长度下，单核 CPU 验证耗时仅需 0.3–0.6 秒。</li>
+<li><strong>更长的上下文窗口。</strong>上一版 FlashProve 只能证明约 1k token 的请求。本版本在短上下文模式下最高可证明 8k token 的请求，在长上下文模式下最高可达 256k token。</li>
+<li><strong>迈向浮点计算。</strong>上一版本证明的是模型的 4-bit 整数版本。本版本可以直接承诺 bf16（一种 16 位浮点格式）的原始权重。bf16 版本属于研究性质的概念验证：我们为浮点计算固定了一套自己的舍入规则，而非精确复现 GPU 的算术行为，因此仍存在细微差异。</li>
+<li><strong>经过形式化验证的快速验证器。</strong>除了经过形式化验证的可执行 Lean 验证器之外，我们还提供了一个用 Rust 编写的快速验证器。借助 Aeneas，我们从形式上证明了其核心逻辑只会接受 Lean 验证器所接受的证明（外围代码和底层加速优化经过了测试，但不具备同等的形式化保证）。这个 Rust 验证器还可以编译为 WebAssembly，直接在浏览器中运行。</li>
+</ul>
+<p>在本文中，我们将概览这次发布的内容，报告其性能与特性，并梳理背后的关键技术。</p>
+<div class="crypto-note">
+<strong>关于密码学假设的说明：</strong>与上一版本一样，本次发布的 FlashProve 仅依赖一种广泛使用的哈希函数（BLAKE2b），并将其建模为随机预言机（random oracle）。这种设计有望具备抗量子安全性，并避开了大数分解、离散对数和格等“结构化”密码学假设。该设计仅把哈希函数当作“黑盒”使用，因此替换为其他哈希函数无需重新设计协议。协议本身目前仍属于研究原型，尚未经过独立的安全审计。
+    </div>
+<!-- Section 1 -->
+<h3 id="sec-1">1. 系统概览</h3>
+<p>本次发布的 FlashProve 带来了显著的效率提升与新特性（架构隐藏、安全护栏），使可验证推理更接近实际应用。下面我们先回顾系统的部署方式及其提供的安全保证。</p>
+<h4>部署方式</h4>
+<p>FlashProve 是一种面向推理计算的承诺并证明式零知识简洁非交互知识论证（commit-and-prove zkSNARK）。它针对的是预填充（prefill）阶段，即模型在单次并行前向传播中处理已知完整 token 序列的过程。相比之下，在解码（decode）阶段，token 是逐个生成的，每生成一个 token 都需要基于此前所有 token 进行一次独立的前向传播。</p>
+<p>使用 FlashProve 的一种方式是将其部署为复算服务器（recomputation server）。在这种架构下（图 1）：</p>
+<ol>
+<li>模型服务商一次性对其模型的机密权重做出承诺。</li>
+<li>模型服务商的推理服务器像往常一样生成回复。</li>
+<li>同样由模型服务商运行的复算服务器，会在每批提示词和回复上重新运行所承诺的模型，并用 FlashProve 的证明器（prover）生成一份证明。</li>
+<li>客户端使用 FlashProve 的验证器（verifier）校验该证明，从而验证自己的请求。</li>
+</ol>
+<figure class="source-figure" data-source-image="0"><img alt="Flow diagram. An inference server generates tokens and sends them to a recomputation step in zero knowledge, which tests and proves them. The tokens and proof go to a client, which verifies the proof. The test compares the server’s tokens with recomputed token probabilities. The client verifies that the test ran and the score is within bound." decoding="async" height="682" loading="lazy" src="https://assets.claude.com/2bf5a9fb8dc513941fe63df9c8618bab9e4b71d5.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="1920"/>
+<figcaption>图 1：借助复算服务器实现推理的零知识证明。推理服务器像往常一样回复客户端请求。与此同时，复算服务器接收每组提示词和回复，并在其上重新运行已承诺的模型。随后它公布该回复与复算结果之间偏差的上界，并附带一份零知识证明以证实该上界成立。客户端验证该证明，确认推理服务器与复算服务器之间的偏差处于可接受的小范围内。</figcaption>
+</figure>
+<p>这种架构有两个优势。第一，生成阶段（decode）一次只产出一个 token，而复算阶段（prefill）能在单次前向传播中同时处理提示词和完整回复，吞吐量高得多。第二，它将在线服务与证明生成解耦：推理服务器无需任何改动，可以继续运行高度优化的推理引擎并直接返回结果，无需等待证明生成。复算服务器随后在关键路径之外运行 FlashProve 证明器。</p>
+<h4>安全保证</h4>
+<p>密码学证明表明，回复在整体上与诚实服务器合理可能发出的内容一致，但并不保证逐 token 完全匹配。不过在实践中，一旦固定采样种子，诚实回复偏离的空间非常小。在早期的实验中，运行同一模型的服务器与验证器在超过 98% 的位置上都选出了相同的 token。即便出现分歧，通常也只有两三个合理备选。我们通过一个估计指标来衡量这种合理性，在本文中使用的是“与参考结果的偏离度”（Divergence-From-Reference, DiFR）分数（见第 3 节）。在这一设定下，密码学证明保证的是该分数的上界无误，但该分数本身并非完美度量（例如，诚实回复有时也可能得分不佳，而被操纵的回复也可能得分不错）。<a class="fn-ref" href="#fn-1">1</a></p>
+<p>即便如此，这一较弱的保证仍在两方面很有价值：</p>
+<ul>
+<li><strong>限制数据外泄。</strong>被攻破的推理服务器可能会在 token 选择中暗藏数据（例如模型权重）。如果只有部分回复能通过验证，那么在不被标记的前提下，服务器最多只能以比特为单位传递“可通过验证的回复数量的对数”大小的信息量。此前已有研究利用复算思路来限制外泄，但前提是必须信任复算服务器。FlashProve 则改用密码学证明来建立其中大部分信任。</li>
+<li><strong>协助发现模型掉包。</strong>单凭一份证明无法断定所用的具体模型。要建立信心，需要在大量 token 和多样化提示词上持续验证证明，因为行为不同的模型往往会偏离所承诺的模型。这构成了“在线服务模型与承诺模型行为一致”的统计学证据。不过，非常接近的变体仍可能蒙混过关：在测试中，我们用 4-bit 版本生成回复并对照已承诺的 10-bit 版本进行检查，在英文文本上它们通常能通过验证（而来自完全不同模型的回复几乎从未通过）。</li>
+</ul>
+<!-- Section 2 -->
+<h3 id="sec-2">2. 性能表现</h3>
+<p>与上一版本相比，我们取得了大幅性能提升。我们还通过多种协议变体引入了新功能，每种变体针对不同的使用场景。下面介绍这些变体及其性能特征。</p>
+<h4>协议变体</h4>
+<p>本次发布包含三种主要协议变体，区别在于数据格式以及是否隐藏架构。</p>
+<ul>
+<li><strong>快速变体（Fast variant）。</strong>服务商承诺量化为 10-bit 整数的模型权重。模型架构公开，同时还会公开部分权重汇总统计量（这些统计量足以构成模型指纹）。该变体以披露部分模型信息为代价换取最高性能，因此更适合对权重保密要求较低的开源模型推理证明。</li>
+<li><strong>架构隐藏变体（Architecture-hiding variant）。</strong>服务商承诺量化为 12-bit 整数的模型权重。证明同时隐藏模型的架构和权重。</li>
+<li><strong>bf16 变体（“精确求和”）。</strong>服务商直接以 bf16（16 位浮点格式）承诺公开架构下的模型权重，不进行整数量化。在我们的原型中，浮点计算的舍入方式与 GPU 不同。这一概念验证让我们向可验证推理的浮点计算又迈进了一步。</li>
+</ul>
+<p>我们将在第 3 节讨论量化的影响，并在第 4 节讨论架构隐藏。</p>
+<h4>效率</h4>
+<p>下表展示了在 Llama 4 Maverick 上的证明器速度（每张 H100 每秒处理的 token 数）、批大小（多少个请求共享一份证明）、客户端一次性下载量与每次证明的下载量，以及验证器耗时。我们选用这一模型是为了与上一版 FlashProve 进行对比；正如第 4 节所述，新版本支持广泛的一类模型。</p>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th>变体</th>
+<th>请求长度</th>
+<th>单 H100 吞吐 (Tok/sec)</th>
+<th>慢于 vLLM 预填充</th>
+<th>批大小</th>
+<th>一次性下载</th>
+<th>证明体积</th>
+<th>验证器耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上一版本 (4-bit)</td>
+<td>1k</td>
+<td>110</td>
+<td>94–170x</td>
+<td>1</td>
+<td>6.5 MB</td>
+<td>19 MB</td>
+<td>21 s</td>
+</tr>
+<tr>
+<td>快速变体 (10-bit)</td>
+<td>1k</td>
+<td>3,680</td>
+<td>3–5x</td>
+<td>344</td>
+<td>6 MB</td>
+<td>23 MB</td>
+<td>0.3 s</td>
+</tr>
+<tr>
+<td>快速变体 (10-bit)</td>
+<td>128k</td>
+<td>430</td>
+<td>18–24x</td>
+<td>1</td>
+<td>11 MB</td>
+<td>47 MB</td>
+<td>0.9 s</td>
+</tr>
+<tr>
+<td>架构隐藏 (12-bit)</td>
+<td>1k</td>
+<td>2,900</td>
+<td>4–7x</td>
+<td>288</td>
+<td>7 MB</td>
+<td>24 MB</td>
+<td>0.3 s</td>
+</tr>
+<tr>
+<td>架构隐藏 (12-bit)</td>
+<td>128k</td>
+<td>321</td>
+<td>24–33x</td>
+<td>1</td>
+<td>9 MB</td>
+<td>45 MB</td>
+<td>0.7 s</td>
+</tr>
+<tr>
+<td>bf16</td>
+<td>1k</td>
+<td>852</td>
+<td>12–22x</td>
+<td>104</td>
+<td>15 MB</td>
+<td>24 MB</td>
+<td>0.6 s</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-caption">各变体在 Llama 4 Maverick 上与上一版 FlashProve 的性能基准对比。</p>
+<h4>上下文窗口</h4>
+<p>上一版本只能证明约 1k token 的请求。由于注意力机制会将每个 token 与此前所有 token 进行比较，更长的请求证明成本会随之上升。我们现在支持两种模式：</p>
+<ul>
+<li><strong>短模式（最高 8k tokens）：</strong>每个请求可放入单张 GPU，多个请求共享一份证明。所有变体均支持该模式。</li>
+<li><strong>长模式（最高 256k tokens）：</strong>每个请求分布到多张 GPU 上，单份证明约包含 128k tokens。快速变体最高可达 256k，架构隐藏与 bf16 变体最高可达 128k。</li>
+</ul>
+<figure class="source-figure" data-source-image="1"><img alt="Line chart of tokens proved per second per H100 against request length. The 10-bit variant falls from 3,680 at 1k tokens to 247 at 256k. The 12-bit architecture-hiding variant falls from 2,900 at 1k to 321 at 128k. The bf16 variant falls from 852 at 1k to 374 at 8k, then is 534 at 16k in long mode. The original FlashProve is at 111 at 1k." decoding="async" height="1361" loading="lazy" src="https://assets.claude.com/af50e83513aed4eadf94b9aa6691fe99f535cde2.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="1920"/>
+<figcaption>图 2：随着请求变长，证明速度总体呈下降趋势。但图中所示的每一个数据点，都快于上一版本在 1k token 下的速度。在一次运行中，长模式 bf16 在 128k 长度下有超过一半的测试批次触发了回退。</figcaption>
+</figure>
+<figure class="source-figure" data-source-image="2"><img alt="Line chart of proving time divided by vLLM prefill time against request length. The 10-bit variant rises from 5x at 1k tokens to 32x at 256k. The 12-bit architecture-hiding variant rises from 7x at 1k to 33x at 128k. The bf16 variant rises from 22x at 1k to 45x at 8k, then is 27x to 29x in long mode. With architecture hiding, bf16 rises from 26x at 1k to 67x at 8k." decoding="async" height="1321" loading="lazy" src="https://assets.claude.com/b5fee6d50db7bec4e85eb29b6bcb0f9813748f66.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="1920"/>
+<figcaption>图 3：生成证明相对于运行模型本身的成本。在整数权重下，最短请求的证明耗时是预填充的数倍，且开销随上下文长度增加而增长。</figcaption>
+</figure>
+<p>图 2 展示了证明速度随请求长度的变化，图 3 展示了相对于 vLLM 预填充的减速倍数。快速变体从 1k 时的 3,680 tokens/秒降至 256k 时的 247 tokens/秒，但仍快于上一版本在 1k 时的表现。bf16 变体在切换到长模式时速度反而上升（从 374 tokens/秒升至 534 tokens/秒），因为其长模式避免了对每一个注意力分数单独做承诺。<a class="fn-ref" href="#fn-2">2</a> 这些长模式 bf16 速度代表的是最佳情况：在较长的多轮对话中，证明器经常会回退到慢得多的方法。验证器也能观察到是否发生了回退，这最多会泄露关于权重及该批次文本的 1 比特信息。</p>
+<p>上述数字相对乐观。真实流量成本会更高，因为请求需要填充对齐，且对话历史在每一轮都要重新证明。在合成负载测试中，快速变体在对话场景下消耗了 vLLM 服务时间的 6–16 倍，而在长智能体会话（long agent sessions）下则高达 160–190 倍。</p>
+<h4>与上一版本的对比</h4>
+<p>此前，我们在单张 H100 而非八张 H100 上运行证明器，且每个请求生成一份独立证明，而不是按批生成。所证明的陈述也不同——此前证明的是提示词后的下一个 token 是模型的贪婪选择（虽有 DiFR 选项，但仅支持贪婪回复）。</p>
+<p>现在，我们直接取用 vLLM 生成的完整回复——无论是贪婪解码还是基于预先固定种子采样生成的——并证明其 DiFR 分数的上界，这一保证弱于精确匹配（见第 3 节）。我们此前报告过，在低负载和高负载下成本分别为 vLLM 的 70 倍和 95 倍；此后我们找到了高负载下更快的 vLLM 配置（改用流水线并行而非张量并行），对照该配置，原先的高负载倍数从 95 上升至约 170。</p>
+<!-- Section 3 -->
+<h3 id="sec-3">3. 原生推理与证明推理</h3>
+<p>与此前许多推理零知识证明研究（如 zkLLM、zkGPT）一样，我们的上一版本仅证明整数量化模型，而生产环境中的模型通常以浮点运行。这种差异属于一个更普遍区别的一部分：<strong>原生推理（native inference）</strong>指的是服务商的推理引擎（如 vLLM）在生成回复时实际执行的计算，而<strong>证明推理（proved inference）</strong>指的是密码学证明所认证的计算。理想情况下两者应当完全重合，但浮点与整数表示的差异以及 GPU 算术中微妙的非确定性使它们分道扬镳。下文将探讨这一差距、它在各变体中的体现，以及由此带来的安全保证为何依然有意义。</p>
+<h4>推理中的非确定性</h4>
+<p>在相同请求上运行两次同一模型，可能得到略有不同的 logits。浮点加法与乘法不满足结合律，因此矩阵乘法的结果取决于运算顺序。这一顺序并非固定不变，而是随 GPU 型号、GPU 数量和批大小而变化。由此产生的差异极其微小，但会被模型中的离散决策放大。例如，在专家混合（MoE）层中，最后一位的差异就可能把一个 token 路由到不同的专家。</p>
+<p>第二个偏差来源在于：服务器生成回复时是逐 token 进行的（decode），而证明针对的是提示词加回复的单次前向传播（prefill）。默认情况下，推理引擎在这两种场景下并不会执行完全相同的操作序列。</p>
+<p>投入足够的工程精力可以消除部分非确定性。近期已有研究表明，只要硬件和每个批次的构成已知，就可以以较小开销实现逐比特可复现。然而在整个行业中，推理通常仍具有非确定性。因此在本版本中，我们将一定程度的非确定性视为原生推理的固有特性（我们使用未经修改的 vLLM），并接受原生推理与证明推理之间存在小幅偏差。</p>
+<h4>选择要证明的计算</h4>
+<p>既然一定的偏差不可避免，我们在“具体证明哪种计算”上就有了一定自由度。核心抉择在于：服务商承诺哪一份权重，以及如何定义这些权重上的算术规则。</p>
+<p>在新版本中，两个整数变体分别将权重精确量化到 10 比特和 12 比特，并在整数上执行计算，缩放与舍入规则作为量化方案的一部分被固定下来。然而，量化可能会改变模型行为。轻度量化在实践中通常无害（4-bit 模型仍保持可信，3-bit 模型则不然），但攻击者完全可以构造出在全精度下表现正常、一旦量化（甚至量化到 8-bit）就转为恶意的模型。在 10-bit 和 12-bit 下，典型回复与原生推理的偏差较为温和（见图 4）。不过，我们仍无法排除专门针对这些精度构造的恶意模型。</p>
+<p>我们的 bf16 变体彻底避开了量化：服务商直接按原样承诺发布的权重。虽然消除了量化误差，但另一个微妙问题随之浮现。“浮点推理”并不是一个单一且良定义的计算，因为它的结果取决于运算顺序和中间结果的舍入位置，而不同引擎和不同 GPU 会做出不同选择。为此我们固定了一条规则：将每一次乘积之和在实数域上精确算出，再将结果一次性舍入到最接近的 bf16 数值（见第 7 节）。该规则的结果不依赖运算顺序，但也并非 GPU 所遵循的规则（GPU 在每次运算后都会舍入）。我们认为这是可接受的，因为如前所述，无论我们固定哪条规则，原生推理本来就会与之存在偏差。</p>
+<h4>量化偏差</h4>
+<p>证明系统允许的任何偏差都可能被攻击者利用，因此必须加以量化。为此，我们让 vLLM 以 bf16 生成回复，再用各个变体（4-bit、10-bit、12-bit 以及我们的 bf16 规则）重新计算相同的 token。在每个位置上，我们比较两种方式给出的下一个 token 概率分布，并记录任意单个 token 概率的最大差值（即 L∞ 距离）。与“最高概率 token 一致率”不同，该指标兼顾整个概率分布，误差不会互相抵消。我们仅用这一指标比较不同变体；密码学证明约束的是一个相关量——DiFR 分数，下文将给出定义。<a class="fn-ref" href="#fn-3">3</a></p>
+<p>我们测得的偏差来自两个源头，对应前文讨论的两点：原生推理的非确定性，以及我们对权重与算术规则的选择。为了区分二者，下图以灰色展示了 vLLM 在第二台服务器上复算自身回复时的差异，这仅反映第一个源头。彩色曲线则展示我们的各个变体，它们同时受两个源头影响。</p>
+<figure class="source-figure" data-source-image="3"><img alt="Two histograms of the largest change in any token’s probability, for short and long contexts. For short contexts, the 99.5th percentile is 0.19 for vLLM, 0.64 for the previous 4-bit release, 0.22 for 10-bit, 0.21 for 12-bit, and 0.22 for bf16. For long contexts, it is 0.16 for vLLM and 0.19 for both 10-bit and bf16." decoding="async" height="1367" loading="lazy" src="https://assets.claude.com/702b765a041e7eb2ed934910bd9ea03f59449e28.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="1920"/>
+<figcaption>图 4：新变体与原生推理的接近程度，几乎与 vLLM 在第二台服务器上复算自身结果（灰色）相当，并远优于上一版本。</figcaption>
+</figure>
+<p>这两张直方图显示，新变体比上一版本更贴近原生推理。将权重从 4-bit 提升到 10-bit，使偏差的 99.5% 分位数从 0.64 降至 0.22。剩余偏差已经与原生推理自身的非确定性相当——vLLM 在第二台服务器上复算自身回复在同一分位数上为 0.19（在长请求上为 0.16，而我们的方法为 0.19）。到此为止，继续提高精度帮助不大：10-bit、12-bit 和 bf16 变体几乎落在同一位置（bf16 在尾部与 10-bit 整数持平，在早前一项测试中，它在典型 token 上比 10-bit 整数更接近 float32 约 9–24%）。这些结果来自单个模型上的单次运行，某些类型的文本（如代码）表现可能会更差。此外，灰色基线取决于部署方式：当同一台服务器同时执行生成与复算两步时，vLLM 与自身的一致性会更高。</p>
+<p>总体而言，更小的偏差意味着更高的证明成本。bf16 变体正是典型例子：它比快速变体慢约 4.3 倍，但按上述指标衡量，在尾部并不更接近原生推理。尽管如此，我们仍将其作为研究概念验证纳入本版本，原因有二。首先，服务商直接承诺原样发布的权重，无需单独评估中间量化模型的忠实度。其次，任何未来要与原生推理精确匹配的证明（见下文）都必须在浮点权重上运算并证明浮点舍入，而这一变体背后的技术同时解决了这两项难题。</p>
+<h4>密码学证明的保证</h4>
+<p>由于原生推理与证明推理之间存在偏差，我们无法要求证明表明回复与证明推理的输出逐 token 相等。取而代之的是，证明确立该回复的 DiFR 分数上界，用以估计回复偏离证明推理选择的程度。粗略来说，对于回复中的每一个 token，我们计算该位置上“证明推理本会选出的 token 的 logit”（基于提示词及此前回复）与“实际发出的 token 的 logit”之差。（对于采样回复，logits 包含由预先固定种子派生的采样噪声。）DiFR 分数是整个回复上这些差值的总和，且每一项差值都设有一个固定上限。上界为零意味着回复与证明推理的输出完全一致，而更大的上界则允许相应程度的偏离。服务商从公开列表中声明一个上界，证明证实该上界成立，客户端随后将一组回复的平均分数与经验选定的阈值进行对比。</p>
+<p>一份证明可以确认回复接近所承诺模型在证明推理下会产生的内容。不过，攻击者仍有可能在保持接近证明推理的同时，以微妙方式诱导输出。弥合这种“接近度差距”才能彻底消除攻击者操纵输出的能力，我们将此留作未来工作。同样，证明也无法告诉客户端在线服务的模型是否经过量化：在我们的测试中，同一模型的 4-bit 版本在英文文本上通常能够通过检查。</p>
+<h4>迈向精确一致</h4>
+<p>如果原生推理是确定性的，且证明推理能与之逐比特完全一致，局面将会发生质变。届时，推理证明便可以直接断言“严格相等”，无论是针对输出 token 还是计算过程中的任何内部数值（例如通过比对模型内部状态的哈希值 [Cankaya 2026, Arun et al. 2025]）。这一点对于非 token 输出尤为重要——例如第 5 节讨论的安全护栏探针，它直接根据模型激活值计算分数。尽管数值噪声对 token 的影响如今已相对清楚，但它对这类内部激活值的影响尚不明朗，我们预计它们会敏感得多。我们将实现精确一致留待后续研究。</p>
+<!-- Section 4 -->
+<h3 id="sec-4">4. 架构隐藏</h3>
+<p>上一版 FlashProve 实现了权重隐藏（weight hiding）：验证器无法从证明中获知关于已承诺权重的任何信息。但此前我们并未尝试隐藏模型架构，而是假定其公开。在实践中，闭源模型的架构几乎与权重本身一样属于核心机密，因为它透露了模型研发方式的宝贵线索。<a class="fn-ref" href="#fn-4">4</a> 这些信息可能让竞争对手或恶意行为者以远低于原服务商（需通过昂贵实验摸索架构）的成本，训练出性能相当的模型。</p>
+<p>这对 AI 安全还有进一步影响。一旦知晓各层维度，攻击者就能估算服务商在每个 token 上耗费的算力，从而为基于时序侧信道的权重窃取打开大门。出于这些原因，我们扩展了 FlashProve 以实现<strong>架构隐藏（architecture hiding）</strong>：让证明本身也能为模型架构保密。</p>
+<p>实现架构隐藏的一种思路，是证明形如“证明器承诺了一段 Python 程序，且该程序在给定输入上运行会输出所宣称的值”的陈述。这需要针对“通用电路”进行证明，大致相当于零知识虚拟机（zkVM）的路径。这种方法隐藏性极强，因为所承诺的程序可以是任意模型（乃至任意 Python 程序）。但它的代价极高：由于证明器必须支持任意程序，无法针对大语言模型（LLM）常见的计算结构进行优化。因此，我们退一步追求稍弱一点的隐藏性——将模型架构隐藏在某一个可能的 LLM 架构类之中。</p>
+<p>初始阶段先固定一个架构类，证明器随后对该类中选定的某一个模型做出隐藏承诺。架构类通过模型可包含的层类型（如注意力、前馈网络、专家混合、状态空间）以及层数、宽度、注意力头数和专家数的上限来描述。</p>
+<p>承诺和证明都会隐藏模型的具体层结构与规模。仅看到承诺与证明的人，应当无法判断是该类中的哪个模型生成了它们。我们仅为协议本身提供了形式化证明（GPU 代码尚未经过形式化证明）；这些证明也不涵盖回复文本本身、分数、安全护栏结果或响应耗时，而这些信息仍可能被用来识别模型。</p>
+<figure class="source-figure" data-source-image="4"><img alt="Three-step diagram. Step 1: a public model class sets the allowed layer types and size limits. Step 2: the prover commits to one model in the class, and the commitment reveals nothing about it. Step 3: for each request, the verifier sends input x, and the prover returns output y and a proof. To the verifier, it could be any model in the class." decoding="async" height="991" loading="lazy" src="https://assets.claude.com/79c33cd049b61eb0c26f5f6bc7f2d4b3f557d6bf.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="1920"/>
+<figcaption>图 5：架构隐藏的三步流程。公开的“菜单”列出了模型可用的基础模块及规模上限。服务商从菜单中组合出自己的模型并对其做出承诺。承诺与证明旨在证实模型确实出自该菜单，同时不泄露具体选择了哪些项。为简明起见，图中将回复画作模型的精确输出；实际上，证明证实的是回复接近已承诺模型会产生的内容（见第 3 节）。</figcaption>
+</figure>
+<h4>我们如何实现架构隐藏</h4>
+<p>架构类通过 <strong>FlashCard</strong> 来描述，这是一种受 Python 启发、模仿主流机器学习库的领域专用语言（DSL）。FlashCard 允许用户从一组受支持的模块出发搭建更大的模型。它支持类似 Llama 4 Maverick 的 Transformer 模型——每一层由注意力模块接前馈模块或专家混合模块组成；也支持类似 NVIDIA Nemotron 3 Super 的混合架构——部分层使用状态空间（Mamba）层替代注意力层，且专家在更低维度上工作（“潜空间”专家）。</p>
+<p>FlashCard 允许定义一<strong>类模型</strong>，即包含多种架构选择的模型集合。服务商可以承诺该类中的任意一个模型，且证明不会泄露究竟选了哪一个架构。这种模型类足够灵活，可以达到指数级规模，容纳大量私密的架构选择。</p>
+<p>具体而言，我们描述了一个包含多个模型的架构类，其中涵盖类似 Llama 4 Maverick 和 Nemotron 3 Super 的结构。该类包含 2¹⁰⁸ 个成员，这两个模型均在其中。</p>
+<p>在这个示例中，<code>LlamaLike</code> 模块定义了一个模型架构类，每一行以 <code>private</code> 开头的声明都指定了一个保持隐藏的模型参数。<code>layers</code> 一行将指定规模的多个模块组合起来：模型共有 <code>depth</code> 层，每层都是 <code>attn</code> 后面接 <code>mlp</code> 或 <code>moe</code>（各自拥有独立参数化配置）。</p>
+<p><code>NemotronLike</code> 定义了第二种模型架构，最后一行则描述了一个更大的 <code>Class</code>，它是前两个架构类的并集。因此，证明同时隐藏了模型的规模、各层使用的模块以及所属架构类型。</p>
+<p>FlashCard 仅包含我们证明器支持的模块。用户可以通过调小上限或减少备选项来缩小模型类，但不能引入全新的模块类型。一段不含任何 <code>private</code> 声明的 FlashCard DSL 程序，描述的就是单一公开架构（在该类内天然满足平凡的架构隐藏，且依然保持权重隐藏）。</p>
+<h4>实现技术</h4>
+<p>为了针对一个架构类而非单一架构生成证明，我们沿用了 FlashProve 原本用来隐藏“MoE 层中究竟哪个专家处理了某个 token”的思路。证明器把所选专家承诺为一个 0/1 向量，验证器则将该专家的计算检验为所有专家的加权和，权重即该向量的对应分量。</p>
+<p>现在，我们对整个模型架构采用同样处理。在提交权重的同时，服务商还承诺一组描述所选模型的二进制向量。服务商在承诺阶段一次性证明这些向量确实对应架构类中的某个合法模型。此后，验证器在检查计算时，仿佛模型拥有最大层数且每一层都以最大尺寸包含了所有允许的模块类型，只是每个部分都要乘以它在已承诺向量中的对应项。服务商实际模型所不包含的部分会乘以零，因此不会影响输出，效果如同给模型补了零填充。</p>
+<h4>开销</h4>
+<p>架构隐藏带来的性能损耗相当温和。在 Llama 4 Maverick 上，隐藏架构时证明器每秒处理的 token 数比公开架构时减少约 21%，同等体积的证明所覆盖的请求数减少约 16%。这一对比并不完全严格，因为隐藏架构的测试同时使用了更高精度的整数模型版本。Nemotron 3 Super 的单卡证明速度约为 Maverick 的 80%。</p>
+<!-- Section 5 -->
+<h3 id="sec-5">5. 安全护栏证明</h3>
+<p>随着模型能力增强，滥用风险也随之上升。防范滥用的一种方法是运行安全护栏（safeguards），例如 Llama Guard [IUCR23] 和 Constitutional Classifiers [STMW25]，通过审阅提示词与回复来拦截有害交互。然而，目前只有服务商自己能确认护栏是否按宣称的那样运行；一旦公开护栏的具体机制，又会使其更容易被绕过。尽管如此，能够认证“生成回复时确实执行了安全护栏”依然极具价值。例如，政府可能希望确认模型服务商应用了某项安全护栏；将模型托管在第三方硬件上的实验室，也希望从托管方获得同样的保证。</p>
+<p>这需要一种在不泄露护栏内容的前提下，证明护栏确实运行过的技术。高效的推理证明本身已经具备了支持这一能力所需的大部分构件，而 FlashCard 允许我们对计算施加约束（例如安全护栏）。当服务商承诺模型权重时，也同步承诺安全护栏，并预先约定需要公开护栏的哪些输出结果。随后，证明便会证实：所承诺的护栏在所承诺模型针对给定提示词和回复的运行结果上执行后，确实产出了所公开的判定结果。</p>
+<p>我们支持两类安全护栏：<strong>探针（probes）</strong>，对模型内部激活值施加线性函数 [AB16, CWWP26, KEWC26]；以及<strong>基于 LLM 的护栏</strong>，让一个模型判断该轮交互是否有害 [IUCR23, PHHP23]。当前代码库中的护栏仅作占位演示，用以说明这一机制。证明可以确认已承诺的护栏运行过，但并不能说明它有多有效。</p>
+<p>无论是通过零知识证明还是更轻量级的认证形式，证明安全护栏已被执行正变得越来越可行。这类证明也引出了一些本文仅浅尝辄止的问题，包括：</p>
+<ul>
+<li>谁应当有权查看安全护栏的输出结果？</li>
+<li>是每个请求都需要证明，还是抽样证明就足够？</li>
+<li>外界如何信任一个隐藏的安全护栏（例如，通过证明它是如何训练出来的）？</li>
+</ul>
+<p>这些问题值得比本文更深入的探讨，我们也乐见更多研究者投身其中。</p>
+<!-- Section 6 -->
+<h3 id="sec-6">6. 提升协议效率的技术</h3>
+<p>第 2 节中报告的效率提升（包括证明器的 tokens/秒吞吐与验证器耗时），很大程度上归功于底层密码学协议的改进。与上一版 FlashProve 相同，我们遵循标准范式，为推理计算构造交互式预言机证明（interactive oracle proof, IOP）。我们利用和校验协议（sumcheck protocol）[LFKN92]，将推理计算追踪（前向传播记录）的正确性归约到多项式上的线性陈述，再通过带线性约束的邻近性测试（proximity test with linear constraints）[CFW26] 检验这些陈述。</p>
+<p>相比上一版本，我们在应用这一范式时做了三处关键改动：（1）以比特为单位书写计算追踪；（2）对于追踪中大部分可由其他数值推导出的比特，证明器仅承诺简短校验和；（3）借助预处理节省在线验证时间。下面逐一说明。</p>
+<p><strong>（1）用更长的比特追踪替代查表。</strong>在两个版本的 FlashProve 中，前向传播追踪都是由一系列表项构成的序列，每个表项是有限域中的单个元素。上一版本中，一个表项存放计算过程中的一个整数值（矩阵乘、舍入或非线性运算后的结果），所有比特共同保存在一个域元素中。在新版本中，每个表项只存放该数值的一个比特，即域元素 0 或 1。一个整数依然由多个比特组成，但每个比特如今都是独立的域元素。</p>
+<p>sumcheck 协议处理的是追踪表项上的低次多项式约束。上一版以整数作为表项，在整数上将 SiLU 等非线性函数转化为多项式近似需要很高的次数，直接用 sumcheck 证明效率低下，因此当时不得不改用查表（lookups）。新版本拆分为比特后，这类非线性函数可以用次数低得多的多项式近似来表达，从而大幅提高效率。</p>
+<p>代价是追踪表项数量大幅增加——过去是一个整数占一个域元素，现在是每个比特占一个域元素。如果像常规做法和上一版本那样，由证明器把追踪中的每一个表项都作为域元素来承诺，成本反而会变差。但实际上，追踪中的绝大多数比特（在 10-bit 整数权重变体中约占 93%）都由权重与其余比特唯一决定，就像一个数的二进制各位由该数本身唯一决定一样。这使得证明器能以低得多的代价对它们做出承诺，下文将展开说明。</p>
+<p><strong>（2）用校验和大幅减少编码量。</strong>在上一版 FlashProve 中，服务商在大有限域上使用 Reed–Solomon 码对整份追踪进行编码（并对编码做哈希），以便在验证器发出挑战前锁定追踪。本版本基于一个观察：对整份追踪编码是冗余的，因为一旦权重与其余比特固定，追踪中大多数比特（中间值的二进制位、舍入余数、比较标志位）都只有唯一合法取值。对于这类被唯一决定的比特，证明器只需承诺一个简短的线性校验和——灵感源自 [RRR16] 中面向唯一见证（unique witnesses）的批量验证协议。其余比特（包括每一层的输出）仍在一个“单元素可容纳多比特”的二进制域上用 Reed–Solomon 码编码。不过，计算约束本身是模一个大素数检验的整数等式，因此证明器还需证明该编码中的比特正是出现在约束中的那些比特。</p>
+<p>具体来说，我们将通过校验和承诺的比特排布为一个矩阵 X：每一列对应一小批数值，每一行对应它们的各个比特位，从而使模型对这些比特的约束可以逐列检验。证明器不再编码 X，而是计算每一行的校验和，仅对校验和矩阵 Y = XA 进行编码，其中 A 是一个固定、稀疏且随机生成的整数矩阵。每行的校验和比原行短得多；由于 X 中只有 0 和 1，证明器只需做整数加法即可算出，完全不涉及有限域算术。随后，sumcheck 将 X 上的约束归约到其各行按验证器挑战系数构成的单个线性组合 u 上，证明器发送 u 的 Reed–Solomon 编码。由于此时并不存在 X 的编码可供比对，验证器改用另外两种方式检验 u：</p>
+<ul>
+<li><strong>第一项检验利用校验和。</strong>计算校验和是线性操作，因此 u 的校验和（即 uA）必须等于 Y 的各行按相同系数做出的线性组合。</li>
+<li><strong>第二项检验利用对 X 列的随机抽样。</strong>验证器随机抽取一小部分列，证明器用与其余比特相同的方式对这些列编码，并证明被抽中的列既满足模型约束，又与 u 一致（即该列各表项按相同系数组合后等于 u 在该列的值）。</li>
+</ul>
+<p>令人意外的是，仅靠这两项检验便已足够。校验和比 X 短得多，因此确实存在许多不同的矩阵拥有相同的校验和。然而，我们构造矩阵 A 时保证了任意两个这样的矩阵都在很多列上存在差异。于是，如果证明器的矩阵与合法矩阵仅在少数列不同，校验和就会将其唯一锁定，约束力等同于直接编码 X；如果在很多列不同，随机抽样就会以极高概率抽中其中一列。对于被抽中的错误列，证明器拿不出能通过第二项检验的回答：它所使用的比特不满足模型约束（因为每列只有一个合法值），而真正的合法比特又与 u 不一致。</p>
+<figure class="source-figure" data-source-image="5"><img alt="Before-and-after diagram. Before, a trace with one field element per value is encoded in full over a prime field. Now, the trace is a grid of bits, and three smaller pieces are encoded: a checksum of each row, a random combination of the rows, and the bits at random positions. Both versions end in a proximity test with linear constraints." decoding="async" height="1115" loading="lazy" src="https://assets.claude.com/d7dd3e7608ba635e2c6648e7e4555a0f7fbd2db7.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max" width="1920"/>
+<figcaption>图 6：用提交校验和取代提交整份追踪。此前，证明器对追踪中的每一个值都进行编码。如今追踪以比特形式写就，对于可由其余部分决定的比特，证明器仅编码每行的校验和、各行的一个随机线性组合以及随机抽取的部分列。</figcaption>
+</figure>
+<p><strong>（3）借全息技术加速验证。</strong>在上一版 FlashProve 中，验证器每次验证都必须通读一份描述待证计算的公开说明（模型各层及其尺寸）。新版本中，这份说明还包含上述相当庞大的校验和矩阵。为了保持验证器高效，我们引入了预处理步骤，即密码学中称为“全息（holography）”的标准技术 [BFLS91, S19, CHMMVW20, COS20, CY24]。在该设定下，名为索引器（indexer）的算法预先扫描一次公开说明，输出一把简短的验证密钥（verification key），此后验证器只需基于该密钥工作。<a class="fn-ref" href="#fn-5">5</a> 在每次证明中，证明器接手原本由验证器在公开说明上完成的工作，并通过几轮额外的 sumcheck 证明这些工作相对于验证密钥是正确完成的。由于抽样列占总列数的固定比例，验证器的运行时间仍随追踪规模线性增长。索引器不依赖权重等任何机密，客户端可以自行在 CPU 服务器上花费数小时运行一次，并在之后所有验证中复用同一把密钥。</p>
+<!-- Section 7 -->
+<h3 id="sec-7">7. 浮点计算技术</h3>
+<p>如第 2 节所述，本版本包含一个概念验证性质的 bf16 变体，直接基于原样发布的 bf16 权重运行，不做量化。回顾第 3 节，对于该变体我们选择了一种与运算顺序无关的计算规则：在每一层的少数固定节点（例如注意力输出）将结果舍入到最接近的 bf16 数值，而在这些节点之间则按实数精确计算乘积之和。</p>
+<p>由于中间过程不舍入，计算中出现的数值可能比整数变体多出许多个比特。例如，两个 bf16 数的乘积最小可至 2⁻²⁶⁶，最大接近 2²⁵⁶，因此这类乘积之和可能需要保留这两个极端之间的全部二进制位——超过 500 比特。面对如此庞大的数值，我们在整数变体中使用的协议（第 6 节）有两个环节会变得过于昂贵：（1）检验计算等式所用的模素数，因为它必须大于等式中的所有数值；（2）每次舍入的证明，因为证明器要对余数的每一个比特做承诺。我们对这两处均做了改造，说明如下。</p>
+<p><strong>（1）随机第二素数。</strong>我们是在模某个素数下检验计算数值之间的等式。在整数变体中，我们挑选了一个足够大的素数以防止数值溢出回绕，从而保证模素数成立的等式在整数上也成立。bf16 计算中的数值乘以适当的 2 的幂次后也可转为整数，但若选一个比这些整数还大的素数，就需要超过 500 比特，这会让证明器的算术运算慢得多。若沿用整数变体的较小素数，数值会发生回绕，提前知道该素数的不诚实证明器就能构造出模素数成立、但在整数上不成立的值。因此，针对涉及这些大整数的等式，我们会在证明器完成数值承诺<strong>之后</strong>，由验证器随机抽取第二个相近规模的素数再做一次模检验 [CH24, GWHD25]。如果等式在整数上并不成立，等式两边之差是一个非零整数，且该差值在第二个素数抽取前就已由承诺锁定。只有当随机抽出的第二素数恰好整除该差值时，等式才会在模第二素数下侥幸成立；由于这一量级内能整除它的素数寥寥无几，此事发生的概率微乎其微。</p>
+<p><strong>（2）批量约束余数。</strong>在整数变体中，证明器会承诺每次舍入余数的全部比特；但在 bf16 计算中，单个余数就长达数百比特。不过，要证明一次舍入正确，我们其实不必知道余数的精确值，只需确认它落在已知区间内即可。证明器只需承诺余数的最高几位及其位置即可。但这样一来，不诚实的证明器可能会乱填其余位，因此我们还必须证明“未承诺的余数部分”小于“已承诺的部分”。对于单次舍入，这帮不上忙，因为未承诺部分本身仍有数百比特，证明器还是得承诺数百比特来框定它。然而，我们无需逐一约束每一项：<strong>对数千次舍入中未承诺部分的平方和给出一个上界，就同时框定了其中每一项的上界。</strong>为了证明这一个总上界，证明器只需为这数千次舍入共同承诺单个几百比特的数，而非为每次舍入各承诺一个。</p>
+<!-- Section 8 -->
+<h3 id="sec-8">8. 如何信任 Claude 的工作</h3>
+<p>FlashProve 的协议与实现大部分由 Claude 在人类指导下设计与编写；协议的总体结构及诸多核心思路源自 Alessandro Chiesa、Giacomo Fenzi 和 Guy Weissenberg。我们对该系统的信心建立在形式化验证与软件测试之上。下述测试与代码审计均由 AI 智能体运行，目前尚未进行独立的安全审计。</p>
+<ul>
+<li><strong>可靠性（Soundness）。</strong>在随机预言机模型下，Lean 证明了只要一份证明通过验证，所陈述的分数和安全护栏结果对已承诺权重就必然为真。我们使用 Aeneas 将 Rust 验证器的核心代码转译到 Lean，并证明它只会接受 Lean 验证器所接受的证明。上述保证仅适用于由我们受信任的 Lean 生成器产出的验证器程序；客户端可以自行重新运行生成器，或直接采用我们公布的清单。</li>
+<li><strong>完备性（Completeness）。</strong>Lean 证明了一个用 Lean 编写的理想化证明器能让合法请求顺利通过验证（长上下文 bf16 除外，它可能拒绝某个批次并回退至较慢方法）。GPU 证明器经过了测试，但未经过形式化证明。</li>
+<li><strong>零知识性（Zero knowledge）。</strong>Lean 证明针对的是证明器协议本身而非具体实现代码，证实理想化协议除回复本身所能提供的信息外，不会泄露关于权重的任何内容。我们对 GPU 代码确实做过实测以检查是否隐藏了权重，未发现明确泄露。但测试无法排除极微弱的泄露：在 128k token 长度下的 15 项检查中，有 1 项检查里分类器区分两个模型证明的准确率略高于随机猜测，大概率是偶然所致。</li>
+</ul>
+<p>在新版本中，主要定理表述针对的是 DiFR 分数而非精确的 token 输出。此外，由于我们需要为多种协议变体证明完备性、可靠性和零知识性，我们调整了 Lean 陈述中的抽象层级以避免重复工作。</p>
+<p>任何形式化验证保证中最大的信任缺口，都在于确认“形式化陈述本身是否准确表达了我们的真实意图”，这归根结底需要审慎的人工审计。我们为此提供了一个辅助审计工具（可下载并在浏览器中打开）。</p>
+<h4>防范对抗性编写的协议</h4>
+<p>即便具备经过形式化验证的保证，密码学中仍可能暗藏微妙陷阱。由于模型承受着巨大的性能优化压力，规范设计必须防范“奖励黑客（reward hacks）”——即让模型钻空子写出极快的代码，表面满足安全属性，实际上却没有解决预期问题。这类问题在人类编写的密码学中较少出现。</p>
+<p>其中一种我们在上一版本中未曾考虑的风险在于：我们的规范要求用 Lean 证明协议在随机预言机模型（ROM）下是安全的。但在把随机预言机替换为具体哈希函数时，协议可能变得不再安全，尤其是通过 Fiat–Shamir 编译步骤引入的漏洞 [Bar01, GK03, CGH04, BBHMR19, BHK26, KRS25, Fen26]。已知的不安全案例要么出现在刻意构造的协议中，要么出现在难以混淆的特殊输入所触发的“自然”协议里。这类问题通常预计不会出现在开源、人工设计的系统中。确立能够可证明避免此类问题的实用条件，仍是当前活跃的研究方向（例如参见 [KRS25] 及其参考文献）。</p>
+<p>原则上，编码智能体完全可能找到一种方法，写出极快的协议——它既通过了基于 Lean ROM 的安全属性证明，也通过了完备性软件测试，但其验证器在现实世界中却不具备可靠性。由于我们的验证器是开源的，我们可以通过审计代码<a class="fn-ref" href="#fn-6">6</a>来获得一定把握，确认不存在此类破坏。若缺乏这种可审计性（尤其是闭源验证器），就不应仅仅因为通过了基于 Lean ROM 的安全证明，便轻信 AI 生成的密码学协议。</p>
+<!-- Section 9 -->
+<h3 id="sec-9">9. 局限性与开放问题</h3>
+<p>FlashProve 目前是一个研究原型。一份证明仅表明回复接近已承诺模型的输出，这仍给攻击者留下了操纵输出的空间（第 3 节）。GPU 证明器的隐藏性只经过测试而未经 Lean 形式化证明，回复内容与响应耗时仍可能暴露模型身份，且 FlashCard 仅覆盖我们证明器所支持的模块（第 4 节）。协议、Lean 陈述与实现代码均未经过独立安全审计，而 Fiat–Shamir 可证明安全的条件也仍是活跃的研究课题（第 8 节）。</p>
+<p>除了上述局限，要让可验证推理真正发挥最大价值，还有大量工作有待建设。我们欢迎更多研究者探索以下方向：</p>
+<ul>
+<li><strong>缩小与原生推理的差距。</strong>要实现精确一致，既需要确定性推理，也需要与之逐比特匹配的证明。在此之前，寻找比 DiFR 更优的估计指标也能进一步收窄差距。</li>
+<li><strong>评测证明（Proofs of evaluation）。</strong>如今，公开发布的评测分数通常只能靠信任采信。相反，我们可以设想用推理证明来证实：已承诺的模型在已承诺的数据集上确实取得了所报告的分数。这将把“接受评测的模型”与“实际对外服务的模型”绑定起来。如果把零知识性进一步扩展到连提示词也一并隐藏，甚至可以在证明的同时为评测数据集保密。</li>
+<li><strong>零知识审计工具。</strong>互不信任的双方可以就某个 AI 审计员达成共识——它读取私密数据，仅对外透露双方约定问题的答案。早期方案依赖可信硬件来确保审计员如实作答。以零知识方式证明审计员的运行过程，可在减少硬件依赖的同时继续隐藏模型。而在实际场景中落地这一构想，不仅需要证明模型的回复，还需要证明智能体的工具调用过程。</li>
+<li><strong>可验证训练（Provable training）。</strong>权重承诺锁定了实际使用的权重，却无法说明权重从何而来。若能证明某个模型或安全护栏是如何训练的、使用了哪些数据，外界便有理由信任一个看不见的系统。探针这类安全护栏体积小巧，或许是最切实可行的切入点。</li>
+<li><strong>证明“没有运行什么”。</strong>推理证明能证实服务器运行了什么，但无法对“未曾运行什么”（例如未申报的模型训练）做出断言。有用工作量证明（Proofs of useful work）[BRSV17]——近期已拓展至矩阵乘法 [KSW25]——可让服务商证明自己将一定量的算力消耗在了有用任务上。结合显存审计（memory accounting）等方法，服务商便能向审计方证明其几乎耗尽了全部算力与显存，没有余力另作他用。</li>
+</ul>
+<p>更迫近、也极具价值的方向，是构建面向生产环境的可验证推理系统。FlashProve 仍停留在研究原型阶段，真正部署还需要就一系列工程问题做出决策：模型承诺如何发布、哪些请求需要生成证明、用何种硬件运行证明器，以及客户端在何时、以何种方式校验这些证明。</p>
+<!-- Footnotes -->
+<div class="footnotes">
+<h3>脚注</h3>
+<div class="fn-item" id="fn-1">
+<span class="fn-num">01</span>
+<div>存在一些病态的权重构造，能让任意贪婪解码出的 token 流都通过检查。我们假设存在某种外部核验机制，将权重承诺绑定到真实模型上，以防范此类情况。</div>
+</div>
+<div class="fn-item" id="fn-2">
+<span class="fn-num">02</span>
+<div>我们注意到一处反常现象：其中一条曲线不降反升，bf16 变体在 16k 长度下比 8k 时更快（534 对 374 tokens/秒）。这是因为它在长模式下以精确性换取了速度。在短模式下，每个注意力分数都遵循我们的精确求和规则（第 3 节），且证明器会对每一个分数做承诺。在长模式下，注意力分数实在太多，因此我们将分数中的每个乘积都舍入到固定精度，从而采用一种更便宜、无需对单个分数承诺的证明方式。在小规模测试中，我们未观察到精度损失，但两种模式计算的其实是略有不同的函数，且长模式证明体积更大（约 45 MB，而非 24 MB）。</div>
+</div>
+<div class="fn-item" id="fn-3">
+<span class="fn-num">03</span>
+<div>本文讨论了两个指标：L∞ 范数和 DiFR。我们最关心的是在固定采样种子与正常非确定性下，每个 token 的似然度（固定种子采样似然度）。DiFR 是它的一个便宜代理指标，便于我们生成证明。但在两种计算选出同一 token 的位置上（绝大多数位置皆如此），DiFR 均为零，因此需要大量样本才能区分不同变体。L∞ 距离利用了每个位置上的完整概率分布，变化更平滑，按我们的经验所需的样本也更少。</div>
+</div>
+<div class="fn-item" id="fn-4">
+<span class="fn-num">04</span>
+<div>例如，OpenAI 的 GPT-4 技术报告明确指出，出于“竞争格局以及大规模模型的安全影响”考虑，报告“不再包含有关架构（包括模型规模）的进一步细节”[Ope23]。当研究人员曾通过 API 还原出 gpt-3.5-turbo 的隐藏层宽度时，该数字应 OpenAI 要求未予公开，且 OpenAI 与 Google 均修改了各自的 API 以抵御此类攻击 [CPD+24]。</div>
+</div>
+<div class="fn-item" id="fn-5">
+<span class="fn-num">05</span>
+<div>我们的验证器是一个小型虚拟机，这使得同一套程序即可服务所有协议变体，而不必编写大量重复代码。每把验证密钥中还包含一份自动生成的协议验证端描述，该描述以明文发送。</div>
+</div>
+<div class="fn-item" id="fn-6">
+<span class="fn-num">06</span>
+<div>针对 Fiat–Shamir 的审计还必须覆盖 IOP 的 Lean 定义、其参数设置，以及将其编译为验证器程序的生成器。到目前为止，AI 智能体仅扫描了其中部分内容，尚未发现安全漏洞。</div>
+</div>
+</div>
+</section>
+</div>
+  <script id="airs-digest-theme-script">
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll("[data-airs-theme-toggle]"));
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "主题 · 跟随系统", light: "主题 · 浅色", dark: "主题 · 深色" };
+      function applyTheme(mode) {
+        if (!modes.includes(mode)) mode = "auto";
+        if (mode === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = mode;
+        for (const button of buttons) button.textContent = labels[mode];
+        return mode;
+      }
+      let mode = "auto";
+      try { mode = localStorage.getItem("theme") || "auto"; } catch (e) {}
+      mode = applyTheme(mode);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+          try { localStorage.setItem("theme", mode); } catch (e) {}
+          mode = applyTheme(mode);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
